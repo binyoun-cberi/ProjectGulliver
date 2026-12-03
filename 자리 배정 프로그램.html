@@ -217,14 +217,19 @@ body.flipped .seat-options{transform:rotate(180deg)}
 <script defer src="gulliver-teacher-shell.js?v=20261020-ui"></script>
 <link rel="stylesheet" href="gulliver-design.css?v=1.2.0">
 <script src="gulliver-app-shell.js?v=1.2.0"></script>
+<link rel="stylesheet" href="classroom-seating.css">
 </head>
-<body>
+<body class="classroom-seating">
 <button class="btn exit-presentation floating-exit" id="exitPresentationBtn">배정 확인으로 돌아가기</button>
 <div class="app" data-seating-step="1">
-  <header class="topline">
-    <div>
-      <h1>🎒 교실 자리 배정</h1>
-      <p>교실 구조와 조건을 반영해, 지난 자리까지 고려한 배치를 찾습니다.</p>
+  <header class="topline classroom-chalkboard">
+    <span class="chalk-decoration chalk-spark" aria-hidden="true">✦</span>
+    <span class="chalk-decoration chalk-desk" aria-hidden="true"></span>
+    <div class="chalk-content">
+      <span class="chalk-kicker">클라시트 교실 도구</span>
+      <h1>교실 자리 배정</h1>
+      <p>명단을 준비하고, 우리 교실 모양에 맞춰 자리를 배정해요.</p>
+      <span class="chalk-count"><span>학생</span> <strong id="studentCount">0명</strong></span>
     </div>
   </header>
 
@@ -236,7 +241,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
   <div class="layout">
     <aside class="panel settings">
       <section class="block roster-stage">
-        <div class="block-head"><h2>1. 학생 명단 <span id="studentCount" class="badge">0명</span></h2><button class="btn small danger" id="clearStudentsBtn">명단 비우기</button></div>
+        <div class="block-head"><h2>1. 학생 명단</h2><button class="btn small danger" id="clearStudentsBtn">명단 비우기</button></div>
         <button class="btn primary" id="loadClassroomBtn">우리 반 명단 불러오기</button>
         <p class="help">학생 카드를 우클릭하거나 ⋯를 눌러 교사용 조건을 설정하세요.</p>
         <div class="student-list" id="studentList"></div>
@@ -378,7 +383,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
       </div>
       <div class="board-wrap" tabindex="0" role="region" aria-label="교실 자리표">
         <div class="board-inner">
-          <div class="front-label">⬆ 칠판 · 교탁</div>
+          <div class="front-label">칠판 · 교탁</div>
           <div class="seat-grid" id="seatGrid"></div>
         </div>
       </div>
@@ -824,11 +829,11 @@ function setNotice(text,type=''){
 }
 function renderStudents(){
   $('studentCount').textContent=state.students.length+'명';
-  $('studentList').innerHTML=state.students.length?state.students.map(s=>{
+  $('studentList').innerHTML=state.students.length?state.students.map((s,index)=>{
     const id=escapeHTML(s.id), name=escapeHTML(s.name);
     const count=Number(state.frontIds.includes(s.id)||state.backIds.includes(s.id))+Number(Boolean(s.note))+state.rules.filter(pair=>pair.includes(s.id)).length;
     const gender=s.gender==='M'?'남':s.gender==='F'?'여':'성별 미입력';
-    return `<article class="student-chip student-card" data-student-card="${id}"><div><strong>${name}</strong><small>${gender}${count?' · 조건 '+count+'개':''}</small></div><button type="button" aria-label="${name} 교사용 설정" aria-haspopup="dialog">⋯</button></article>`;
+    return `<article class="student-chip student-card" data-student-card="${id}"><span class="student-number" aria-hidden="true">${index+1}</span><div><strong>${name}</strong><small>${gender}${count?' · 조건 '+count+'개':''}</small></div><button type="button" aria-label="${name} 교사용 설정" aria-haspopup="dialog">⋯</button></article>`;
   }).join(''):'<span class="help">우리 반 명단을 불러오거나 학생을 추가하세요.</span>';
   for(const card of $('studentList').querySelectorAll('[data-student-card]')){
     const control=card.querySelector('button');
