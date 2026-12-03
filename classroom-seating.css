@@ -290,3 +290,36 @@ body.classroom-seating.presentation .seat .name { font-size:clamp(.9rem,1.4vw,1.
   .classroom-seating .seat .no { color:#111; background:#fff; border-right:1px solid #aaa; }
   .classroom-seating .seat .name { font-size:9px; }
 }
+
+/* The layout grid edits physical desks, separately from the student result. */
+.classroom-seating .desk-tools {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin:0 0 8px;
+}
+.classroom-seating .app:not([data-seating-step="2"]) .desk-tools,
+body.classroom-seating:is(.presentation,.gt-v62-result) .desk-tools {
+  display:none!important;
+}
+.classroom-seating .desk-tools .btn[aria-pressed="true"] {
+  color:#fff;
+  background:var(--chalk);
+  border-color:var(--chalk);
+}
+.classroom-seating #conditionCount { margin-left:4px; }
+.classroom-seating .desk-moving .seat.active { cursor:grab; }
+.classroom-seating .desk-moving .seat.active:active { cursor:grabbing; }
+.classroom-seating .desk-moving .seat.inactive {
+  color:#4c594c;
+  border:1px dashed #778373;
+  background:#f3eee1;
+  cursor:pointer;
+}
+.classroom-seating .desk-moving .seat.inactive::after { content:"빈 칸"; }
+.classroom-seating .desk-moving .desk-drop-target .seat {
+  outline:3px solid #287a5b;
+  outline-offset:2px;
+}
+.classroom-seating .desk-moving .desk-drag-source { opacity:.6; }
+@media print { .classroom-seating .desk-tools { display:none!important; } }

@@ -44,7 +44,7 @@
    await page.evaluate(()=>{
     const people=Array.from({length:8},(_,i)=>({id:'seat-'+i,name:'학생'+(i+1),gender:i%2?'F':'M'}));
     localStorage.setItem('gulliver.seating.v3',JSON.stringify({
-      students:people,cols:4,rows:2,layout:'individual',activeSeats:Array(8).fill(true),
+      students:people,cols:4,rows:3,layout:'individual',activeSeats:[...Array(8).fill(true),...Array(4).fill(false)],
       fixedSeats:{0:'seat-0'},genderSeats:{0:'M'},frontIds:[],rules:[]}));
    });
    await page.reload();
@@ -57,6 +57,19 @@
    assert.doesNotMatch(await page.locator('[data-student-card="seat-0"]').innerText(),/비공개/);
    await page.locator('#nextSetup').click();
    assert.equal(await page.locator('.optional-settings').evaluate(el=>el.open),false);
+   await page.locator('#deskMoveBtn').click();
+   const seat = index => page.locator('[data-seat-index="'+index+'"]');
+   await seat(0).click();
+   await seat(8).click();
+   assert.match(await page.locator('#notice').innerText(),/9번 칸/);
+   const moved=await page.evaluate(()=>JSON.parse(localStorage.getItem('gulliver.seating.v3')));
+   assert.equal(moved.activeSeats.filter(Boolean).length,8);
+   assert.equal(moved.activeSeats[0],false);
+   assert.equal(moved.fixedSeats[8],'seat-0');
+   assert.equal(moved.genderSeats[8],'M');
+   await page.locator('#undoDeskMoveBtn').click();
+   assert.equal(await seat(0).getAttribute('aria-label'),'1번 · 1열 1칸 · 책상');
+   await page.locator('#finishEditingBtn').click();
    await page.locator('.seat-cell').nth(1).click({button:'right'});
    await page.locator('#optionSeatStudent').selectOption('seat-1');
    await page.locator('#optionSeatFixed').check();
@@ -81,7 +94,6 @@
     return ids.length===8&&new Set(ids).size===8;
    }),true);
    await page.locator('[data-step="2"]').click();
-   await page.locator('.optional-settings summary').click();
    await page.locator('#seatEditBtn').click();
    assert.equal(await page.locator('#boardEditor').isVisible(),true);
    await page.locator('#finishEditingBtn').click();
