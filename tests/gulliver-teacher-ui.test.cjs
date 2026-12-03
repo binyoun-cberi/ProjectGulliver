@@ -15,7 +15,10 @@ const bundledBrowser = Boolean(chromium && fs.existsSync(chromium.executablePath
 const systemChrome = ['/opt/google/chrome/chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].some(file => fs.existsSync(file));
 
 test('shared UI assets are connected to every cataloged teacher app exactly once', () => {
-  assert.equal(teacherTools.length, 23);
+  const pages = teacherTools.map(tool => tool.href);
+  assert.ok(pages.includes('자리 배정 프로그램.html'));
+  assert.ok(pages.includes('분수 실험실.html'));
+  assert.equal(new Set(pages).size, pages.length, '교사 도구 경로는 중복 등록하지 않습니다.');
   for (const tool of teacherTools) {
     const html = fs.readFileSync(tool.href, 'utf8');
     for (const asset of ['gulliver-teacher-ui.css', 'gulliver-teacher-components.js', 'gulliver-teacher-shell.js']) {
@@ -51,7 +54,7 @@ test('6.0 standalone headers, student privacy, phone navigation and opt-in compo
     for (const tool of teacherTools) {
       await page.goto(base + encodeURIComponent(tool.href), {waitUntil: 'domcontentloaded', timeout: 30000});
       const shell = page.locator('.gt-shell');
-      await shell.waitFor({state: 'attached'});
+      await shell.waitFor({state: 'attached'}).catch(error=>{ throw Error(tool.href + ': 교사 메뉴가 없습니다.', {cause:error}); });
       assert.equal(await page.locator('.gulliver-shell').count(), 1, tool.href);
       assert.equal(await shell.getByRole('navigation', {name: '클라시트 주요 메뉴'}).locator(':scope > a, :scope > details > summary').count(), 4, tool.href);
       assert.ok(await page.locator('body').evaluate(node => node.classList.contains('gt-teacher-tool')));

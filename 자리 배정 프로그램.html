@@ -217,14 +217,19 @@ body.flipped .seat-options{transform:rotate(180deg)}
 <script defer src="gulliver-teacher-shell.js?v=20261020-ui"></script>
 <link rel="stylesheet" href="gulliver-design.css?v=1.2.0">
 <script src="gulliver-app-shell.js?v=1.2.0"></script>
+<link rel="stylesheet" href="classroom-seating.css?v=grid-editor-1">
 </head>
-<body>
+<body class="classroom-seating">
 <button class="btn exit-presentation floating-exit" id="exitPresentationBtn">배정 확인으로 돌아가기</button>
 <div class="app" data-seating-step="1">
-  <header class="topline">
-    <div>
-      <h1>🎒 교실 자리 배정</h1>
-      <p>교실 구조와 조건을 반영해, 지난 자리까지 고려한 배치를 찾습니다.</p>
+  <header class="topline classroom-chalkboard">
+    <span class="chalk-decoration chalk-spark" aria-hidden="true">✦</span>
+    <span class="chalk-decoration chalk-desk" aria-hidden="true"></span>
+    <div class="chalk-content">
+      <span class="chalk-kicker">클라시트 교실 도구</span>
+      <h1>교실 자리 배정</h1>
+      <p>명단을 준비하고, 우리 교실 모양에 맞춰 자리를 배정해요.</p>
+      <span class="chalk-count"><span>학생</span> <strong id="studentCount">0명</strong></span>
     </div>
   </header>
 
@@ -236,7 +241,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
   <div class="layout">
     <aside class="panel settings">
       <section class="block roster-stage">
-        <div class="block-head"><h2>1. 학생 명단 <span id="studentCount" class="badge">0명</span></h2><button class="btn small danger" id="clearStudentsBtn">명단 비우기</button></div>
+        <div class="block-head"><h2>1. 학생 명단</h2><button class="btn small danger" id="clearStudentsBtn">명단 비우기</button></div>
         <button class="btn primary" id="loadClassroomBtn">우리 반 명단 불러오기</button>
         <p class="help">학생 카드를 우클릭하거나 ⋯를 눌러 교사용 조건을 설정하세요.</p>
         <div class="student-list" id="studentList"></div>
@@ -292,7 +297,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
       </div>
 
       <details class="block optional-settings layout-stage">
-        <summary>교실 모양 및 일괄 설정</summary>
+        <summary>배치 예시 · 조건 더보기 <span id="conditionCount" class="badge" hidden></span></summary>
           <section class="block">
             <div class="block-head"><h2>책상 모양과 지정석</h2></div>
             <div class="preset-row">
@@ -308,10 +313,6 @@ body.flipped .seat-options{transform:rotate(180deg)}
             <div class="toggle-line">
               <label>👫 남녀 지정석 설정</label>
               <button class="btn small" id="genderSeatEditBtn">성별 지정석 편집</button>
-            </div>
-            <div class="toggle-line">
-              <label>🪑 책상 사용/미사용 자유 편집</label>
-              <button class="btn small" id="seatEditBtn">사용 책상 편집</button>
             </div>
             <div class="editor-legend"><span>회색 점선 = 사용 안 함</span><span>📌 = 학생 지정 자리</span><span>👦/👧 = 성별 지정석</span></div>
           </section>
@@ -365,7 +366,11 @@ body.flipped .seat-options{transform:rotate(180deg)}
         </div>
       </div>
 
-      <p class="help seat-menu-hint">책상을 우클릭하거나 ⋯를 눌러 사용 여부, 지정석, 고정 학생을 설정하세요.</p>
+      <div class="desk-tools edit-only" aria-label="책상 격자 편집">
+        <button type="button" class="btn small" id="deskMoveBtn" aria-pressed="false">책상 옮기기</button>
+        <button type="button" class="btn small" id="seatEditBtn" aria-pressed="false">책상 추가·빼기</button>
+      </div>
+      <p class="help seat-menu-hint">책상 옆 ⋯에서 특정 자리의 학생 고정과 지정석을 설정할 수 있어요.</p>
       <div class="notice" id="notice" role="status"></div>
       <div class="edit-only board-editor" id="boardEditor" hidden>
         <span id="boardEditorHint"></span>
@@ -374,11 +379,12 @@ body.flipped .seat-options{transform:rotate(180deg)}
           <button class="btn small gender-mode" data-gender-mode="F">여학생석</button>
           <button class="btn small gender-mode" data-gender-mode="clear">지정 해제</button>
         </div>
+        <button type="button" class="btn small" id="undoDeskMoveBtn" hidden>방금 이동 취소</button>
         <button class="btn small" id="finishEditingBtn">편집 끝내기</button>
       </div>
       <div class="board-wrap" tabindex="0" role="region" aria-label="교실 자리표">
         <div class="board-inner">
-          <div class="front-label">⬆ 칠판 · 교탁</div>
+          <div class="front-label">칠판 · 교탁</div>
           <div class="seat-grid" id="seatGrid"></div>
         </div>
       </div>
@@ -429,6 +435,10 @@ let state={
   assignment:Array(20).fill(null)
 };
 let seatEditMode=false;
+let deskMoveMode=false;
+let deskMoveFrom=null;
+let deskDragFrom=null;
+let deskUndo=null;
 let genderSeatEditMode=false;
 let genderSeatMode='M';
 let selectedSeat=null;
@@ -806,6 +816,10 @@ function validateCapacity(){
   const count=activeIndices().length;
   const shortage=Math.max(0,state.students.length-count);
   $('seatCountBadge').textContent='사용 '+count+'석';
+  const conditions=state.frontIds.length+state.backIds.length+state.rules.length+
+    Object.keys(state.fixedSeats).length+Object.keys(state.preferredSeats).length+Object.keys(state.genderSeats).length;
+  $('conditionCount').hidden=!conditions;
+  $('conditionCount').textContent='조건 '+conditions+'건';
   $('allocationStatus').textContent='학생 '+state.students.length+'명 · 사용 가능한 자리 '+count+'석'+(shortage?' · '+shortage+'석 부족':'');
   $('allocationStatus').dataset.shortage=String(Boolean(shortage));
   $('generateBtn').disabled=!state.students.length||Boolean(shortage);
@@ -824,11 +838,11 @@ function setNotice(text,type=''){
 }
 function renderStudents(){
   $('studentCount').textContent=state.students.length+'명';
-  $('studentList').innerHTML=state.students.length?state.students.map(s=>{
+  $('studentList').innerHTML=state.students.length?state.students.map((s,index)=>{
     const id=escapeHTML(s.id), name=escapeHTML(s.name);
     const count=Number(state.frontIds.includes(s.id)||state.backIds.includes(s.id))+Number(Boolean(s.note))+state.rules.filter(pair=>pair.includes(s.id)).length;
     const gender=s.gender==='M'?'남':s.gender==='F'?'여':'성별 미입력';
-    return `<article class="student-chip student-card" data-student-card="${id}"><div><strong>${name}</strong><small>${gender}${count?' · 조건 '+count+'개':''}</small></div><button type="button" aria-label="${name} 교사용 설정" aria-haspopup="dialog">⋯</button></article>`;
+    return `<article class="student-chip student-card" data-student-card="${id}"><span class="student-number" aria-hidden="true">${index+1}</span><div><strong>${name}</strong><small>${gender}${count?' · 조건 '+count+'개':''}</small></div><button type="button" aria-label="${name} 교사용 설정" aria-haspopup="dialog">⋯</button></article>`;
   }).join(''):'<span class="help">우리 반 명단을 불러오거나 학생을 추가하세요.</span>';
   for(const card of $('studentList').querySelectorAll('[data-student-card]')){
     const control=card.querySelector('button');
@@ -922,8 +936,12 @@ function renderBoard(){
   const resultOnly=document.body.classList.contains('presentation')||document.body.classList.contains('gt-v62-result');
   $('seatMetrics').hidden=!assigned;
   for(const id of ['presentationBtn','printBtn','commitHistoryBtn','clearResultBtn'])$(id).disabled=!assigned;
-  $('boardEditor').hidden=!seatEditMode&&!genderSeatEditMode;
+  const moving=step===2&&deskMoveMode&&!resultOnly;
+  $('boardEditor').hidden=!seatEditMode&&!genderSeatEditMode&&!moving;
   $('genderSeatTools').hidden=!genderSeatEditMode;
+  $('undoDeskMoveBtn').hidden=!moving;
+  $('undoDeskMoveBtn').disabled=!deskUndo;
+  grid.classList.toggle('desk-moving',moving);
   grid.innerHTML='';
   state.assignment.length=state.cols*state.rows;
   for(let i=0;i<state.cols*state.rows;i++){
@@ -935,7 +953,7 @@ function renderBoard(){
     const seat=document.createElement('button');
     seat.type='button';
     seat.dataset.seatIndex=i;
-    seat.disabled=resultOnly||(!seatEditMode&&(!active||(!assigned&&!genderSeatEditMode)));
+    seat.disabled=resultOnly||(!moving&&!seatEditMode&&(!active||(!assigned&&!genderSeatEditMode)));
     seat.className='seat '+(active?'active':'inactive');
     if(active&&!student)seat.classList.add('empty');
     if(student?.gender==='M')seat.classList.add('male');
@@ -943,7 +961,7 @@ function renderBoard(){
     if(genderSeatAt(i)==='M')seat.classList.add('gender-seat-m');
     if(genderSeatAt(i)==='F')seat.classList.add('gender-seat-f');
     if(isFixedSeat(i))seat.classList.add('fixed');
-    if(selectedSeat===i)seat.classList.add('selected');
+    if(selectedSeat===i||moving&&deskMoveFrom===i)seat.classList.add('selected');
     if(assigned&&student){
       for(const [a,b] of state.rules){
         if(String(student.id)!==String(a)&&String(student.id)!==String(b))continue;
@@ -966,11 +984,39 @@ function renderBoard(){
       seat.innerHTML=`<span class="no">${i+1}</span>${!resultOnly&&fixedId?'<span class="pin">📌</span>':''}${seatGender?`<span class="gender-pin">${seatGender==='M'?'👦':'👧'}</span>`:''}<span class="name">${displayStudent?escapeHTML(displayStudent.name):'공석'}</span>${displayStudent?`<span class="gender">${displayStudent.gender==='M'?'남':displayStudent.gender==='F'?'여':''}</span>`:''}`;
     }
     const description=active?(student?.name||(!assigned&&studentById(state.fixedSeats[i])?.name)||'빈 자리'):'사용 안 함';
-    seat.setAttribute('aria-label',seatLabel(i)+' · '+description);
-    if(assigned&&!resultOnly&&active)seat.setAttribute('aria-pressed',String(selectedSeat===i));
+    if(moving){
+      seat.draggable=Boolean(active);
+      seat.setAttribute('aria-label',seatLabel(i)+(active?' · 책상'+(student?' · '+student.name:''):' · 빈 칸'));
+      seat.setAttribute('aria-pressed',String(deskMoveFrom===i));
+      if(active)seat.ondragstart=event=>{
+        if(!event.dataTransfer){event.preventDefault();return}
+        deskDragFrom=i;
+        event.dataTransfer.setData('text/plain',String(i));
+        event.dataTransfer.effectAllowed='move';
+        cell.classList.add('desk-drag-source');
+      };
+      seat.ondragend=finishDeskDrag;
+      cell.ondragover=event=>{
+        if(deskDragFrom===null||deskDragFrom===i)return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect='move';
+        cell.classList.add('desk-drop-target');
+      };
+      cell.ondragleave=event=>{if(!cell.contains(event.relatedTarget))cell.classList.remove('desk-drop-target');};
+      cell.ondrop=event=>{
+        if(deskDragFrom===null)return;
+        event.preventDefault();
+        const from=deskDragFrom;
+        finishDeskDrag();
+        moveDesk(from,i);
+      };
+    }else{
+      seat.setAttribute('aria-label',seatLabel(i)+' · '+description);
+      if(assigned&&!resultOnly&&active)seat.setAttribute('aria-pressed',String(selectedSeat===i));
+    }
     seat.onclick=()=>handleSeat(i);
     cell.appendChild(seat);
-    if(step===2&&!resultOnly){
+    if(step===2&&!resultOnly&&!moving){
       const options=document.createElement('button');
       options.type='button';
       options.className='seat-options';
@@ -987,8 +1033,56 @@ function renderBoard(){
   validateCapacity();renderMetrics();
   if(focusedIndex!=null)grid.querySelector('[data-seat-index="'+focusedIndex+'"]')?.focus({preventScroll:true});
 }
+function finishDeskDrag(){
+  deskDragFrom=null;
+  $('seatGrid').querySelectorAll('.desk-drag-source,.desk-drop-target').forEach(cell=>cell.classList.remove('desk-drag-source','desk-drop-target'));
+}
+function resetDeskMover(){
+  finishDeskDrag();
+  deskMoveMode=false;
+  deskMoveFrom=null;
+  deskUndo=null;
+  $('deskMoveBtn').setAttribute('aria-pressed','false');
+}
+function swapDeskCells(a,b){
+  [state.activeSeats[a],state.activeSeats[b]]=[state.activeSeats[b],state.activeSeats[a]];
+  // A configured desk carries its own restrictions and student preference.
+  for(const seats of [state.fixedSeats,state.genderSeats,state.preferredSeats]){
+    const atA=seats[a],atB=seats[b];
+    delete seats[a];delete seats[b];
+    if(atA!==undefined)seats[b]=atA;
+    if(atB!==undefined)seats[a]=atB;
+  }
+}
+function applyDeskSwap(from,to,message){
+  swapDeskCells(from,to);
+  deskMoveFrom=null;
+  clearAssignment(false);
+  saveState();renderFixedControls();renderBoard();
+  setNotice(message,'good');
+  $('seatGrid').querySelector('[data-seat-index="'+to+'"]')?.focus({preventScroll:true});
+}
+function moveDesk(from,to){
+  if(!deskMoveMode||from===to||!state.activeSeats[from]||to<0||to>=state.activeSeats.length)return;
+  const exchange=state.activeSeats[to];
+  deskUndo=[from,to];
+  applyDeskSwap(from,to,exchange?'두 책상의 위치를 바꿨어요.':'책상을 '+(to+1)+'번 칸으로 옮겼어요.');
+}
+function chooseDeskCell(index){
+  if(deskMoveFrom===null){
+    if(!state.activeSeats[index]){setNotice('빈 칸이에요. 먼저 옮길 책상을 선택하세요.');return}
+    deskMoveFrom=index;renderBoard();
+    setNotice((index+1)+'번 책상 선택 · 옮길 칸을 눌러 주세요.');
+    return;
+  }
+  if(deskMoveFrom===index){
+    deskMoveFrom=null;renderBoard();setNotice('책상 선택을 취소했어요.');return;
+  }
+  moveDesk(deskMoveFrom,index);
+}
 function handleSeat(index){
   if(document.body.classList.contains('presentation')||document.body.classList.contains('gt-v62-result'))return;
+  if(deskMoveMode&&step===2){chooseDeskCell(index);return}
   if(genderSeatEditMode){
     if(!state.activeSeats[index]){Gulliver.toast('사용하지 않는 책상에는 성별 지정석을 만들 수 없습니다.');return}
     if(genderSeatMode==='clear')delete state.genderSeats[index];
@@ -1045,7 +1139,10 @@ function renderEditor(){
   $('seatEditBtn').setAttribute('aria-pressed',String(seatEditMode));
   $('genderSeatEditBtn').setAttribute('aria-pressed',String(genderSeatEditMode));
   const genderHints={M:'남학생 전용으로 지정할 책상을 누르세요.',F:'여학생 전용으로 지정할 책상을 누르세요.',clear:'성별 지정을 해제할 책상을 누르세요.'};
-  $('boardEditorHint').textContent=genderSeatEditMode?genderHints[genderSeatMode]:'사용할 책상과 사용하지 않을 책상을 눌러 바꾸세요.';
+  $('deskMoveBtn').setAttribute('aria-pressed',String(deskMoveMode));
+  $('boardEditorHint').textContent=deskMoveMode
+    ?'책상을 끌거나, 책상과 옮길 칸을 차례로 누르세요. 다른 책상 위에 놓으면 위치를 교환해요. 옮긴 뒤에는 학생 자리를 다시 배정해 주세요.'
+    :genderSeatEditMode?genderHints[genderSeatMode]:'빈 칸을 누르면 책상을 추가하고, 책상을 누르면 뺍니다.';
   document.querySelectorAll('[data-gender-mode]').forEach(btn=>{
     const active=btn.dataset.genderMode===genderSeatMode;
     btn.classList.toggle('active',active);
@@ -1055,7 +1152,7 @@ function renderEditor(){
 }
 function setGenderSeatEdit(on){
   genderSeatEditMode=on;
-  if(on)seatEditMode=false;
+  if(on){resetDeskMover();seatEditMode=false;}
   selectedSeat=null;
   renderEditor();
 }
@@ -1065,7 +1162,7 @@ function setGenderSeatMode(mode){
 }
 function setSeatEdit(on){
   seatEditMode=on;
-  if(on)genderSeatEditMode=false;
+  if(on){resetDeskMover();genderSeatEditMode=false;}
   selectedSeat=null;
   renderEditor();
 }
@@ -1138,7 +1235,7 @@ function announceResult(message,result,hint=''){
   setNotice([message,warning,hint].filter(Boolean).join(' '),misses.length?'bad':'good');
 }
 function generate(){
-  seatEditMode=false;genderSeatEditMode=false;renderEditor();
+  resetDeskMover();seatEditMode=false;genderSeatEditMode=false;renderEditor();
   focusBoard();
   refreshSharedContext();
   if(!state.students.length){setNotice('학생 명단이 없습니다. 우리 반 명단을 불러오세요.','bad');return}
@@ -1172,6 +1269,7 @@ function resizeGrid(cols,rows){
   rows=Math.max(2,Math.min(8,Math.round(Number(rows))||4));
   if(cols===state.cols&&rows===state.rows)return true;
   if((Object.keys(state.fixedSeats).length||Object.keys(state.genderSeats).length)&&!confirm('교실 크기를 바꾸면 지정 자리가 초기화됩니다. 계속할까요?'))return false;
+  resetDeskMover();
   state.cols=cols;state.rows=rows;
   state.activeSeats=Array(cols*rows).fill(true);
   state.fixedSeats={};state.genderSeats={};state.preferredSeats={};clearAssignment(false);
@@ -1207,6 +1305,7 @@ function applyShapePreset(){
   const type=$('shapePreset').value;
   if(Object.keys(state.fixedSeats).length&&!confirm('교실 모양을 바꾸면 사용할 수 없는 지정 자리가 생길 수 있습니다. 적용할까요?'))return;
   const mask=type==='full'?Array(state.cols*state.rows).fill(true):shapeMask(type);
+  resetDeskMover();
   state.activeSeats=mask;
   Object.keys(state.fixedSeats).forEach(seat=>{if(!state.activeSeats[Number(seat)])delete state.fixedSeats[seat]});
   for(const seats of [state.genderSeats,state.preferredSeats]){
@@ -1216,6 +1315,7 @@ function applyShapePreset(){
   setNotice('교실 모양을 적용했습니다. 자리 편집으로 책상을 더 자유롭게 켜고 끌 수 있어요.','');
 }
 function applyLayoutChange(){
+  resetDeskMover();
   state.layout=$('layoutStyle').value;
   if(state.layout==='individual')$('genderBalance').checked=false;
   else if(state.students.every(s=>['M','F'].includes(s.gender)))$('genderBalance').checked=true;
@@ -1235,6 +1335,7 @@ let restoreOptionsFocus=null;
 function setStep(next,moveFocus=true){
   if(next===3&&!hasAssignment())return;
   step=next;
+  resetDeskMover();
   selectedSeat=null;
   seatEditMode=false;
   genderSeatEditMode=false;
@@ -1421,11 +1522,29 @@ $('applyShapeBtn').onclick=applyShapePreset;
 $('applyCustomGridBtn').onclick=applyCustomGrid;
 $('seatSize').onchange=applyGridChange;
 $('layoutStyle').onchange=applyLayoutChange;
+$('deskMoveBtn').onclick=()=>{
+  const next=!deskMoveMode;
+  resetDeskMover();
+  deskMoveMode=next;
+  seatEditMode=false;genderSeatEditMode=false;selectedSeat=null;
+  renderEditor();
+};
+$('undoDeskMoveBtn').onclick=()=>{
+  if(!deskMoveMode||!deskUndo)return;
+  const [from,to]=deskUndo;
+  deskUndo=null;
+  applyDeskSwap(to,from,'방금 옮긴 책상을 원래 위치로 되돌렸어요.');
+};
+$('seatGrid').addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||deskMoveFrom===null)return;
+  event.preventDefault();
+  chooseDeskCell(deskMoveFrom);
+});
 $('seatEditBtn').onclick=()=>{setSeatEdit(!seatEditMode);if(seatEditMode)focusBoard()};
 $('genderSeatEditBtn').onclick=()=>{setGenderSeatEdit(!genderSeatEditMode);if(genderSeatEditMode)focusBoard()};
 $('finishEditingBtn').onclick=()=>{
-  const control=genderSeatEditMode?'genderSeatEditBtn':'seatEditBtn';
-  seatEditMode=false;genderSeatEditMode=false;renderEditor();
+  const control=deskMoveMode?'deskMoveBtn':genderSeatEditMode?'genderSeatEditBtn':'seatEditBtn';
+  resetDeskMover();seatEditMode=false;genderSeatEditMode=false;renderEditor();
   $(control).focus();
 };
 document.querySelectorAll('[data-gender-mode]').forEach(btn=>btn.onclick=()=>setGenderSeatMode(btn.dataset.genderMode));
