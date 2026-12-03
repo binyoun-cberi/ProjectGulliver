@@ -129,6 +129,7 @@ test('second screen mirrors the timer, lesson board and seating without settings
       await page.locator('#studentName').fill(name);
       await page.locator('#addStudentBtn').click();
     }
+    await page.locator('#nextSetup').click();
     await page.locator('#generateBtn').click();
     await seatPopup.getByText('검수학생A').waitFor();
     const publicText = await seatPopup.locator('body').innerText();
