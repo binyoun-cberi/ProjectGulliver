@@ -19,10 +19,12 @@ const browserInstalled = Boolean(chromium && (fs.existsSync(chromium.executableP
 test('seven classroom tools retain their student display adapters', () => {
   for (const [i, file] of tools.entries()) {
     const html = fs.readFileSync(file,'utf8');
-    assert.match(html,/gulliver-teacher-v62\.css/,file);
-    assert.match(html,/gulliver-teacher-v62\.js/,file);
+    if(i>0){
+      assert.match(html,/gulliver-teacher-v62\.css/,file);
+      assert.match(html,/gulliver-teacher-v62\.js/,file);
+      assert.match(html,/GulliverTeacherClassroomFlow\.mount/,file);
+    }else assert.doesNotMatch(html,/GulliverTeacherClassroomFlow\.mount|seating-steps/,file);
     assert.match(html,/gulliver-teacher-display\.js/,file);
-    assert.match(html,/GulliverTeacherClassroomFlow\.mount/,file);
     assert.match(html,new RegExp(`kind:['"]${kinds[i]}['"]`),file);
     for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
       if(match[1].trim()) new vm.Script(match[1],{filename:file});

@@ -48,14 +48,17 @@
       fixedSeats:{0:'seat-0'},genderSeats:{0:'M'},frontIds:[],rules:[]}));
    });
    await page.reload();
-   assert.equal(await page.locator('[data-step="1"]').getAttribute('aria-current'),'step');
+   assert.equal(await page.locator('[data-step], .seating-steps, #seatSize, #layoutStyle').count(),0);
+   assert.equal(await page.locator('#generateBtn').isEnabled(),true);
+   await page.locator('#rosterSummary').click();
    await page.getByRole('button',{name:'학생1 교사용 설정',exact:true}).click();
    await page.locator('#optionPosition').selectOption('front');
    await page.locator('#optionNote').fill('비공개 교사용 메모');
    await page.getByRole('button',{name:'적용',exact:true}).click();
    assert.match(await page.locator('[data-student-card="seat-0"]').innerText(),/조건 2개/);
    assert.doesNotMatch(await page.locator('[data-student-card="seat-0"]').innerText(),/비공개/);
-   await page.locator('#nextSetup').click();
+   assert.equal(await page.locator('#seatGrid .active').count(),8);
+   await page.locator('#rosterSummary').click();
    assert.equal(await page.locator('.optional-settings').evaluate(el=>el.open),false);
    await page.locator('#deskMoveBtn').click();
    const seat = index => page.locator('[data-seat-index="'+index+'"]');
@@ -69,6 +72,15 @@
    assert.equal(moved.genderSeats[8],'M');
    await page.locator('#undoDeskMoveBtn').click();
    assert.equal(await seat(0).getAttribute('aria-label'),'1번 · 1열 1칸 · 책상');
+   const right=page.getByRole('button',{name:'격자 넓히기 · 오른쪽 · 1열',exact:true});
+   await seat(0).dragTo(right);
+   const expanded=await page.evaluate(()=>JSON.parse(localStorage.getItem('gulliver.seating.v3')));
+   assert.equal(expanded.cols,5);
+   assert.equal(expanded.activeSeats.filter(Boolean).length,8);
+   assert.equal(expanded.fixedSeats[4],'seat-0');
+   assert.equal(expanded.genderSeats[4],'M');
+   await page.locator('#undoDeskMoveBtn').click();
+   assert.equal(await page.locator('.seat.active').count(),8);
    await page.locator('#finishEditingBtn').click();
    await page.locator('.seat-cell').nth(1).click({button:'right'});
    await page.locator('#optionSeatStudent').selectOption('seat-1');
@@ -76,7 +88,8 @@
    await page.getByRole('button',{name:'적용',exact:true}).click();
    assert.match(await page.locator('.seat-cell').nth(1).innerText(),/학생2/);
    await page.locator('#generateBtn').click();
-   assert.equal(await page.locator('[data-step="3"]').getAttribute('aria-current'),'step');
+   assert.equal(await page.locator('#rosterSummary').isVisible(),true);
+   assert.equal(await page.locator('#deskMoveBtn').isVisible(),true);
    const publicSnapshot=await page.evaluate(()=>window.GulliverTeacherLiveSnapshot());
    assert.equal(publicSnapshot.assignment[1],'seat-1');
    assert.doesNotMatch(JSON.stringify(publicSnapshot),/비공개 교사용 메모|fixedSeats|frontIds/);
@@ -93,17 +106,55 @@
     const ids=window.GulliverTeacherLiveSnapshot().assignment.filter(Boolean);
     return ids.length===8&&new Set(ids).size===8;
    }),true);
-   await page.locator('[data-step="2"]').click();
-   await page.locator('#seatEditBtn').click();
+   await page.locator('#deskMoveBtn').click();
    assert.equal(await page.locator('#boardEditor').isVisible(),true);
    await page.locator('#finishEditingBtn').click();
    assert.equal(await page.locator('#boardEditor').isVisible(),false);
-   await page.locator('[data-step="3"]').click();
    await page.locator('#seatGrid .seat').first().click();
    assert.match(await page.locator('#notice').textContent(),/고정된 자리/);
    assert.equal(await page.evaluate(()=>window.GulliverTeacherLiveSnapshot().assignment[0]),'seat-0');
    await page.locator('#seatGrid .seat').nth(2).click();
    assert.match(await page.locator('#notice').textContent(),/선택됨/);
+
+   // Reopening an existing saved activity restores both the old mask and the assignment.
+   const savedId=await page.evaluate(()=>{
+    const snapshot=window.GulliverTeacherLiveSnapshot();
+    const raw=JSON.parse(localStorage.getItem('gulliver.seating.v3'));
+    return ClassroomWorkspace.save({kind:'seating',title:'이전 자리표',payload:{...raw,assignment:snapshot.assignment}}).id;
+   });
+   await page.goto(origin+encodeURIComponent('자리 배정 프로그램.html')+'?activity='+encodeURIComponent(savedId));
+   assert.match(await page.locator('#notice').textContent(),/저장한 자리표/);
+   assert.equal(await page.locator('#seatGrid .active').count(),8);
+   assert.equal(await page.evaluate(()=>window.GulliverTeacherLiveSnapshot().assignment[1]),'seat-1');
+
+   // Mobile edits add desks beyond any current edge and preserve that shape through reload and assignment.
+   const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   await mobile.route('**/*',route=>new URL(route.request().url()).origin===new URL(origin).origin?route.continue():route.abort());
+   const phone=await mobile.newPage();phone.setDefaultTimeout(10000);
+   await phone.goto(origin+encodeURIComponent('자리 배정 프로그램.html'));
+   assert.ok(await phone.locator('.board-wrap').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
+   await phone.locator('#rosterSummary').tap();
+   await phone.locator('#studentName').fill('가람');
+   await phone.locator('#addStudentBtn').tap();
+   await phone.locator('#rosterSummary').tap();
+   await phone.locator('.starter-settings summary').tap();
+   await phone.locator('#shapePreset').selectOption('blank');
+   phone.once('dialog',dialog=>dialog.accept());
+   await phone.locator('#applyShapeBtn').tap();
+   await phone.getByRole('button',{name:'격자 넓히기 · 앞쪽 왼쪽',exact:true}).tap();
+   let room=await phone.evaluate(()=>window.GulliverTeacherLiveSnapshot());
+   assert.equal(room.cols,6);assert.equal(room.rows,4);assert.equal(room.activeSeats[0],true);
+   await phone.locator('[data-seat-index="0"]').tap();
+   await phone.getByRole('button',{name:'격자 넓히기 · 뒤쪽 · 1칸',exact:true}).tap();
+   room=await phone.evaluate(()=>window.GulliverTeacherLiveSnapshot());
+   assert.equal(room.rows,5);assert.equal(room.activeSeats[0],false);assert.equal(room.activeSeats[24],true);
+   await phone.reload();
+   await phone.locator('#generateBtn').tap();
+   const generated=await phone.evaluate(()=>window.GulliverTeacherLiveSnapshot());
+   assert.deepEqual(generated.activeSeats,room.activeSeats);
+   assert.ok(generated.assignment[24]);
+   assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await mobile.close();
 
    // Group setup: a transitive "together" chain contradicts separation.
    await page.goto(origin+encodeURIComponent('행운의 모둠 메이커.html'));

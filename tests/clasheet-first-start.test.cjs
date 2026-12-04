@@ -26,7 +26,8 @@ test('Chrome home: featured seating link and full tool navigation on 390px scree
   assert.equal(await seating.getAttribute('href'),targets[1]);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await seating.click();
-  await page.locator('#nextSetup').waitFor({state:'visible'});
+  await page.locator('#seatGrid .seat.active').first().waitFor({state:'visible'});
+  assert.equal(await page.locator('[data-seating-step], .seating-steps').count(),0);
   await page.goBack();
   await page.locator('#menuButton').click();
   await page.locator('.sidebar button[data-view="tools"]').click();
