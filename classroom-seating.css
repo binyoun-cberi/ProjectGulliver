@@ -39,7 +39,7 @@ body.classroom-seating {
 }
 .classroom-seating #allocationStatus { margin:0; }
 .classroom-seating #generateBtn { width:auto; font-size:.94rem; }
-.classroom-seating :is(.roster-panel,.starter-settings)>summary {
+.classroom-seating .roster-panel>summary {
   cursor:pointer;
   border:1px solid var(--class-border);
   background:#fffdf7;
@@ -48,8 +48,7 @@ body.classroom-seating {
   font-weight:800;
   font-size:.85rem;
 }
-.classroom-seating .roster-panel[open],
-.classroom-seating .seating-controls:has(.starter-settings[open]) .desk-tools { grid-column:1/-1; }
+.classroom-seating .roster-panel[open] { grid-column:1/-1; }
 .classroom-seating .roster-panel[open] .roster-stage { margin-top:6px; }
 .classroom-seating #studentCount { color:#57665c; font-size:.78rem; }
 .classroom-seating .board-footer { margin-top:12px; }
@@ -67,7 +66,6 @@ body.classroom-seating.presentation .board-wrap { max-height:none; display:block
 }
 .classroom-seating .block { border-color:var(--class-border); border-radius:10px; }
 .classroom-seating .help { color:#526159; }
-.classroom-seating #loadClassroomBtn { width:auto; }
 .classroom-seating #studentList {
   grid-template-columns:repeat(auto-fill,minmax(min(100%,182px),1fr));
   gap:7px 10px;
@@ -94,7 +92,6 @@ body.classroom-seating.presentation .board-wrap { max-height:none; display:block
   font-variant-numeric:tabular-nums;
 }
 .classroom-seating .student-card small { font-size:.7rem; }
-.classroom-seating .mini-form { margin-top:14px; }
 .classroom-seating :is(#generateBtn,#commitHistoryBtn) {
   color:#fff;
   background:var(--chalk);
@@ -119,8 +116,10 @@ body.classroom-seating.presentation .board-wrap { max-height:none; display:block
   font-size:.82rem;
 }
 .classroom-seating .seat-grid {
-  --seat-width:clamp(86px,7.5vw,120px);
-  --seat-height:55px;
+  --seat-width:clamp(102px,8vw,132px);
+  --seat-height:60px;
+  --edge-width:26px;
+  --edge-height:29px;
   --aisle-size:16px;
   gap:8px;
 }
@@ -164,23 +163,91 @@ body.classroom-seating.presentation .board-wrap { max-height:none; display:block
   padding-inline:2px;
   box-shadow:none;
 }
-.classroom-seating .has-options .seat .pin {
-  left:calc(var(--number-width) + 2px);
-  right:auto;
-  top:2px;
+.classroom-seating .desk-hint { font-size:.76rem; font-weight:650; color:#4d6659; margin:4px 0 9px; }
+.classroom-seating .seat-cell.has-options { --handle-width:25px; }
+.classroom-seating .has-options .seat.active {
+  padding:26px 4px 4px calc(var(--handle-width) + 4px);
+  cursor:text;
 }
-.classroom-seating .has-options .seat {
-  padding-top:16px;
-  padding-right:14px;
+.classroom-seating .has-options .seat.active:enabled:hover { transform:none; }
+body.classroom-seating.flipped .has-options .seat.active:enabled:hover { transform:rotate(180deg); }
+.classroom-seating .has-options .seat .no { visibility:hidden; }
+.classroom-seating .has-options .seat .pin { left:calc(var(--handle-width) + 4px); right:auto; top:3px; }
+.classroom-seating .has-options .seat .gender-pin { right:3px; bottom:1px; font-size:.6rem; }
+.classroom-seating .desk-handle {
+  position:absolute; inset:0 auto 0 0; z-index:1; width:var(--handle-width);
+  padding:0; border:1px solid #173b31; border-radius:6px 0 0 6px;
+  background:var(--chalk); color:#fff; cursor:grab;
+  font-size:.79rem; font-weight:850; touch-action:manipulation;
 }
-.classroom-seating .seat-grid:not(.desk-moving) .seat.inactive { visibility:hidden; }
+.classroom-seating .desk-handle:hover,.classroom-seating .desk-handle[aria-pressed="true"] { background:#376955; }
+.classroom-seating .desk-handle:active { cursor:grabbing; }
+.classroom-seating .desk-selected .seat { outline:3px solid #b27228; outline-offset:2px; }
+.classroom-seating .student-avatar {
+  position:absolute; z-index:1; right:31px; top:2px;
+  display:grid; place-items:center; min-width:24px; min-height:0; height:24px; padding:2px;
+  border:1px solid #86938c; border-radius:50%;
+  color:#54695b; background:#edf1eb;
+}
+.classroom-seating .student-avatar[data-gender="M"] { color:#155585; background:#e1f1fd; border-color:#7aaad3; }
+.classroom-seating .student-avatar[data-gender="F"] { color:#a32760; background:#fbe5ef; border-color:#c97ca1; }
+.classroom-seating .student-avatar svg { display:block; width:16px; height:16px; fill:currentColor; pointer-events:none; }
 .classroom-seating .seat-cell button.seat-options {
-  width:27px;
-  height:24px;
-  border-color:var(--class-border);
-  color:var(--chalk-deep);
-  background:#fffdf7;
+  width:27px; height:26px; border-color:var(--class-border); color:var(--chalk-deep); background:#fffdf7;
 }
+.classroom-seating .desk-name-form {
+  position:absolute; z-index:3; inset:auto 1px 2px calc(var(--handle-width) + 1px);
+  display:grid; grid-template-columns:minmax(0,1fr) 24px;
+  gap:1px; padding:1px; background:#fffcf6; border-radius:5px;
+}
+.classroom-seating .desk-name-form input {
+  min-width:0; width:100%; padding:2px 3px; min-height:27px;
+  border:1px solid #63806c; border-radius:4px; font-size:16px;
+}
+.classroom-seating .desk-name-form button {
+  min-height:27px; height:27px; padding:0; border:0; border-radius:4px; background:var(--chalk); color:#fff; font-weight:850;
+}
+.classroom-seating .seat-grid:not(.teacher-desk-grid) .seat.inactive { visibility:hidden; }
+.classroom-seating .teacher-desk-grid .seat.inactive {
+  font-size:.94rem; border:1px dashed #9e9e8f; background:#f4efe4;
+  color:#425e4d; cursor:pointer;
+}
+.classroom-seating .teacher-desk-grid .seat.inactive::after { content:none; }
+.classroom-seating .teacher-desk-grid .desk-extension .seat { background:transparent; }
+.classroom-seating .teacher-desk-grid .seat.inactive:hover { background:#e3eee2; border-color:#287a5b; }
+.classroom-seating .teacher-desk-grid .desk-drop-target .seat { outline:3px solid #287a5b; outline-offset:2px; }
+.classroom-seating .teacher-desk-grid .desk-drag-source { opacity:.55; }
+body.flipped .has-options :is(.desk-handle,.student-avatar,.desk-name-form) { transform:rotate(180deg); }
+body.flipped .has-options .desk-handle { left:auto; right:0; border-radius:6px 0 0 6px; }
+body.flipped .has-options .student-avatar { right:auto; left:31px; top:auto; bottom:3px; }
+body.flipped .has-options .seat-options { right:auto; left:2px; top:auto; bottom:2px; }
+body.flipped .has-options .desk-name-form { inset:2px calc(var(--handle-width) + 1px) auto 1px; }
+.classroom-seating .template-gallery { width:min(720px,calc(100% - 24px)); max-height:86dvh; overflow:auto; }
+.classroom-seating .template-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.classroom-seating .template-head h2 { margin:0; }
+.classroom-seating .template-gallery h3 { margin:18px 0 8px; font-size:1rem; }
+.classroom-seating .template-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr)); gap:8px; }
+.classroom-seating .template-card { min-width:0; padding:0; }
+.classroom-seating .template-choice {
+  width:100%; height:100%; min-width:0; min-height:103px; display:grid;
+  grid-template-columns:minmax(0,1fr); gap:5px; place-items:center; white-space:normal; overflow-wrap:anywhere;
+  color:#263d33; background:#fbf8ef; border:1px solid var(--class-border); border-radius:9px; padding:7px;
+}
+.classroom-seating .template-choice:hover:enabled { border-color:#557a61; background:#eff5ec; }
+.classroom-seating .template-choice:disabled { opacity:.55; cursor:default; }
+.classroom-seating .template-choice small { font-size:.69rem; color:#4e6357; }
+.classroom-seating .template-preview {
+  min-width:0; width:min(100%,85px); min-height:30px; display:grid;
+  grid-template-columns:repeat(var(--template-cols,5),minmax(0,1fr)); user-select:none;
+  gap:2px; border-top:3px solid #769584; padding-top:3px;
+}
+.classroom-seating .template-preview span { aspect-ratio:1.65; border-radius:1px; }
+.classroom-seating .template-preview .desk-dot { background:#568b70; }
+.classroom-seating .template-save { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+.classroom-seating .template-save input { min-width:0; font-size:16px; }
+.classroom-seating #roomTemplateStatus:empty { display:none; }
+.classroom-seating #myRoomTemplates .template-card { display:flex; flex-direction:column; align-items:stretch; gap:4px; }
+.classroom-seating .template-delete { align-self:flex-end; }
 .classroom-seating :is(button,input,select,summary,textarea,.board-wrap):focus-visible {
   outline:3px solid #996318;
   outline-offset:2px;
@@ -188,28 +255,36 @@ body.classroom-seating.presentation .board-wrap { max-height:none; display:block
 body.classroom-seating.presentation .seat .name { font-size:clamp(.9rem,1.4vw,1.22rem); }
 @media (max-width:600px) {
   .classroom-seating #generateBtn { font-size:.83rem; min-height:42px; }
-  .classroom-seating .desk-tools .btn,.classroom-seating :is(.roster-panel,.starter-settings)>summary { min-height:42px; }
+  .classroom-seating .desk-tools .btn,.classroom-seating .roster-panel>summary { min-height:42px; }
   .classroom-seating #studentList { grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr)); }
   .classroom-seating .seat-grid {
-    --seat-width:80px;
-    --seat-height:50px;
+    --seat-width:104px;
+    --seat-height:57px;
     --aisle-size:12px;
     gap:6px;
   }
   .classroom-seating .seat-cell .seat { --number-width:21px; }
   .classroom-seating .seat-cell button.seat-options { height:26px; width:28px; }
+  .classroom-seating .template-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .classroom-seating .board-wrap { container-type:inline-size; }
+  .classroom-seating .front-label { position:sticky; left:0; width:min(100%,100cqw); margin-inline:0; }
 }
 @media (prefers-reduced-motion:reduce) {
   .classroom-seating :is(.seat-grid,.seat,.btn) { transition:none; }
 }
 @media print {
   .classroom-seating .board-wrap { background:#fff; border:0; padding:0; max-height:none; }
-  .classroom-seating :is(.board-footer,.desk-extension) { display:none!important; }
+  .classroom-seating :is(.board-footer,.desk-extension,.desk-hint,.desk-name-form,.student-avatar,.desk-handle) { display:none!important; }
+  .classroom-seating .has-options .seat .no { visibility:visible; }
+  .classroom-seating .has-options .seat.active { padding:4px 2px 4px 16px; }
+  .classroom-seating .teacher-desk-grid .seat.inactive { visibility:hidden; }
   .classroom-seating .board-inner { min-width:0; }
   .classroom-seating .front-label { border:1px solid #777; color:#111; background:#fff; }
   .classroom-seating .seat-grid {
     --seat-width:min(59px,calc(610px / var(--class-cols,5)));
     --seat-height:38px;
+    --edge-width:0px;
+    --edge-height:0px;
     --aisle-size:6px;
     gap:3px;
   }
@@ -226,25 +301,5 @@ body.classroom-seating.presentation .seat .name { font-size:clamp(.9rem,1.4vw,1.
   margin:0;
   justify-content:flex-end;
 }
-.classroom-seating .desk-tools .btn[aria-pressed="true"] {
-  color:#fff;
-  background:var(--chalk);
-  border-color:var(--chalk);
-}
 .classroom-seating #conditionCount { margin-left:4px; }
-.classroom-seating .desk-moving .seat.active { cursor:grab; }
-.classroom-seating .desk-moving .seat.active:active { cursor:grabbing; }
-.classroom-seating .desk-moving .seat.inactive {
-  color:#4c594c;
-  border:1px dashed #778373;
-  background:#f3eee1;
-  cursor:pointer;
-}
-.classroom-seating .desk-moving .seat.inactive::after { content:none; }
-.classroom-seating .desk-moving .desk-extension .seat { background:transparent; }
-.classroom-seating .desk-moving .desk-drop-target .seat {
-  outline:3px solid #287a5b;
-  outline-offset:2px;
-}
-.classroom-seating .desk-moving .desk-drag-source { opacity:.6; }
-@media print { .classroom-seating .desk-tools { display:none!important; } }
+body.classroom-seating.presentation .desk-hint { display:none!important; }

@@ -139,7 +139,6 @@ body.flipped .seat.selected{transform:rotate(180deg) translateY(3px)}
 }
 
 .workspace [hidden]{display:none!important}
-#loadClassroomBtn{width:100%;margin-bottom:9px}
 .optional-settings>summary{cursor:pointer;font-size:14px;font-weight:850}
 .optional-settings>section{margin-top:10px}
 .allocation-action{padding:2px 0}
@@ -192,13 +191,14 @@ body.flipped .seat-options{transform:rotate(180deg)}
 <script src="gulliver-shared.js?v=20261020-ui"></script>
 <script src="classroom-allocation-audit.js?v=20261024-1"></script>
 <script src="classroom-workspace.js?v=20261020-ui"></script>
+<script src="classroom-seating-templates.js?v=1"></script>
 <link rel="stylesheet" href="gulliver-teacher-ui.css?v=20261019-dual1">
 <script src="gulliver-teacher-display.js?v=20261019-dual1"></script>
 <script defer src="gulliver-teacher-components.js?v=20261018-v60"></script>
 <script defer src="gulliver-teacher-shell.js?v=20261020-ui"></script>
 <link rel="stylesheet" href="gulliver-design.css?v=1.2.0">
 <script src="gulliver-app-shell.js?v=1.2.0"></script>
-<link rel="stylesheet" href="classroom-seating.css?v=free-canvas-1">
+<link rel="stylesheet" href="classroom-seating.css?v=direct-desk-1">
 </head>
 <body class="classroom-seating">
 <button class="btn exit-presentation floating-exit" id="exitPresentationBtn">편집 화면으로 돌아가기</button>
@@ -216,40 +216,21 @@ body.flipped .seat-options{transform:rotate(180deg)}
         <summary id="rosterSummary">학생 명단 <span id="studentCount">0명</span></summary>
       <section class="block roster-stage">
         <div class="block-head"><h2>학생 명단 관리</h2><button class="btn small danger" id="clearStudentsBtn">명단 비우기</button></div>
-        <button class="btn primary" id="loadClassroomBtn">우리 반 명단 불러오기</button>
-        <p class="help">학생 카드를 우클릭하거나 ⋯를 눌러 교사용 조건을 설정하세요.</p>
+        <p class="help">자리표에 이름을 쓰거나, 여러 이름을 한꺼번에 붙여넣으세요. 학생별 조건은 카드의 ⋯에서 설정할 수 있어요.</p>
         <div class="student-list" id="studentList"></div>
-        <div class="mini-form">
-          <input id="studentName" placeholder="학생 이름" aria-label="학생 이름">
-          <select id="studentGender" aria-label="학생 성별"><option value="">성별 없음</option><option value="M">남</option><option value="F">여</option></select>
-          <button class="btn small" id="addStudentBtn">학생 추가</button>
-        </div>
         <details class="bulk-entry">
-          <summary>명단 붙여넣기</summary>
+          <summary>이름 한꺼번에 붙여넣기</summary>
           <label for="bulkNames">한 줄에 한 명씩 입력하세요. 성별은 선택 사항입니다. 예: 가람,여</label>
           <textarea id="bulkNames" rows="5" placeholder="가람,여&#10;나래,남&#10;다온"></textarea>
           <button type="button" class="btn small" id="addBulk" disabled>0명 추가</button>
         </details>
       </section>
       </details>
-      <div class="desk-tools" aria-label="책상 격자 편집">
-        <button type="button" class="btn small" id="deskMoveBtn" aria-pressed="false">책상 편집</button>
-        <details class="starter-settings">
-          <summary>시작 배치</summary>
-          <div class="preset-row">
-            <select id="shapePreset" aria-label="시작 배치 모양">
-              <option value="individual">개별</option>
-              <option value="pair">짝</option>
-              <option value="group4">4인 모둠</option>
-              <option value="group6">6인 모둠</option>
-              <option value="uShape">U자형</option>
-              <option value="blank">빈 교실</option>
-            </select>
-            <button type="button" class="btn small" id="applyShapeBtn">적용</button>
-          </div>
-        </details>
+      <div class="desk-tools" aria-label="교실 템플릿">
+        <button type="button" class="btn small" id="templateGalleryBtn" aria-haspopup="dialog">교실 템플릿</button>
       </div>
     </div>
+    <p class="desk-hint edit-only">이름 칸을 눌러 입력 · 초록 번호판으로 책상 이동 · +로 책상 추가</p>
     <div class="notice edit-only" id="notice" role="status"></div>
     <div class="edit-only board-editor" id="boardEditor" hidden>
       <span id="boardEditorHint"></span>
@@ -260,7 +241,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
       </div>
       <button type="button" class="btn small" id="removeDeskBtn" hidden>선택한 책상 빼기</button>
       <button type="button" class="btn small" id="undoDeskMoveBtn" hidden>되돌리기</button>
-      <button class="btn small" id="finishEditingBtn">편집 끝내기</button>
+      <button type="button" class="btn small" id="finishEditingBtn" hidden>취소</button>
     </div>
     <div class="board-wrap" tabindex="0" role="region" aria-label="교실 자리표">
       <div class="board-inner">
@@ -274,7 +255,8 @@ body.flipped .seat-options{transform:rotate(180deg)}
         <button class="btn small" id="presentationBtn">현재 창에 자리표만 보기</button>
         <button class="btn small" id="printBtn">🖨️ 인쇄</button>
         <button class="btn small primary" id="commitHistoryBtn">이 자리 확정</button>
-        <button class="btn small" id="clearResultBtn">배정 지우기</button>
+        <button class="btn small" id="exchangeStudentsBtn" aria-pressed="false">학생 자리 바꾸기</button>
+        <button class="btn small" id="clearResultBtn">자동 배정 지우기</button>
       </div>
       <details class="block optional-settings">
         <summary>배정 조건 <span id="conditionCount" class="badge" hidden></span></summary>
@@ -332,6 +314,19 @@ body.flipped .seat-options{transform:rotate(180deg)}
   </main>
 </div>
 
+<dialog id="templateGallery" class="seating-dialog template-gallery" aria-labelledby="templateTitle">
+  <div class="template-head"><h2 id="templateTitle">교실 템플릿</h2><button type="button" class="btn small" id="closeTemplates">닫기</button></div>
+  <p class="help">이름과 지정 조건을 제외한 책상 모양이에요. 골라서 시작하고 자리표에서 원하는 대로 바꾸세요.</p>
+  <div id="exampleTemplates" class="template-grid"></div>
+  <h3>내 템플릿</h3>
+  <form id="saveRoomTemplateForm" class="template-save">
+    <input id="roomTemplateName" aria-label="새 템플릿 이름" placeholder="예: 우리 교실 모둠 배치" maxlength="40" required>
+    <button type="submit" class="btn small primary">현재 모양 저장</button>
+  </form>
+  <p id="roomTemplateStatus" class="help" role="status"></p>
+  <div id="myRoomTemplates" class="template-grid"></div>
+</dialog>
+
 <dialog id="seatingOptions" class="seating-dialog" aria-labelledby="seatingOptionsTitle">
   <form id="seatingOptionsForm">
     <h2 id="seatingOptionsTitle"></h2>
@@ -347,6 +342,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
 <script>
 const STORAGE_KEY='gulliver.seating.v3';
 const MAX_GRID=12;
+const TEMPLATE_KEY='gulliver.seating.templates.v1';
 const HISTORY_KEY='gulliver.seating.history.v1';
 const $=id=>document.getElementById(id);
 const uid=()=> 'seat_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -364,10 +360,13 @@ let state={
   originCol:0,originRow:0,
   activeSeats:Array(20).fill(true),
   fixedSeats:{},
+  manualIds:[],
+  genderDrafts:{},
   genderSeats:{},
   assignment:Array(20).fill(null)
 };
-let deskMoveMode=false;
+let nameEntry=null;
+let exchangingStudents=false;
 let deskMoveFrom=null;
 let deskDragFrom=null;
 let deskUndo=null;
@@ -377,9 +376,11 @@ let selectedSeat=null;
 
 function safeParse(raw,fallback){try{return raw?JSON.parse(raw):fallback}catch{return fallback}}
 function saveState(){
+  const fixedIds=new Set(fixedEntries().map(entry=>entry.id));
+  state.manualIds=state.manualIds.filter(id=>fixedIds.has(id));
   localStorage.setItem(STORAGE_KEY,JSON.stringify({
     students:state.students,frontIds:state.frontIds,backIds:state.backIds,preferredSeats:state.preferredSeats,rules:state.rules,
-    cols:state.cols,rows:state.rows,layout:state.layout,clusterSlots:state.clusterSlots,originCol:state.originCol,originRow:state.originRow,activeSeats:state.activeSeats,fixedSeats:state.fixedSeats,genderSeats:state.genderSeats
+    cols:state.cols,rows:state.rows,layout:state.layout,clusterSlots:state.clusterSlots,originCol:state.originCol,originRow:state.originRow,activeSeats:state.activeSeats,fixedSeats:state.fixedSeats,genderSeats:state.genderSeats,manualIds:state.manualIds,genderDrafts:state.genderDrafts
   }));
 }
 function gridSize(number,fallback){return Math.max(1,Math.min(MAX_GRID,Math.round(Number(number))||fallback))}
@@ -414,7 +415,12 @@ function loadState(){
   for(const [seat,id] of Object.entries(saved.preferredSeats||{})){
     if(Number.isInteger(Number(seat))&&state.activeSeats[seat]&&studentById(id))state.preferredSeats[seat]=String(id);
   }
-  state.assignment=Array(total).fill(null);
+  state.manualIds=Array.isArray(saved.manualIds)?[...new Set(saved.manualIds.map(String))].filter(id=>fixedEntries().some(entry=>entry.id===id)):[];
+  state.genderDrafts=Object.fromEntries(Object.entries(saved.genderDrafts||{}).filter(([i,gender])=>
+    /^\d+$/.test(i)&&state.activeSeats[i]&&['M','F'].includes(gender)
+  ));
+  state.assignment=manualAssignment();
+
 }
 function getHistory(){return safeParse(localStorage.getItem(HISTORY_KEY),[]).filter(x=>x&&Array.isArray(x.seats)).slice(0,3)}
 function saveHistory(){
@@ -455,6 +461,16 @@ function studentAllowedInSeat(studentId,index){
   return Boolean(student&&student.gender===required);
 }
 function hasAssignment(){return state.assignment.some(Boolean)}
+function manualAssignment(){
+  const result=Array(state.cols*state.rows).fill(null);
+  for(const {seat,id} of fixedEntries())if(state.manualIds.includes(id)&&studentAllowedInSeat(id,seat))result[seat]=id;
+  return result;
+}
+function paintCurrentBadge(){
+  if(!hasAssignment()){$('resultBadge').textContent='아직 배정 전';$('resultBadge').className='badge';return}
+  if(!auditCurrentSeats().ok){$('resultBadge').textContent='배정 중';$('resultBadge').className='badge';return}
+  updateResultBadge(evaluate(state.assignment));
+}
 function auditCurrentSeats(arr=state.assignment){
   return ClassroomAllocationAudit.seating({
     assignment:arr,students:state.students,activeSeats:state.activeSeats,
@@ -755,7 +771,7 @@ function validateCapacity(){
   $('allocationStatus').textContent='학생 '+state.students.length+'명 · 사용 가능한 자리 '+count+'석'+(shortage?' · '+shortage+'석 부족':'');
   $('allocationStatus').dataset.shortage=String(Boolean(shortage));
   $('generateBtn').disabled=!state.students.length||Boolean(shortage);
-  $('generateBtn').textContent=hasAssignment()?'다시 자동 배정':'자리 자동 배정';
+  $('generateBtn').textContent=state.assignment.some(id=>id&&!state.manualIds.includes(id))?'다시 자동 배정':'자리 자동 배정';
   if(shortage){
     return false;
   }
@@ -859,38 +875,41 @@ function visualTrack(position,unit,origin){
 }
 function renderBoard(){
   const grid=$('seatGrid');
+  nameEntry=null;
   const colUnit=layoutColumnUnit(),rowUnit=layoutRowUnit();
   const focusedIndex=grid.contains(document.activeElement)?document.activeElement.dataset.seatIndex:null;
   const assigned=hasAssignment();
   const resultOnly=document.body.classList.contains('presentation');
-  $('seatMetrics').hidden=!assigned;
-  for(const id of ['presentationBtn','printBtn','commitHistoryBtn','clearResultBtn'])$(id).disabled=!assigned;
-  const moving=deskMoveMode&&!resultOnly;
-  const extraCol=Number(moving&&state.cols<MAX_GRID),extraRow=Number(moving&&state.rows<MAX_GRID);
-  const withEdges=(length,unit,size,extra,origin)=>[extra?size:'',trackTemplate(length,unit,size,origin),extra?size:''].filter(Boolean).join(' ');
-  grid.style.gridTemplateColumns=withEdges(state.cols,colUnit,'var(--seat-width)',extraCol,state.originCol);
-  grid.style.gridTemplateRows=withEdges(state.rows,rowUnit,'var(--seat-height)',extraRow,state.originRow);
-  $('boardEditor').hidden=!genderSeatEditMode&&!moving;
-  $('removeDeskBtn').hidden=!moving;
-  $('removeDeskBtn').disabled=deskMoveFrom===null;
+  const complete=assigned&&auditCurrentSeats().ok;
+  $('seatMetrics').hidden=!complete;
+  for(const id of ['presentationBtn','printBtn','commitHistoryBtn','exchangeStudentsBtn'])$(id).disabled=!complete;
+  $('exchangeStudentsBtn').setAttribute('aria-pressed',String(exchangingStudents));
+  $('clearResultBtn').disabled=!state.assignment.some(id=>id&&!state.manualIds.includes(id));
+  const teacher=!resultOnly&&!genderSeatEditMode;
+  const extraCol=Number(teacher&&state.cols<MAX_GRID),extraRow=Number(teacher&&state.rows<MAX_GRID);
+  const withEdges=(length,unit,size,edge,extra,origin)=>[extra?edge:'',trackTemplate(length,unit,size,origin),extra?edge:''].filter(Boolean).join(' ');
+  grid.style.gridTemplateColumns=withEdges(state.cols,colUnit,'var(--seat-width)','var(--edge-width)',extraCol,state.originCol);
+  grid.style.gridTemplateRows=withEdges(state.rows,rowUnit,'var(--seat-height)','var(--edge-height)',extraRow,state.originRow);
+  $('boardEditor').hidden=resultOnly||(!genderSeatEditMode&&deskMoveFrom===null&&!deskUndo&&!exchangingStudents);
+  $('removeDeskBtn').hidden=deskMoveFrom===null;
   $('genderSeatTools').hidden=!genderSeatEditMode;
-  $('undoDeskMoveBtn').hidden=!moving;
-  $('undoDeskMoveBtn').disabled=!deskUndo;
-  grid.classList.toggle('desk-moving',moving);
+  $('undoDeskMoveBtn').hidden=!deskUndo||genderSeatEditMode;
+  $('finishEditingBtn').hidden=!genderSeatEditMode&&deskMoveFrom===null&&!exchangingStudents;
+  grid.classList.toggle('teacher-desk-grid',teacher);
   grid.classList.toggle('gender-editing',genderSeatEditMode&&!resultOnly);
   grid.style.setProperty('--class-cols',state.cols);
   grid.innerHTML='';
   state.assignment.length=state.cols*state.rows;
   for(let i=0;i<state.cols*state.rows;i++){
     const id=state.assignment[i];
-    const student=id?studentById(id):null;
+    const student=studentById(id)||studentById(state.fixedSeats[i]);
     const active=state.activeSeats[i];
     const cell=document.createElement('div');
     cell.className='seat-cell';
     const seat=document.createElement('button');
     seat.type='button';
     seat.dataset.seatIndex=i;
-    seat.disabled=resultOnly||(!moving&&(!active||(!assigned&&!genderSeatEditMode)));
+    seat.disabled=resultOnly||(!active&&!teacher);
     seat.className='seat '+(active?'active':'inactive');
     if(active&&!student)seat.classList.add('empty');
     if(student?.gender==='M')seat.classList.add('male');
@@ -898,7 +917,7 @@ function renderBoard(){
     if(genderSeatAt(i)==='M')seat.classList.add('gender-seat-m');
     if(genderSeatAt(i)==='F')seat.classList.add('gender-seat-f');
     if(isFixedSeat(i))seat.classList.add('fixed');
-    if(selectedSeat===i||moving&&deskMoveFrom===i)seat.classList.add('selected');
+    if(selectedSeat===i||deskMoveFrom===i)seat.classList.add('selected');
     if(assigned&&student){
       for(const [a,b] of state.rules){
         if(String(student.id)!==String(a)&&String(student.id)!==String(b))continue;
@@ -914,48 +933,61 @@ function renderBoard(){
 
     if(active){
       const fixedId=state.fixedSeats[i];
-      const preferred=studentById(state.preferredSeats[i]);
-      const fixedStudent=fixedId?studentById(fixedId):null;
-      const displayStudent=student||(!assigned&&(fixedStudent||preferred)||null);
+      const displayStudent=student||(!assigned&&studentById(state.preferredSeats[i]))||null;
       const seatGender=genderSeatAt(i);
-      seat.innerHTML=`<span class="no">${i+1}</span>${!resultOnly&&fixedId?'<span class="pin">📌</span>':''}${seatGender?`<span class="gender-pin">${seatGender==='M'?'👦':'👧'}</span>`:''}<span class="name">${displayStudent?escapeHTML(displayStudent.name):'공석'}</span>${displayStudent?`<span class="gender">${displayStudent.gender==='M'?'남':displayStudent.gender==='F'?'여':''}</span>`:''}`;
-    }
-    const description=active?(student?.name||(!assigned&&studentById(state.fixedSeats[i])?.name)||'빈 자리'):'사용 안 함';
-    if(moving){
-      seat.draggable=Boolean(active);
-      if(!active)seat.textContent='+';
-      seat.setAttribute('aria-label',seatLabel(i)+(active?' · 책상'+(student?' · '+student.name:''):' · 빈 칸'));
-      seat.setAttribute('aria-pressed',String(deskMoveFrom===i));
-      if(active)seat.ondragstart=event=>{
-        if(!event.dataTransfer){event.preventDefault();return}
-        deskDragFrom=i;
-        event.dataTransfer.setData('text/plain',String(i));
-        event.dataTransfer.effectAllowed='move';
-        cell.classList.add('desk-drag-source');
-      };
-      seat.ondragend=finishDeskDrag;
-      bindDeskDrop(cell,i,()=>moveDesk(deskDragFrom,i));
+      seat.innerHTML=`<span class="no">${i+1}</span>${!resultOnly&&fixedId&&!state.manualIds.includes(fixedId)?'<span class="pin">📌</span>':''}${!resultOnly&&seatGender?`<span class="gender-pin">${seatGender==='M'?'👦':'👧'}</span>`:''}<span class="name">${displayStudent?escapeHTML(displayStudent.name):teacher?'이름 입력':'공석'}</span>`;
+      seat.setAttribute('aria-label',seatLabel(i)+' · '+(displayStudent?displayStudent.name:'빈 자리')+
+        (teacher?exchangingStudents?' · 학생 자리 바꾸기':' · 이름 입력':''));
+      if(exchangingStudents)seat.setAttribute('aria-pressed',String(selectedSeat===i));
     }else{
-      seat.setAttribute('aria-label',seatLabel(i)+' · '+description);
-      if(assigned&&!resultOnly&&active)seat.setAttribute('aria-pressed',String(selectedSeat===i));
+      seat.textContent=teacher?'+':'';
+      seat.setAttribute('aria-label',seatLabel(i)+(teacher?' · 책상 추가':' · 빈 칸'));
     }
     seat.onclick=()=>handleSeat(i);
     cell.appendChild(seat);
-    if(active&&!resultOnly&&!moving&&!genderSeatEditMode){
-      const options=document.createElement('button');
-      options.type='button';
-      options.className='seat-options';
-      options.textContent='⋯';
-      options.setAttribute('aria-label',(i+1)+'번 책상 설정');
-      options.setAttribute('aria-haspopup','dialog');
-      options.onclick=()=>openSeatOptions(i,options);
-      cell.oncontextmenu=event=>{event.preventDefault();options.click()};
-      cell.classList.add('has-options');
-      cell.appendChild(options);
+    if(teacher){
+      bindDeskDrop(cell,i,()=>moveDesk(deskDragFrom,i));
+      if(active){
+        cell.classList.add('has-options');
+        const handle=document.createElement('button');
+        handle.type='button';handle.className='desk-handle';handle.textContent=i+1;handle.draggable=true;
+        handle.setAttribute('aria-label',(i+1)+'번 책상 이동');
+        handle.setAttribute('aria-pressed',String(deskMoveFrom===i));
+        handle.onclick=()=>chooseDeskCell(i);
+        handle.ondragstart=event=>{
+          if(nameEntry){
+            event.preventDefault();
+            if(commitOpenName())setNotice('이름을 저장했어요. 초록 번호판을 다시 끌어 주세요.');
+            return;
+          }
+          if(!event.dataTransfer){event.preventDefault();return}
+          deskDragFrom=i;
+          event.dataTransfer.setData('text/plain',String(i));
+          event.dataTransfer.effectAllowed='move';
+          cell.classList.add('desk-drag-source');
+          grid.classList.add('desk-dragging');
+        };
+        handle.ondragend=finishDeskDrag;
+        const badge=document.createElement('button');
+        const gender=student?.gender||state.genderDrafts[i]||'';
+        const label=gender==='M'?'남학생':gender==='F'?'여학생':'성별 미지정';
+        badge.type='button';badge.className='student-avatar';badge.dataset.gender=gender;
+        badge.setAttribute('aria-label',(i+1)+'번 책상 · '+label+' · 성별 바꾸기');
+        badge.title=label+' · 눌러서 바꾸기';
+        badge.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.6" r="3.1"/><path d="M3.6 16.8c.25-3.4 2.65-5.1 6.4-5.1s6.15 1.7 6.4 5.1z"/></svg>';
+        badge.onclick=()=>toggleStudentGender(i);
+        const options=document.createElement('button');
+        options.type='button';options.className='seat-options';options.textContent='⋯';
+        options.setAttribute('aria-label',(i+1)+'번 책상 설정');
+        options.setAttribute('aria-haspopup','dialog');
+        options.onclick=()=>openSeatOptions(i,options);
+        cell.oncontextmenu=event=>{event.preventDefault();options.click()};
+        cell.append(handle,badge,options);
+      }
     }
     grid.appendChild(cell);
   }
-  if(moving){
+  if(teacher){
     for(let row=-extraRow;row<state.rows+extraRow;row++){
       for(let col=-extraCol;col<state.cols+extraCol;col++){
         if(row>=0&&row<state.rows&&col>=0&&col<state.cols)continue;
@@ -980,7 +1012,7 @@ function renderBoard(){
       }
     }
   }
-  validateCapacity();renderMetrics();
+  updateDeskTools();validateCapacity();renderMetrics();
   if(focusedIndex!=null)grid.querySelector('[data-seat-index="'+focusedIndex+'"]')?.focus({preventScroll:true});
 }
 function bindDeskDrop(cell,index,apply){
@@ -1000,19 +1032,19 @@ function bindDeskDrop(cell,index,apply){
 }
 function finishDeskDrag(){
   deskDragFrom=null;
+  $('seatGrid').classList.remove('desk-dragging');
   $('seatGrid').querySelectorAll('.desk-drag-source,.desk-drop-target').forEach(cell=>cell.classList.remove('desk-drag-source','desk-drop-target'));
 }
 function resetDeskMover(){
   finishDeskDrag();
-  deskMoveMode=false;
   deskMoveFrom=null;
   deskUndo=null;
-  $('deskMoveBtn').setAttribute('aria-pressed','false');
 }
 function swapDeskCells(a,b){
   [state.activeSeats[a],state.activeSeats[b]]=[state.activeSeats[b],state.activeSeats[a]];
+  [state.assignment[a],state.assignment[b]]=[state.assignment[b],state.assignment[a]];
   // A configured desk carries its own restrictions and student preference.
-  for(const seats of [state.fixedSeats,state.genderSeats,state.preferredSeats]){
+  for(const seats of [state.fixedSeats,state.genderSeats,state.preferredSeats,state.genderDrafts]){
     const atA=seats[a],atB=seats[b];
     delete seats[a];delete seats[b];
     if(atA!==undefined)seats[b]=atA;
@@ -1024,58 +1056,166 @@ function rememberDeskEdit(){
     cols:state.cols,rows:state.rows,originCol:state.originCol,originRow:state.originRow,
     activeSeats:[...state.activeSeats],assignment:[...state.assignment],
     fixedSeats:{...state.fixedSeats},genderSeats:{...state.genderSeats},preferredSeats:{...state.preferredSeats},
-    clusterSlots:state.clusterSlots&&{...state.clusterSlots}
+    clusterSlots:state.clusterSlots&&{...state.clusterSlots},layout:state.layout,
+    manualIds:[...state.manualIds],genderDrafts:{...state.genderDrafts}
   };
 }
 function finishDeskEdit(message,index){
   deskMoveFrom=null;
-  clearAssignment(false,true);
-  saveState();renderFixedControls();renderBoard();
+  selectedSeat=null;exchangingStudents=false;
+  saveState();paintCurrentBadge();renderFixedControls();renderBoard();
   setNotice(message,'good');
   if(index!==undefined)$('seatGrid').querySelector('[data-seat-index="'+index+'"]')?.focus();
 }
 function moveDesk(from,to){
-  if(!deskMoveMode||from===to||!state.activeSeats[from]||to<0||to>=state.activeSeats.length)return;
+  if(from===to||!state.activeSeats[from]||to<0||to>=state.activeSeats.length)return;
   const exchange=state.activeSeats[to];
   rememberDeskEdit();
   swapDeskCells(from,to);
   finishDeskEdit(exchange?'두 책상의 위치를 바꿨어요.':'책상을 '+(to+1)+'번 칸으로 옮겼어요.',to);
 }
 function extendDesk(row,col,from){
-  if(!deskMoveMode)return;
   const top=Number(row<0),left=Number(col<0);
   const cols=state.cols+left+Number(col===state.cols),rows=state.rows+top+Number(row===state.rows);
   if(cols>MAX_GRID||rows>MAX_GRID)return;
   rememberDeskEdit();
   const remap=i=>(Math.floor(i/state.cols)+top)*cols+(i%state.cols)+left;
   const active=Array(cols*rows).fill(false);
-  state.activeSeats.forEach((value,i)=>{if(value)active[remap(i)]=true});
-  for(const key of ['fixedSeats','genderSeats','preferredSeats','clusterSlots']){
+  const assigned=Array(cols*rows).fill(null);
+  state.activeSeats.forEach((value,i)=>{if(value){active[remap(i)]=true;assigned[remap(i)]=state.assignment[i]??null}});
+  for(const key of ['fixedSeats','genderSeats','preferredSeats','clusterSlots','genderDrafts']){
     if(state[key])state[key]=Object.fromEntries(Object.entries(state[key]).map(([i,value])=>[remap(Number(i)),value]));
   }
   const source=from===null?null:remap(from);
   const target=(row+top)*cols+col+left;
-  state.cols=cols;state.rows=rows;state.activeSeats=active;
+  state.cols=cols;state.rows=rows;state.activeSeats=active;state.assignment=assigned;
   state.originCol-=left;state.originRow-=top;
   if(source!==null)swapDeskCells(source,target);
   else state.activeSeats[target]=true;
   finishDeskEdit(source===null?'격자를 넓혀 책상을 추가했어요.':'격자를 넓혀 책상을 옮겼어요.',target);
 }
 function chooseDeskCell(index){
+  if(!commitOpenName())return;
   if(deskMoveFrom===null){
     if(!state.activeSeats[index]){rememberDeskEdit();state.activeSeats[index]=true;finishDeskEdit('책상을 추가했어요.',index);return}
-    deskMoveFrom=index;renderBoard();
+    deskMoveFrom=index;selectedSeat=null;exchangingStudents=false;
+    markDeskSelection();
     setNotice((index+1)+'번 책상 선택 · 옮길 칸을 눌러 주세요.');
     return;
   }
-  if(deskMoveFrom===index){
-    deskMoveFrom=null;renderBoard();setNotice('책상 선택을 취소했어요.');return;
-  }
+  if(deskMoveFrom===index){cancelDeskSelection();return}
   moveDesk(deskMoveFrom,index);
+}
+function markDeskSelection(){
+  const source=seatCell(deskMoveFrom);
+  $('seatGrid').querySelectorAll('.desk-handle').forEach(handle=>{
+    const selected=handle.parentElement===source;
+    handle.setAttribute('aria-pressed',String(selected));
+    handle.parentElement.classList.toggle('desk-selected',selected);
+  });
+  $('boardEditor').hidden=deskMoveFrom===null&&!deskUndo&&!genderSeatEditMode&&!exchangingStudents;
+  $('removeDeskBtn').hidden=deskMoveFrom===null;
+  $('finishEditingBtn').hidden=deskMoveFrom===null&&!genderSeatEditMode&&!exchangingStudents;
+  $('exchangeStudentsBtn').setAttribute('aria-pressed',String(exchangingStudents));
+  updateDeskTools();
+}
+function cancelDeskSelection(){
+  const selected=deskMoveFrom;
+  deskMoveFrom=null;markDeskSelection();
+  if(selected!==null)seatCell(selected)?.querySelector('.desk-handle')?.focus({preventScroll:true});
+  setNotice('');
+}
+function seatCell(index){return index===null?null:$('seatGrid').querySelector('[data-seat-index="'+index+'"]')?.parentElement}
+function openNameEntry(index){
+  if(nameEntry?.index===index){nameEntry.input.focus();return}
+  if(!commitOpenName())return;
+  const cell=seatCell(index);
+  if(!cell)return;
+  const student=studentById(state.assignment[index]||state.fixedSeats[index]);
+  const form=document.createElement('form');
+  form.className='desk-name-form';
+  form.innerHTML='<input type="text" name="name" maxlength="40" autocomplete="off" placeholder="이름"><button type="submit" aria-label="이름 저장">✓</button>';
+  const input=form.elements.name;
+  input.value=student?.name||'';
+  input.setAttribute('aria-label',(index+1)+'번 책상 학생 이름');
+  nameEntry={index,form,input,original:input.value};
+  cell.appendChild(form);
+  input.focus();input.select();
+  input.onkeydown=event=>{
+    if(event.key==='Escape'){event.preventDefault();closeNameEntry(true);return}
+    if(event.key==='Enter'){
+      if(event.isComposing||event.keyCode===229)return;
+      event.preventDefault();commitSeatName(index,input.value,true);
+    }
+  };
+  form.onsubmit=event=>{event.preventDefault();commitSeatName(index,input.value,false)};
+}
+function closeNameEntry(returnFocus=false){
+  if(!nameEntry)return;
+  const {index,form}=nameEntry;
+  form.remove();nameEntry=null;
+  if(returnFocus)seatCell(index)?.querySelector('.seat')?.focus({preventScroll:true});
+}
+function commitOpenName(){
+  if(!nameEntry)return true;
+  const {index,input,original}=nameEntry;
+  if(input.value!==original)return commitSeatName(index,input.value,false);
+  closeNameEntry();return true;
+}
+function commitSeatName(index,value,advance){
+  const name=String(value||'').trim().replace(/\s+/g,' ').slice(0,40);
+  const current=studentById(state.assignment[index]||state.fixedSeats[index]);
+  const tooMany=name&&!current&&state.students.length>=MAX_GRID*MAX_GRID;
+  const occupied=new Set([...state.assignment,...Object.values(state.fixedSeats)]);
+  const match=!current&&state.students.find(student=>student.name===name&&!occupied.has(student.id));
+  if(tooMany&&!match){setNotice('학생은 최대 144명까지 추가할 수 있어요.','bad');return false}
+  const required=genderSeatAt(index);
+  const preset=state.genderDrafts[index];
+  const gender=(current||match)?.gender||preset||required||'';
+  if(name&&required&&gender!==required){
+    setNotice('선택한 학생의 성별과 이 책상의 지정 조건이 달라요.','bad');return false;
+  }
+  closeNameEntry();
+  if(name){
+    const student=current||match||{id:uid(),name,gender};
+    student.name=name;student.gender=gender;
+    if(!current&&!match)state.students.push(student);
+    state.fixedSeats[index]=student.id;delete state.preferredSeats[index];delete state.genderDrafts[index];
+    if(!state.manualIds.includes(student.id))state.manualIds.push(student.id);
+    state.assignment[index]=student.id;
+  }else if(current){
+    delete state.fixedSeats[index];delete state.preferredSeats[index];
+    state.assignment[index]=null;
+  }
+  deskUndo=null;saveState();renderStudents();paintCurrentBadge();renderBoard();
+  if(!name&&current)setNotice('이 자리의 이름을 지웠어요. 학생은 명단에 남아 있어요.');
+  else setNotice('');
+  if(advance&&name){
+    const order=activeIndices();
+    const split=order.indexOf(index)+1;
+    const next=[...order.slice(split),...order.slice(0,split)].find(i=>!state.assignment[i]&&!state.fixedSeats[i]);
+    if(next!==undefined){openNameEntry(next);return true}
+  }
+  seatCell(index)?.querySelector('.seat')?.focus({preventScroll:true});
+  return true;
+}
+function toggleStudentGender(index){
+  if(!commitOpenName())return;
+  if(deskMoveFrom!==null)cancelDeskSelection();
+  const student=studentById(state.assignment[index]||state.fixedSeats[index]);
+  const current=student?.gender||state.genderDrafts[index]||'';
+  const gender=current==='M'?'F':current==='F'?'M':genderSeatAt(index)||'M';
+  if(genderSeatAt(index)&&genderSeatAt(index)!==gender){
+    setNotice('이 책상의 성별 지정 조건부터 바꿔 주세요.','bad');return;
+  }
+  if(student)student.gender=gender;
+  else state.genderDrafts[index]=gender;
+  deskUndo=null;saveState();renderStudents();paintCurrentBadge();renderBoard();setNotice('');
+  seatCell(index)?.querySelector('.student-avatar')?.focus({preventScroll:true});
 }
 function handleSeat(index){
   if(document.body.classList.contains('presentation'))return;
-  if(deskMoveMode){chooseDeskCell(index);return}
+  if(deskMoveFrom!==null||!state.activeSeats[index]&&!genderSeatEditMode){chooseDeskCell(index);return}
   if(genderSeatEditMode){
     if(!state.activeSeats[index]){Gulliver.toast('사용하지 않는 책상에는 성별 지정석을 만들 수 없습니다.');return}
     if(genderSeatMode==='clear')delete state.genderSeats[index];
@@ -1088,8 +1228,9 @@ function handleSeat(index){
     }
     saveState();clearAssignment(false);renderBoard();return;
   }
+  if(!exchangingStudents){openNameEntry(index);return}
   if(!hasAssignment()||!state.activeSeats[index])return;
-  if(isFixedSeat(index)){
+  if(isFixedSeat(index)&&!state.manualIds.includes(state.fixedSeats[index])){
     setNotice('고정된 자리입니다. 학생 자리 고정을 해제한 뒤 바꿀 수 있어요.','bad');
     return;
   }
@@ -1099,35 +1240,42 @@ function handleSeat(index){
     return;
   }
   if(selectedSeat===index){selectedSeat=null;renderBoard();setNotice('자리 선택을 취소했습니다.');return}
-  const previous=[...state.assignment];
+  const previous=[...state.assignment],priorFixed={...state.fixedSeats};
   [state.assignment[selectedSeat],state.assignment[index]]=[state.assignment[index],state.assignment[selectedSeat]];
+  // Directly placed names are held for auto-assignment, but can still be moved explicitly.
+  for(const seat of [selectedSeat,index]){
+    if(state.manualIds.includes(state.fixedSeats[seat]))delete state.fixedSeats[seat];
+    const next=state.assignment[seat];
+    if(state.manualIds.includes(next))state.fixedSeats[seat]=next;
+  }
   const audit=auditCurrentSeats();
   if(!audit.ok){
-    state.assignment=previous;selectedSeat=null;renderBoard();
+    state.assignment=previous;state.fixedSeats=priorFixed;selectedSeat=null;renderBoard();
     setNotice('이 자리 교환은 적용할 수 없어요. '+audit.issues[0],'bad');return;
   }
-  selectedSeat=null;renderBoard();
+  selectedSeat=null;deskUndo=null;saveState();renderFixedControls();renderBoard();
   const ev=evaluate(state.assignment);
   updateResultBadge(ev);
   announceResult('자리 두 곳을 바꿨어요.',ev);
 }
-function clearAssignment(render=true,keepDeskUndo=false){
-  if(!keepDeskUndo){deskUndo=null;deskMoveFrom=null;setNotice('');}
-  state.assignment=Array(state.cols*state.rows).fill(null);selectedSeat=null;
-  $('resultBadge').textContent='아직 배정 전';$('resultBadge').className='badge';
+function clearAssignment(render=true){
+  deskUndo=null;deskMoveFrom=null;exchangingStudents=false;closeNameEntry();setNotice('');
+  state.assignment=manualAssignment();selectedSeat=null;
+  paintCurrentBadge();
   if(render)renderBoard();
 }
 function focusBoard(){
   $('boardTitle').focus({preventScroll:true});
   $('boardTitle').scrollIntoView({block:'nearest'});
 }
+function updateDeskTools(){
+  const genderHints={M:'남학생 전용으로 지정할 책상을 누르세요.',F:'여학생 전용으로 지정할 책상을 누르세요.',clear:'성별 지정을 해제할 책상을 누르세요.'};
+  $('boardEditorHint').textContent=genderSeatEditMode?genderHints[genderSeatMode]:
+    deskMoveFrom!==null?'옮길 칸을 누르거나 선택한 책상을 빼세요.':
+    exchangingStudents?'이름 칸 두 곳을 눌러 학생 자리만 교환하세요.':'';
+}
 function renderEditor(){
   $('genderSeatEditBtn').setAttribute('aria-pressed',String(genderSeatEditMode));
-  const genderHints={M:'남학생 전용으로 지정할 책상을 누르세요.',F:'여학생 전용으로 지정할 책상을 누르세요.',clear:'성별 지정을 해제할 책상을 누르세요.'};
-  $('deskMoveBtn').setAttribute('aria-pressed',String(deskMoveMode));
-  $('boardEditorHint').textContent=deskMoveMode
-    ?'책상과 옮길 칸을 차례로 누르거나 끌어 옮기세요. 빈 칸의 +는 책상 추가, 가장자리의 +는 격자 확장이에요.'
-    :genderSeatEditMode?genderHints[genderSeatMode]:'';
   document.querySelectorAll('[data-gender-mode]').forEach(btn=>{
     const active=btn.dataset.genderMode===genderSeatMode;
     btn.classList.toggle('active',active);
@@ -1137,35 +1285,13 @@ function renderEditor(){
 }
 function setGenderSeatEdit(on){
   genderSeatEditMode=on;
-  if(on)resetDeskMover();
+  if(on){resetDeskMover();exchangingStudents=false;}
   selectedSeat=null;
   renderEditor();
 }
 function setGenderSeatMode(mode){
   genderSeatMode=mode;
   renderEditor();
-}
-function addStudent(){
-  const name=$('studentName').value.trim().replace(/\s+/g,' ');
-  if(!name)return;
-  const gender=$('studentGender').value;
-  state.students.push({id:uid(),name,gender});
-  $('studentName').value='';saveState();renderStudents();clearAssignment();
-}
-function loadClassroom(){
-  const room=Gulliver.getClassroom();
-  if(!room.students.length){Gulliver.toast('먼저 우리 반에서 학생 명단을 저장해 주세요.');return}
-  const notes=new Map(state.students.map(s=>[s.id,s.note]));
-  state.students=room.students.map(s=>({id:String(s.id),name:s.name,gender:s.gender||'',note:notes.get(String(s.id))||''}));
-  const ids=new Set(state.students.map(s=>String(s.id)));
-  state.frontIds=state.frontIds.filter(id=>ids.has(String(id)));
-  state.backIds=state.backIds.filter(id=>ids.has(String(id)));
-  for(const [seat,id] of Object.entries(state.preferredSeats))if(!ids.has(id))delete state.preferredSeats[seat];
-  state.rules=state.rules.filter(r=>ids.has(String(r[0]))&&ids.has(String(r[1])));
-  Object.keys(state.fixedSeats).forEach(seat=>{if(!ids.has(String(state.fixedSeats[seat])))delete state.fixedSeats[seat]});
-  refreshSharedContext();
-  saveState();renderStudents();renderFixedControls();clearAssignment();
-  Gulliver.toast(room.className+' '+state.students.length+'명을 불러왔습니다.');
 }
 function addRule(){
   const a=String($('ruleA').value||''),b=String($('ruleB').value||'');
@@ -1214,7 +1340,8 @@ function announceResult(message,result,hint=''){
   setNotice([message,warning,hint].filter(Boolean).join(' '),misses.length?'bad':'good');
 }
 function generate(){
-  resetDeskMover();genderSeatEditMode=false;renderEditor();
+  if(!commitOpenName())return;
+  resetDeskMover();genderSeatEditMode=false;exchangingStudents=false;renderEditor();
   focusBoard();
   refreshSharedContext();
   if(!state.students.length){setNotice('학생 명단이 없습니다. 우리 반 명단을 불러오세요.','bad');return}
@@ -1234,50 +1361,88 @@ function generate(){
   renderBoard();
   updateResultBadge(result.ev);
   focusBoard();
-  announceResult('배치 완료.',result.ev,'두 자리를 눌러 교환할 수 있어요. 확정하면 다음 배정에 반영됩니다.');
+  announceResult('배치 완료.',result.ev,state.manualIds.length?'직접 입력한 이름은 그대로 두었어요.':'확정하면 다음 배정에 반영됩니다.');
 }
-function buildStarterLayout(style,count){
-  const unit=style==='group6'?3:style==='pair'||style==='group4'?2:0;
-  const height=style==='group4'||style==='group6'?2:1;
-  const groupCount=Math.ceil(count/(unit*height||1));
-  const groupCols=unit?Math.min(unit===3?3:4,Math.max(1,Math.ceil(Math.sqrt(groupCount)))):0;
-  const groupRows=unit?Math.ceil(groupCount/groupCols):0;
-  const cols=unit?groupCols*(unit+1)-1:style==='uShape'?Math.min(MAX_GRID,Math.max(5,Math.ceil(count/2))):Math.min(MAX_GRID,Math.max(5,Math.ceil(count/MAX_GRID)));
-  const rows=unit?groupRows*(height+(height>1?1:0))-Number(height>1):style==='uShape'?Math.max(4,Math.ceil((count-cols)/2)+1):Math.max(3,Math.ceil(count/cols));
-  if(cols>MAX_GRID||rows>MAX_GRID)return null;
-  const activeSeats=Array(cols*rows).fill(false),clusterSlots={};
-  let placed=0;
-  if(unit){
-    // Fill each group together, leaving real empty squares between groups.
-    for(let group=0;group<groupCount;group++){
-      const baseRow=Math.floor(group/groupCols)*(height+(height>1?1:0)),baseCol=(group%groupCols)*(unit+1);
-      for(let row=0;row<height;row++)for(let col=0;col<unit&&placed<count;col++){
-        const index=(baseRow+row)*cols+baseCol+col;
-        activeSeats[index]=true;clusterSlots[index]='g-'+group;placed++;
-      }
-    }
-  }else if(style!=='blank'){
-    for(let row=0;row<rows;row++)for(let col=0;col<cols&&placed<count;col++){
-      if(style==='uShape'&&col!==0&&col!==cols-1&&row!==rows-1)continue;
-      activeSeats[row*cols+col]=true;placed++;
+function roomTemplates(){
+  const raw=safeParse(localStorage.getItem(TEMPLATE_KEY),[]);
+  if(!Array.isArray(raw))return [];
+  return raw.slice(0,30).flatMap(item=>{
+    const room=ClassroomSeatingTemplates.geometry(item);
+    return room&&typeof item.id==='string'&&typeof item.title==='string'?
+      [{...room,id:item.id,title:item.title.slice(0,40)}]:[];
+  });
+}
+function makeTemplateCard(label,caption,room,activate,remove){
+  const card=document.createElement('article'),button=document.createElement('button');
+  card.className='template-card';button.type='button';button.className='template-choice';
+  const title=document.createElement('strong'),detail=document.createElement('small');
+  title.textContent=label;detail.textContent=caption;
+  const map=document.createElement('div');map.className='template-preview';map.setAttribute('aria-hidden','true');
+  if(room){
+    map.style.setProperty('--template-cols',room.cols);
+    for(const active of room.activeSeats){
+      const bit=document.createElement('span');
+      if(active)bit.className='desk-dot';
+      map.appendChild(bit);
     }
   }
-  return placed<count&&style!=='blank'?null:{cols,rows,activeSeats,clusterSlots,layout:unit?style:'individual'};
+  button.append(title,map,detail);
+  button.disabled=!room;button.onclick=activate;card.appendChild(button);
+  if(remove){
+    const del=document.createElement('button');del.type='button';del.className='btn small template-delete';
+    del.textContent='삭제';del.setAttribute('aria-label',label+' 템플릿 삭제');
+    del.onclick=remove;card.appendChild(del);
+  }
+  return card;
 }
-function applyShapePreset(){
-  const style=$('shapePreset').value,count=state.students.length||20;
-  const next=buildStarterLayout(style,count);
-  if(!next){setNotice('이 시작 배치에는 학생이 모두 들어가지 않아요. 다른 시작 배치를 선택하거나 책상을 직접 놓아 주세요.','bad');return}
-  if((hasAssignment()||activeIndices().length)&&!confirm('현재 책상 배치와 지정석을 시작 배치로 바꿀까요? 학생 명단과 학생 조건은 유지됩니다.'))return;
-  resetDeskMover();genderSeatEditMode=false;
-  Object.assign(state,next,{originCol:0,originRow:0,fixedSeats:{},genderSeats:{},preferredSeats:{}});
-  clearAssignment(false);
-  if(style==='blank')deskMoveMode=true;
-  saveState();renderFixedControls();renderEditor();
-  $('shapePreset').closest('details').open=false;
-  $('deskMoveBtn').focus();
-  setNotice(style==='blank'?'빈 칸의 +를 눌러 책상을 놓으세요.':'시작 배치를 적용했어요. 책상은 원하는 모양으로 옮길 수 있어요.','good');
+function renderTemplateGallery(){
+  const examples=$('exampleTemplates'),mine=$('myRoomTemplates');
+  examples.replaceChildren();mine.replaceChildren();
+  const count=Math.max(16,state.students.length||20);
+  for(const example of ClassroomSeatingTemplates.catalog){
+    const room=ClassroomSeatingTemplates.build(example.id,count);
+    examples.appendChild(makeTemplateCard(example.name,room?example.description+' · '+room.activeSeats.filter(Boolean).length+'석':'현재 학생 수에는 맞지 않아요',room,
+      ()=>applyRoomTemplate(room,example.name)));
+  }
+  const saved=roomTemplates();
+  for(const room of saved){
+    const seats=room.activeSeats.filter(Boolean).length;
+    mine.appendChild(makeTemplateCard(room.title,seats+'석',room,()=>applyRoomTemplate(room,room.title),()=>{
+      if(!confirm('‘'+room.title+'’ 템플릿을 삭제할까요?'))return;
+      localStorage.setItem(TEMPLATE_KEY,JSON.stringify(roomTemplates().filter(item=>item.id!==room.id)));
+      renderTemplateGallery();$('roomTemplateName').focus();$('roomTemplateStatus').textContent='템플릿을 삭제했어요.';
+    }));
+  }
+  if(!saved.length){const p=document.createElement('p');p.className='help';p.textContent='아직 저장한 템플릿이 없어요.';mine.appendChild(p)}
 }
+function applyRoomTemplate(room,label){
+  const geometry=ClassroomSeatingTemplates.geometry(room);
+  if(!geometry)return;
+  if((hasAssignment()||activeIndices().length)&&!confirm('‘'+label+'’ 모양으로 바꿀까요? 명단은 남고, 현재 자리와 지정석은 이 배치에서 풀립니다.'))return;
+  resetDeskMover();rememberDeskEdit();genderSeatEditMode=false;exchangingStudents=false;
+  Object.assign(state,geometry,{fixedSeats:{},genderSeats:{},preferredSeats:{},genderDrafts:{},manualIds:[]});
+  state.assignment=manualAssignment();
+  saveState();paintCurrentBadge();renderFixedControls();renderEditor();
+  $('templateGallery').close();
+  $('templateGalleryBtn').focus();
+  setNotice('‘'+label+'’ 배치를 적용했어요. 이름 칸을 눌러 입력하거나 자동 배정할 수 있어요.','good');
+}
+$('templateGalleryBtn').onclick=()=>{
+  if(!commitOpenName())return;
+  renderTemplateGallery();$('roomTemplateStatus').textContent='';$('templateGallery').showModal();
+};
+$('closeTemplates').onclick=()=>$('templateGallery').close();
+$('saveRoomTemplateForm').onsubmit=event=>{
+  event.preventDefault();
+  const name=$('roomTemplateName').value.trim();
+  if(!name)return;
+  const saved=roomTemplates(),geometry=ClassroomSeatingTemplates.geometry(state);
+  if(saved.length>=30){$('roomTemplateStatus').textContent='템플릿은 30개까지 저장할 수 있어요.';return}
+  if(!geometry)return;
+  localStorage.setItem(TEMPLATE_KEY,JSON.stringify([{...geometry,id:uid(),title:name},...saved]));
+  $('roomTemplateName').value='';
+  renderTemplateGallery();$('roomTemplateStatus').textContent='책상 모양만 템플릿으로 저장했어요.';
+};
 function enterPresentation(){
   if(!hasAssignment()){Gulliver.toast('먼저 자리를 배정해 주세요.');return}
   const audit=auditCurrentSeats();if(!audit.ok){setNotice(audit.issues[0],'bad');return}
@@ -1358,7 +1523,7 @@ function openStudentOptions(id,trigger){
         student.note=$('optionNote').value.trim();
       }
       saveState();renderStudents();renderBoard();
-    },()=>[...$('studentList').querySelectorAll('[data-student-card]')].find(card=>card.dataset.studentCard===id)?.querySelector('button')||$('studentName'));
+    },()=>[...$('studentList').querySelectorAll('[data-student-card]')].find(card=>card.dataset.studentCard===id)?.querySelector('button')||$('rosterSummary'));
 }
 function openSeatOptions(index,trigger){
   const currentFixed=state.fixedSeats[index];
@@ -1387,6 +1552,7 @@ function openSeatOptions(index,trigger){
       if(id&&gender&&studentById(id)?.gender!==gender)return '선택한 학생과 책상의 성별 조건이 맞지 않습니다.';
       if(active===state.activeSeats[index]&&gender===genderSeatAt(index)&&id===currentStudent&&fixed===Boolean(currentFixed))return;
       state.activeSeats[index]=active;
+      if(!active)delete state.genderDrafts[index];
       delete state.genderSeats[index];
       if(gender)state.genderSeats[index]=gender;
       for(const seats of [state.fixedSeats,state.preferredSeats]){
@@ -1436,56 +1602,52 @@ $('seatingOptions').onclose=()=>{
 $('cancelOptions').onclick=()=>$('seatingOptions').close();
 $('bulkNames').oninput=renderPasteCount;
 $('addBulk').onclick=()=>{
-  state.students.push(...pastedStudents().map(student=>({...student,id:uid()})));
+  const pasted=pastedStudents();
+  if(pasted.length+state.students.length>MAX_GRID*MAX_GRID){setNotice('학생은 최대 144명까지 추가할 수 있어요.','bad');return}
+  state.students.push(...pasted.map(student=>({...student,id:uid()})));
   $('bulkNames').value='';
   $('bulkNames').closest('details').open=false;
   renderPasteCount();
   saveState();renderStudents();clearAssignment();
-  $('studentName').focus();
+  $('rosterSummary').focus();
 };
-$('loadClassroomBtn').onclick=loadClassroom;
-$('addStudentBtn').onclick=addStudent;
-$('studentName').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent()});
-$('clearStudentsBtn').onclick=()=>{if(confirm('학생 명단과 조건을 모두 비울까요?')){state.students=[];state.frontIds=[];state.backIds=[];state.preferredSeats={};state.rules=[];state.fixedSeats={};state.genderSeats={};saveState();renderStudents();renderFixedControls();clearAssignment()}};
+$('clearStudentsBtn').onclick=()=>{if(confirm('학생 명단과 조건을 모두 비울까요?')){state.students=[];state.frontIds=[];state.backIds=[];state.preferredSeats={};state.rules=[];state.fixedSeats={};state.genderSeats={};state.genderDrafts={};state.manualIds=[];saveState();renderStudents();renderFixedControls();clearAssignment()}};
 $('addRuleBtn').onclick=addRule;
 $('addFixedBtn').onclick=addFixedSeat;
-$('applyShapeBtn').onclick=applyShapePreset;
-$('deskMoveBtn').onclick=()=>{
-  const next=!deskMoveMode;
-  resetDeskMover();
-  deskMoveMode=next;
-  genderSeatEditMode=false;selectedSeat=null;
-  renderEditor();
-  if(next)setNotice('');
-};
 $('removeDeskBtn').onclick=()=>{
   const index=deskMoveFrom;
   if(index===null)return;
   if((isFixedSeat(index)||genderSeatAt(index)||state.preferredSeats[index])&&!confirm('이 책상에 등록한 조건도 함께 지울까요?'))return;
   rememberDeskEdit();
-  state.activeSeats[index]=false;
-  for(const key of ['fixedSeats','genderSeats','preferredSeats'])delete state[key][index];
+  state.activeSeats[index]=false;state.assignment[index]=null;
+  for(const key of ['fixedSeats','genderSeats','preferredSeats','genderDrafts'])delete state[key][index];
   finishDeskEdit('책상을 뺐어요.',index);
 };
 $('undoDeskMoveBtn').onclick=()=>{
-  if(!deskMoveMode||!deskUndo)return;
+  if(!deskUndo)return;
   Object.assign(state,deskUndo);
   deskUndo=null;deskMoveFrom=null;selectedSeat=null;
-  if(hasAssignment())updateResultBadge(evaluate(state.assignment));
+  paintCurrentBadge();
   saveState();renderFixedControls();renderBoard();
-  $('deskMoveBtn').focus();
+  $('boardTitle').focus({preventScroll:true});
   setNotice('방금 한 책상 편집을 되돌렸어요.','good');
 };
 $('seatGrid').addEventListener('keydown',event=>{
   if(event.key!=='Escape'||deskMoveFrom===null)return;
   event.preventDefault();
-  chooseDeskCell(deskMoveFrom);
+  cancelDeskSelection();
 });
 $('genderSeatEditBtn').onclick=()=>{setGenderSeatEdit(!genderSeatEditMode);if(genderSeatEditMode)focusBoard()};
 $('finishEditingBtn').onclick=()=>{
-  const control=deskMoveMode?'deskMoveBtn':'genderSeatEditBtn';
-  resetDeskMover();genderSeatEditMode=false;renderEditor();
+  if(deskMoveFrom!==null){cancelDeskSelection();return}
+  const control=genderSeatEditMode?'genderSeatEditBtn':'exchangeStudentsBtn';
+  genderSeatEditMode=false;exchangingStudents=false;selectedSeat=null;setNotice('');renderEditor();
   $(control).focus();
+};
+$('exchangeStudentsBtn').onclick=()=>{
+  if(deskMoveFrom!==null)cancelDeskSelection();
+  exchangingStudents=!exchangingStudents;genderSeatEditMode=false;selectedSeat=null;renderEditor();
+  if(exchangingStudents)focusBoard();
 };
 document.querySelectorAll('[data-gender-mode]').forEach(btn=>btn.onclick=()=>setGenderSeatMode(btn.dataset.genderMode));
 $('genderBalance').onchange=()=>{clearAssignment();};
@@ -1514,11 +1676,11 @@ $('commitHistoryBtn').onclick=()=>{
 
 loadState();
 refreshSharedContext();
-renderAll();
+paintCurrentBadge();renderAll();
 Gulliver.mountShell({title:'교실 자리 배정',icon:'🎒'});
 ClassroomWorkspace.mount({kind:'seating',title:()=> (Gulliver.getClassroom().className||'우리 반')+' 자리표',
   capture:()=>({...state,genderBalance:$('genderBalance').checked,historyBalance:$('historyBalance').checked}),
-  blank:()=>({cols:5,rows:4,layout:'individual',useClassroom:true}),
+  blank:()=>({cols:5,rows:4,layout:'individual',students:[]}),
   apply(data){
     if(!data||typeof data!=='object')throw Error('자리표 형식을 확인해 주세요.');
     const students=data.useClassroom?Gulliver.getClassroom().students:data.students;
@@ -1526,13 +1688,18 @@ ClassroomWorkspace.mount({kind:'seating',title:()=> (Gulliver.getClassroom().cla
     const cols=gridSize(data.cols,5),rows=gridSize(data.rows,4);
     const clean={...data,cols,rows,students:students.slice(0,144)};
     localStorage.setItem(STORAGE_KEY,JSON.stringify(clean));loadState();
-    const ids=new Set(state.students.map(s=>s.id)),used=new Set();
-    state.assignment=Array(cols*rows).fill(null).map((_,index)=>{const id=String(data.assignment?.[index]||'');if(!state.activeSeats[index]||!ids.has(id)||used.has(id))return null;used.add(id);return id});
-    selectedSeat=null;resetDeskMover();genderSeatEditMode=false;
+    const manual=manualAssignment();
+    const ids=new Set(state.students.map(s=>s.id)),used=new Set(manual.filter(Boolean));
+    state.assignment=manual.map((direct,index)=>{
+      if(direct)return direct;
+      const id=String(data.assignment?.[index]||'');
+      if(!state.activeSeats[index]||!ids.has(id)||used.has(id))return null;
+      used.add(id);return id;
+    });
+    selectedSeat=null;resetDeskMover();genderSeatEditMode=false;exchangingStudents=false;
     $('genderBalance').checked=Boolean(data.genderBalance);$('historyBalance').checked=data.historyBalance!==false;
     refreshSharedContext();renderAll();
-    if(hasAssignment())updateResultBadge(evaluate(state.assignment));
-    else {$('resultBadge').textContent='아직 배정 전';$('resultBadge').className='badge'}
+    paintCurrentBadge();
     setNotice(hasAssignment()?'저장한 자리표를 불러왔습니다. 수정하거나 그대로 사용할 수 있어요.':'명단과 교실 구조를 확인한 뒤 자리를 배정하세요.','');
   }
 });
