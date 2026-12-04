@@ -125,13 +125,23 @@ test('second screen mirrors the timer, lesson board and seating without settings
     await page.locator('.gt-open-display').click();
     const seatPopup = await seatPopupEvent;
     await seatPopup.getByText('자리표를 준비하고 있어요').waitFor();
-    await page.locator('#rosterSummary').click();
-    for (const name of ['검수학생A', '검수학생B']) {
-      await page.locator('#studentName').fill(name);
-      await page.locator('#addStudentBtn').click();
-    }
-    await page.locator('#generateBtn').click();
+    await page.locator('[data-seat-index="0"]').click();
+    const entry=page.locator('.desk-name-form input');
+    await entry.fill('검수학생A');
+    await entry.press('Enter');
+    assert.equal(await entry.getAttribute('aria-label'),'2번 책상 학생 이름');
+    await entry.fill('검수학생B');
+    await page.getByRole('button',{name:'이름 저장'}).click();
     await seatPopup.getByText('검수학생A').waitFor();
+    await page.locator('#rosterSummary').click();
+    await page.locator('.bulk-entry summary').click();
+    await page.locator('#bulkNames').fill('검수학생C');
+    await page.locator('#addBulk').click();
+    await page.locator('#generateBtn').click();
+    await seatPopup.getByText('검수학생C').waitFor();
+    const placements=await page.evaluate(()=>window.GulliverTeacherLiveSnapshot());
+    assert.deepEqual(placements.assignment.slice(0,2),placements.students.slice(0,2).map(student=>student.id));
+
     const publicText = await seatPopup.locator('body').innerText();
     assert.doesNotMatch(publicText, /앞자리 우선|떨어뜨려 놓기|성별 지정석|분리 규칙/);
     await seatPopup.close();
