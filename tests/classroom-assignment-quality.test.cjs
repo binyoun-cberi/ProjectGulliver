@@ -168,6 +168,9 @@
    await phone.locator('#finishEditingBtn').tap();
    await phone.locator('#templateGalleryBtn').tap();
    assert.equal(await phone.locator('#exampleTemplates .template-choice').count(),11);
+   assert.ok(await phone.locator('#exampleTemplates').evaluate(grid=>[...grid.querySelectorAll('.template-choice')].every(button=>
+    [...button.children].every(child=>child.getBoundingClientRect().right<=button.getBoundingClientRect().right+1)
+   )));
    assert.equal(await phone.getByRole('button',{name:/원형 모임/}).isEnabled(),true);
    await phone.locator('#roomTemplateName').fill('다시 쓸 교실');
    await phone.getByRole('button',{name:'현재 모양 저장'}).tap();
