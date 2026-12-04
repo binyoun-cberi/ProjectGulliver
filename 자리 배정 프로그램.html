@@ -18,7 +18,6 @@ button{cursor:pointer}
 .topline{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:16px}
 .topline h1{margin:0;font-size:clamp(26px,4vw,40px);letter-spacing:-.055em}
 .topline p{margin:7px 0 0;color:var(--muted);font-size:14px;font-weight:700}
-.view-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .btn{border:1px solid var(--line);background:#fff;color:#475569;border-radius:13px;padding:10px 13px;font-weight:850;box-shadow:0 4px 12px rgba(40,35,25,.04)}
 .btn:hover{transform:translateY(-1px)}
 .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -26,9 +25,7 @@ button{cursor:pointer}
 .btn.soft{background:#f8fafc}
 .btn.danger{color:#b91c1c;background:#fff7f7;border-color:#fecaca}
 .btn.small{padding:7px 9px;font-size:12px;border-radius:10px}
-.layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:start}
 .panel{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.98);border-radius:23px;box-shadow:var(--shadow)}
-.settings{padding:18px;display:grid;gap:13px;max-height:calc(100vh - 110px);overflow:auto;position:sticky;top:78px}
 .block{border:1px solid #eee7dd;background:#fffdfa;border-radius:17px;padding:14px}
 .block-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .block h2{margin:0;font-size:15px;letter-spacing:-.035em}
@@ -54,7 +51,6 @@ select:focus,input:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(99,102,2
 .fixed-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;font-size:12px;font-weight:850}
 .fixed-item button{border:0;background:transparent;color:#7c3aed;font-weight:950;padding:2px 4px}
 .preset-row{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:9px}
-.custom-grid-row{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;margin-top:8px}
 .seat.fixed{box-shadow:0 0 0 3px rgba(124,58,237,.18);border-color:#8b5cf6}
 .seat.gender-seat-m{background:linear-gradient(135deg,#eff6ff 0 78%,#bfdbfe 78% 100%);border-color:#93c5fd}
 .seat.gender-seat-f{background:linear-gradient(135deg,#fdf2f8 0 78%,#f9a8d4 78% 100%);border-color:#f9a8d4}
@@ -142,8 +138,7 @@ body.flipped .seat.selected{transform:rotate(180deg) translateY(3px)}
  .switch{min-height:24px;width:24px}
 }
 
-.settings [hidden],.workspace [hidden]{display:none!important}
-.settings{align-content:start}
+.workspace [hidden]{display:none!important}
 #loadClassroomBtn{width:100%;margin-bottom:9px}
 .optional-settings>summary{cursor:pointer;font-size:14px;font-weight:850}
 .optional-settings>section{margin-top:10px}
@@ -157,18 +152,9 @@ body.flipped .seat.selected{transform:rotate(180deg) translateY(3px)}
 .workspace{min-height:0}
 .notice{margin:0 0 12px}
 .board-editor{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:10px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff}
-#boardTitle,#setupTitle{scroll-margin-top:105px}
+#boardTitle{scroll-margin-top:105px}
 @media print{.board-editor{display:none!important}}
 
-.seating-steps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.gx-app .seating-steps .btn[aria-current="step"],.seating-steps [aria-current="step"]{background:#176c5f;color:white;border-color:#176c5f}
-.app:is([data-seating-step="1"],[data-seating-step="3"]) .layout{display:block}
-.app[data-seating-step="1"] .settings{position:static;max-height:none;overflow:visible}
-.app[data-seating-step="1"] :is(.workspace,.layout-stage,.view-actions),
-.app[data-seating-step="2"] :is(.roster-stage,.view-actions,#commitHistoryBtn,#regenerateBtn,#presentationBtn,#printBtn,#clearResultBtn,.result-metrics),
-.app[data-seating-step="3"] :is(.settings,.seat-menu-hint),
-body.presentation :is(.seating-steps,.result-metrics){display:none!important}
-body.gt-v62-seating .gt-v62-flow{display:none!important}
 #studentList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:none;overflow:visible}
 .student-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;border-radius:13px;padding:10px 12px;font-size:14px}
 .student-card strong{overflow-wrap:anywhere}
@@ -178,13 +164,11 @@ body.gt-v62-seating .gt-v62-flow{display:none!important}
 .bulk-entry summary{cursor:pointer;font-weight:750}
 .bulk-entry label{display:block;margin-top:8px;font-size:13px}
 .bulk-entry textarea,.seating-dialog textarea{display:block;width:100%;padding:8px;margin:6px 0 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-.stage-next{margin-top:14px}
 .result-metrics summary{margin-top:13px;color:#475569;font-size:13px;cursor:pointer}
 .seat-cell{display:grid;position:relative;align-self:stretch;min-width:0;min-height:0}
 .seat-cell .seat{width:100%;height:100%;min-width:0;min-height:0}
 .seat-cell .seat .name{max-width:100%;padding:0 4px}
 .seat-cell button.seat-options{position:absolute;right:2px;top:2px;width:25px;height:24px;min-width:0;min-height:0;padding:0;font-size:13px;line-height:1;z-index:1}
-.app[data-seating-step="2"] .seat .pin{left:18px;right:auto;top:3px}
 .seating-dialog{width:min(450px,calc(100% - 24px));border:1px solid #cbd5e1;border-radius:16px;padding:20px;color:#243042}
 .seating-dialog::backdrop{background:#17243586}
 .seating-dialog h2{margin:0 0 12px;font-size:20px}
@@ -201,9 +185,8 @@ body.presentation .seat.male,body.presentation .seat.female{background:#fff!impo
 body.flipped .seat-options{transform:rotate(180deg)}
 @media(max-width:600px){.seat-cell button.seat-options{width:25px;height:24px}.seat-cell .seat{padding-top:8px}.seat-cell .seat .name{padding:0 2px}}
 @media print{
- .seating-steps,.seat-menu-hint,.seat-options,.seating-dialog,.seat .gender,.result-metrics,#gulliverAppHeader{display:none!important}
+ .seating-controls,.seat-menu-hint,.seat-options,.seating-dialog,.seat .gender,.result-metrics,#gulliverAppHeader{display:none!important}
  .seat.male,.seat.female{background:#fff!important;border-color:#d8dee7!important}
- .app[data-seating-step="2"] .workspace{display:none!important}
 }
 </style>
 <script src="gulliver-shared.js?v=20261020-ui"></script>
@@ -211,37 +194,28 @@ body.flipped .seat-options{transform:rotate(180deg)}
 <script src="classroom-workspace.js?v=20261020-ui"></script>
 <link rel="stylesheet" href="gulliver-teacher-ui.css?v=20261019-dual1">
 <script src="gulliver-teacher-display.js?v=20261019-dual1"></script>
-<link rel="stylesheet" href="gulliver-teacher-v62.css?v=20261019-v62">
-<script src="gulliver-teacher-v62.js?v=20261020-ui"></script>
 <script defer src="gulliver-teacher-components.js?v=20261018-v60"></script>
 <script defer src="gulliver-teacher-shell.js?v=20261020-ui"></script>
 <link rel="stylesheet" href="gulliver-design.css?v=1.2.0">
 <script src="gulliver-app-shell.js?v=1.2.0"></script>
-<link rel="stylesheet" href="classroom-seating.css?v=grid-editor-1">
+<link rel="stylesheet" href="classroom-seating.css?v=free-canvas-1">
 </head>
 <body class="classroom-seating">
-<button class="btn exit-presentation floating-exit" id="exitPresentationBtn">배정 확인으로 돌아가기</button>
-<div class="app" data-seating-step="1">
-  <header class="topline classroom-chalkboard">
-    <span class="chalk-decoration chalk-spark" aria-hidden="true">✦</span>
-    <span class="chalk-decoration chalk-desk" aria-hidden="true"></span>
-    <div class="chalk-content">
-      <span class="chalk-kicker">클라시트 교실 도구</span>
-      <h1>교실 자리 배정</h1>
-      <p>명단을 준비하고, 우리 교실 모양에 맞춰 자리를 배정해요.</p>
-      <span class="chalk-count"><span>학생</span> <strong id="studentCount">0명</strong></span>
+<button class="btn exit-presentation floating-exit" id="exitPresentationBtn">편집 화면으로 돌아가기</button>
+<div class="app">
+  <main class="panel workspace">
+    <div class="board-head">
+      <div class="board-title"><h1 id="boardTitle" tabindex="-1">교실 자리 배정</h1><span class="badge" id="resultBadge">아직 배정 전</span></div>
     </div>
-  </header>
-
-  <nav class="seating-steps" aria-label="자리 배정 단계">
-    <button type="button" class="btn" data-step="1">1. 학생 명단</button>
-    <button type="button" class="btn" data-step="2">2. 교실 배치</button>
-    <button type="button" class="btn" data-step="3">3. 배정 확인</button>
-  </nav>
-  <div class="layout">
-    <aside class="panel settings">
+    <div class="seating-controls edit-only">
+      <div class="allocation-action">
+        <p id="allocationStatus"></p>
+        <button class="btn green" id="generateBtn" aria-describedby="allocationStatus">자리 자동 배정</button>
+      </div>
+      <details class="roster-panel" id="rosterPanel">
+        <summary id="rosterSummary">학생 명단 <span id="studentCount">0명</span></summary>
       <section class="block roster-stage">
-        <div class="block-head"><h2>1. 학생 명단</h2><button class="btn small danger" id="clearStudentsBtn">명단 비우기</button></div>
+        <div class="block-head"><h2>학생 명단 관리</h2><button class="btn small danger" id="clearStudentsBtn">명단 비우기</button></div>
         <button class="btn primary" id="loadClassroomBtn">우리 반 명단 불러오기</button>
         <p class="help">학생 카드를 우클릭하거나 ⋯를 눌러 교사용 조건을 설정하세요.</p>
         <div class="student-list" id="studentList"></div>
@@ -256,65 +230,61 @@ body.flipped .seat-options{transform:rotate(180deg)}
           <textarea id="bulkNames" rows="5" placeholder="가람,여&#10;나래,남&#10;다온"></textarea>
           <button type="button" class="btn small" id="addBulk" disabled>0명 추가</button>
         </details>
-        <div class="stage-next"><button type="button" class="btn primary" id="nextSetup">교실 배치로 이동</button></div>
       </section>
-
-      <section class="block layout-stage">
-        <div class="block-head"><h2 id="setupTitle" tabindex="-1">2. 교실 배치</h2><span class="help">가로 × 세로</span></div>
-        <div class="field-row">
-          <div class="field"><label for="seatSize">교실 크기</label>
-            <select id="seatSize">
-              <option value="4x4">4 × 4 · 16자리</option>
-              <option value="4x5">4 × 5 · 20자리</option>
-              <option value="5x4" selected>5 × 4 · 20자리</option>
-              <option value="5x5">5 × 5 · 25자리</option>
-              <option value="6x4">6 × 4 · 24자리</option>
-              <option value="6x5">6 × 5 · 30자리</option>
-              <option value="7x4">7 × 4 · 28자리</option>
-              <option value="8x4">8 × 4 · 32자리</option>
-              <option value="custom">직접 설정</option>
+      </details>
+      <div class="desk-tools" aria-label="책상 격자 편집">
+        <button type="button" class="btn small" id="deskMoveBtn" aria-pressed="false">책상 편집</button>
+        <details class="starter-settings">
+          <summary>시작 배치</summary>
+          <div class="preset-row">
+            <select id="shapePreset" aria-label="시작 배치 모양">
+              <option value="individual">개별</option>
+              <option value="pair">짝</option>
+              <option value="group4">4인 모둠</option>
+              <option value="group6">6인 모둠</option>
+              <option value="uShape">U자형</option>
+              <option value="blank">빈 교실</option>
             </select>
+            <button type="button" class="btn small" id="applyShapeBtn">적용</button>
           </div>
-          <div class="field"><label for="layoutStyle">책상 대형</label>
-            <select id="layoutStyle">
-              <option value="individual">개별 대형</option>
-              <option value="pair">짝꿍 · 2인</option>
-              <option value="group4">4인 모둠 · 2×2</option>
-              <option value="group6">6인 모둠 · 3×2</option>
-            </select>
-          </div>
-        </div>
-        <div class="custom-grid-row" id="customGridRow" hidden>
-          <input id="customCols" type="number" min="3" max="10" value="5" aria-label="가로 칸 수">
-          <input id="customRows" type="number" min="2" max="8" value="4" aria-label="세로 줄 수">
-          <button class="btn small" id="applyCustomGridBtn">크기 적용</button>
-        </div>
-      </section>
-
-      <div class="allocation-action layout-stage">
-        <p id="allocationStatus"></p>
-        <button class="btn green" id="generateBtn" aria-describedby="allocationStatus">자리 자동 배정</button>
+        </details>
       </div>
-
-      <details class="block optional-settings layout-stage">
-        <summary>배치 예시 · 조건 더보기 <span id="conditionCount" class="badge" hidden></span></summary>
+    </div>
+    <div class="notice edit-only" id="notice" role="status"></div>
+    <div class="edit-only board-editor" id="boardEditor" hidden>
+      <span id="boardEditorHint"></span>
+      <div class="board-actions" id="genderSeatTools">
+        <button class="btn small gender-mode" data-gender-mode="M">남학생석</button>
+        <button class="btn small gender-mode" data-gender-mode="F">여학생석</button>
+        <button class="btn small gender-mode" data-gender-mode="clear">지정 해제</button>
+      </div>
+      <button type="button" class="btn small" id="removeDeskBtn" hidden>선택한 책상 빼기</button>
+      <button type="button" class="btn small" id="undoDeskMoveBtn" hidden>되돌리기</button>
+      <button class="btn small" id="finishEditingBtn">편집 끝내기</button>
+    </div>
+    <div class="board-wrap" tabindex="0" role="region" aria-label="교실 자리표">
+      <div class="board-inner">
+        <div class="front-label">칠판 · 교탁</div>
+        <div class="seat-grid" id="seatGrid"></div>
+      </div>
+    </div>
+    <div class="board-footer edit-only">
+      <div class="board-actions">
+        <button class="btn small" id="flipBtn">↕ 자리표 뒤집기</button>
+        <button class="btn small" id="presentationBtn">현재 창에 자리표만 보기</button>
+        <button class="btn small" id="printBtn">🖨️ 인쇄</button>
+        <button class="btn small primary" id="commitHistoryBtn">이 자리 확정</button>
+        <button class="btn small" id="clearResultBtn">배정 지우기</button>
+      </div>
+      <details class="block optional-settings">
+        <summary>배정 조건 <span id="conditionCount" class="badge" hidden></span></summary>
           <section class="block">
-            <div class="block-head"><h2>책상 모양과 지정석</h2></div>
-            <div class="preset-row">
-              <select id="shapePreset" aria-label="교실 모양">
-                <option value="full">기본 · 모든 책상 사용</option>
-                <option value="centerAisle">가운데 세로 통로</option>
-                <option value="uShape">U자형 · 가운데 비우기</option>
-                <option value="frontOpen">앞 중앙 비우기</option>
-                <option value="zigzag">지그재그 배치</option>
-              </select>
-              <button class="btn small" id="applyShapeBtn">모양 적용</button>
-            </div>
+            <div class="block-head"><h2>지정석</h2></div>
             <div class="toggle-line">
               <label>👫 남녀 지정석 설정</label>
               <button class="btn small" id="genderSeatEditBtn">성별 지정석 편집</button>
             </div>
-            <div class="editor-legend"><span>회색 점선 = 사용 안 함</span><span>📌 = 학생 지정 자리</span><span>👦/👧 = 성별 지정석</span></div>
+            <div class="editor-legend"><span>빈 칸 = 통로 또는 책상 추가</span><span>📌 = 학생 지정 자리</span><span>👦/👧 = 성별 지정석</span></div>
           </section>
 
         <section class="block">
@@ -347,47 +317,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
           <div class="history-line"><span id="historyInfo">최근 기록 없음</span><button class="btn small" id="clearHistoryBtn">기록 지우기</button></div>
         </section>
       </details>
-    </aside>
 
-    <main class="panel workspace">
-      <div class="board-head">
-        <div class="board-title">
-          <strong id="boardTitle" tabindex="-1">자리표</strong>
-          <span class="badge" id="seatCountBadge">사용 20석</span>
-          <span class="badge" id="resultBadge">아직 배정 전</span>
-        </div>
-        <div class="board-actions">
-          <button class="btn small edit-only" id="flipBtn">↕ 자리표 뒤집기</button>
-          <button class="btn small edit-only" id="presentationBtn">현재 창에 자리표만 보기</button>
-          <button class="btn small edit-only" id="printBtn">🖨️ 인쇄</button>
-          <button class="btn small primary edit-only" id="commitHistoryBtn">이 자리 확정</button>
-          <button class="btn small edit-only" id="regenerateBtn">다시 배정</button>
-          <button class="btn small edit-only" id="clearResultBtn">배정 지우기</button>
-        </div>
-      </div>
-
-      <div class="desk-tools edit-only" aria-label="책상 격자 편집">
-        <button type="button" class="btn small" id="deskMoveBtn" aria-pressed="false">책상 옮기기</button>
-        <button type="button" class="btn small" id="seatEditBtn" aria-pressed="false">책상 추가·빼기</button>
-      </div>
-      <p class="help seat-menu-hint">책상 옆 ⋯에서 특정 자리의 학생 고정과 지정석을 설정할 수 있어요.</p>
-      <div class="notice" id="notice" role="status"></div>
-      <div class="edit-only board-editor" id="boardEditor" hidden>
-        <span id="boardEditorHint"></span>
-        <div class="board-actions" id="genderSeatTools">
-          <button class="btn small gender-mode" data-gender-mode="M">남학생석</button>
-          <button class="btn small gender-mode" data-gender-mode="F">여학생석</button>
-          <button class="btn small gender-mode" data-gender-mode="clear">지정 해제</button>
-        </div>
-        <button type="button" class="btn small" id="undoDeskMoveBtn" hidden>방금 이동 취소</button>
-        <button class="btn small" id="finishEditingBtn">편집 끝내기</button>
-      </div>
-      <div class="board-wrap" tabindex="0" role="region" aria-label="교실 자리표">
-        <div class="board-inner">
-          <div class="front-label">칠판 · 교탁</div>
-          <div class="seat-grid" id="seatGrid"></div>
-        </div>
-      </div>
 
       <details class="result-metrics edit-only" id="seatMetrics" hidden>
         <summary>배정 지표 보기</summary>
@@ -398,8 +328,8 @@ body.flipped .seat-options{transform:rotate(180deg)}
         <div class="metric"><b id="metricGender">-</b><span>짝·모둠 균형</span></div>
         </div>
       </details>
-    </main>
-  </div>
+    </div>
+  </main>
 </div>
 
 <dialog id="seatingOptions" class="seating-dialog" aria-labelledby="seatingOptionsTitle">
@@ -416,6 +346,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
 
 <script>
 const STORAGE_KEY='gulliver.seating.v3';
+const MAX_GRID=12;
 const HISTORY_KEY='gulliver.seating.history.v1';
 const $=id=>document.getElementById(id);
 const uid=()=> 'seat_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -429,12 +360,13 @@ let state={
   cols:5,
   rows:4,
   layout:'individual',
+  clusterSlots:null,
+  originCol:0,originRow:0,
   activeSeats:Array(20).fill(true),
   fixedSeats:{},
   genderSeats:{},
   assignment:Array(20).fill(null)
 };
-let seatEditMode=false;
 let deskMoveMode=false;
 let deskMoveFrom=null;
 let deskDragFrom=null;
@@ -447,19 +379,22 @@ function safeParse(raw,fallback){try{return raw?JSON.parse(raw):fallback}catch{r
 function saveState(){
   localStorage.setItem(STORAGE_KEY,JSON.stringify({
     students:state.students,frontIds:state.frontIds,backIds:state.backIds,preferredSeats:state.preferredSeats,rules:state.rules,
-    cols:state.cols,rows:state.rows,layout:state.layout,activeSeats:state.activeSeats,fixedSeats:state.fixedSeats,genderSeats:state.genderSeats
+    cols:state.cols,rows:state.rows,layout:state.layout,clusterSlots:state.clusterSlots,originCol:state.originCol,originRow:state.originRow,activeSeats:state.activeSeats,fixedSeats:state.fixedSeats,genderSeats:state.genderSeats
   }));
 }
+function gridSize(number,fallback){return Math.max(1,Math.min(MAX_GRID,Math.round(Number(number))||fallback))}
 function loadState(){
   const saved=safeParse(localStorage.getItem(STORAGE_KEY),null);
   if(!saved) return;
   if(Array.isArray(saved.students)) state.students=saved.students.map(s=>({id:String(s.id||uid()),name:String(s.name||'').trim(),gender:['M','F'].includes(s.gender)?s.gender:'',note:String(s.note||'').slice(0,500)})).filter(s=>s.name);
   state.frontIds=Array.isArray(saved.frontIds)?saved.frontIds.map(String):[];
   state.backIds=Array.isArray(saved.backIds)?saved.backIds.map(String):[];
-  if(Array.isArray(saved.rules)) state.rules=saved.rules.filter(r=>Array.isArray(r)&&r.length===2).map(r=>r.map(String));
-  state.cols=Number(saved.cols)||5;state.rows=Number(saved.rows)||4;
+  state.rules=Array.isArray(saved.rules)?saved.rules.filter(r=>Array.isArray(r)&&r.length===2).map(r=>r.map(String)):[];
+  state.cols=gridSize(saved.cols,5);state.rows=gridSize(saved.rows,4);
+  state.originCol=Math.trunc(Number(saved.originCol))||0;state.originRow=Math.trunc(Number(saved.originRow))||0;
   state.layout=['individual','pair','group4','group6'].includes(saved.layout)?saved.layout:'individual';
   const total=state.cols*state.rows;
+  state.clusterSlots=saved.clusterSlots&&typeof saved.clusterSlots==='object'?Object.fromEntries(Object.entries(saved.clusterSlots).filter(([i,name])=>Number.isInteger(Number(i))&&Number(i)>=0&&Number(i)<total&&typeof name==='string')):null;
   state.activeSeats=Array.isArray(saved.activeSeats)&&saved.activeSeats.length===total?saved.activeSeats.map(Boolean):Array(total).fill(true);
   state.fixedSeats={};
   state.genderSeats={};
@@ -484,7 +419,7 @@ function loadState(){
 function getHistory(){return safeParse(localStorage.getItem(HISTORY_KEY),[]).filter(x=>x&&Array.isArray(x.seats)).slice(0,3)}
 function saveHistory(){
   if(!hasAssignment()) return;
-  const entry={at:Date.now(),layout:state.layout,cols:state.cols,rows:state.rows,seats:state.assignment.map(id=>id||null)};
+  const entry={at:Date.now(),layout:state.layout,clusterSlots:state.clusterSlots,originCol:state.originCol,originRow:state.originRow,cols:state.cols,rows:state.rows,seats:state.assignment.map(id=>id||null)};
   const hist=[entry,...getHistory()].slice(0,3);
   localStorage.setItem(HISTORY_KEY,JSON.stringify(hist));
   renderHistoryInfo();
@@ -527,22 +462,13 @@ function auditCurrentSeats(arr=state.assignment){
   });
 }
 function escapeHTML(v){return String(v||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function gridFromSelect(){
-  const value=$('seatSize').value;
-  if(value==='custom')return{cols:state.cols,rows:state.rows};
-  const [cols,rows]=value.split('x').map(Number);
-  return{cols,rows}
-}
-function closestPreset(){
-  const val=state.cols+'x'+state.rows;
-  $('seatSize').value=[...$('seatSize').options].some(o=>o.value===val)?val:'custom';
-}
 function samePair(a,b){
   const ar=Math.floor(a/state.cols),ac=a%state.cols,br=Math.floor(b/state.cols),bc=b%state.cols;
-  return ar===br && Math.floor(ac/2)===Math.floor(bc/2);
+  return ar===br && Math.floor((ac+state.originCol)/2)===Math.floor((bc+state.originCol)/2);
 }
 function groupId(index){
-  const row=Math.floor(index/state.cols),col=index%state.cols;
+  if(state.clusterSlots)return state.clusterSlots[index]??'i-'+index;
+  const row=Math.floor(index/state.cols)+state.originRow,col=index%state.cols+state.originCol;
   if(state.layout==='pair') return row+'-'+Math.floor(col/2);
   if(state.layout==='group4') return Math.floor(row/2)+'-'+Math.floor(col/2);
   if(state.layout==='group6') return Math.floor(row/2)+'-'+Math.floor(col/3);
@@ -557,11 +483,11 @@ function isNeighbor(a,b){
   const ar=Math.floor(a/state.cols),ac=a%state.cols,br=Math.floor(b/state.cols),bc=b%state.cols;
   const dr=Math.abs(ar-br),dc=Math.abs(ac-bc);
   if(dr>1||dc>1||(dr===0&&dc===0))return false;
-  if(state.layout==='individual')return true;
+  if(state.clusterSlots||state.layout==='individual')return true;
   if(state.layout==='pair'){
     if(dr===0&&dc===1)return samePair(a,b);
     if(dc===0&&dr===1)return true;
-    if(dr===1&&dc===1)return Math.floor(ac/2)===Math.floor(bc/2);
+    if(dr===1&&dc===1)return Math.floor((ac+state.originCol)/2)===Math.floor((bc+state.originCol)/2);
     return false;
   }
   return sameCluster(a,b);
@@ -577,12 +503,20 @@ function clusterMap(arr){
   return map;
 }
 function historicalGroupId(index,h){
+  if(h.clusterSlots)return h.clusterSlots[index]??'i-'+index;
   const cols=Number(h.cols)||state.cols;
-  const row=Math.floor(index/cols),col=index%cols;
+  const row=Math.floor(index/cols)+(Number(h.originRow)||0),col=index%cols+(Number(h.originCol)||0);
   if(h.layout==='pair')return row+'-'+Math.floor(col/2);
   if(h.layout==='group4')return Math.floor(row/2)+'-'+Math.floor(col/2);
   if(h.layout==='group6')return Math.floor(row/2)+'-'+Math.floor(col/3);
   return 'i-'+index;
+}
+function historicalDistance(oldIndex,newIndex,history){
+  const cols=Number(history.cols)||state.cols;
+  return [
+    Math.abs(Math.floor(oldIndex/cols)+(Number(history.originRow)||0)-Math.floor(newIndex/state.cols)-state.originRow),
+    Math.abs(oldIndex%cols+(Number(history.originCol)||0)-newIndex%state.cols-state.originCol)
+  ];
 }
 function historyPenalty(arr){
   if(!$('historyBalance').checked)return 0;
@@ -603,7 +537,8 @@ function historyPenalty(arr){
       const sid=String(id);
       const oldIndex=(h.seats||[]).findIndex(x=>String(x)===sid);
       if(oldIndex<0)return;
-      if(oldIndex===i)p+=90*factor;
+      const [dr,dc]=historicalDistance(oldIndex,i,h);
+      if(!dr&&!dc)p+=90*factor;
 
       if(h.layout!=='individual'&&state.layout!=='individual'){
         const oldKey=historicalGroupId(oldIndex,h);
@@ -614,9 +549,7 @@ function historyPenalty(arr){
         p+=repeated*38*factor;
       }
 
-      const or=Math.floor(oldIndex/(Number(h.cols)||state.cols)),oc=oldIndex%(Number(h.cols)||state.cols);
-      const nr=Math.floor(i/state.cols),nc=i%state.cols;
-      if(Math.abs(or-nr)<=1&&Math.abs(oc-nc)<=1)p+=8*factor;
+      if(dr<=1&&dc<=1)p+=8*factor;
     });
   });
   return p;
@@ -784,7 +717,7 @@ function changedRatio(){
     if(!id)return;
     total++;
     const old=h.seats.findIndex(x=>String(x)===String(id));
-    if(old!==i)changed++;
+    if(old<0||historicalDistance(old,i,h).some(Boolean))changed++;
   });
   return total?Math.round(changed/total*100):null
 }
@@ -815,7 +748,6 @@ function renderMetrics(){
 function validateCapacity(){
   const count=activeIndices().length;
   const shortage=Math.max(0,state.students.length-count);
-  $('seatCountBadge').textContent='사용 '+count+'석';
   const conditions=state.frontIds.length+state.backIds.length+state.rules.length+
     Object.keys(state.fixedSeats).length+Object.keys(state.preferredSeats).length+Object.keys(state.genderSeats).length;
   $('conditionCount').hidden=!conditions;
@@ -823,11 +755,8 @@ function validateCapacity(){
   $('allocationStatus').textContent='학생 '+state.students.length+'명 · 사용 가능한 자리 '+count+'석'+(shortage?' · '+shortage+'석 부족':'');
   $('allocationStatus').dataset.shortage=String(Boolean(shortage));
   $('generateBtn').disabled=!state.students.length||Boolean(shortage);
-  $('regenerateBtn').disabled=$('generateBtn').disabled;
-  document.querySelector('[data-step="3"]').disabled=!hasAssignment();
   $('generateBtn').textContent=hasAssignment()?'다시 자동 배정':'자리 자동 배정';
   if(shortage){
-    setNotice('자리가 '+shortage+'개 부족합니다. 교실 크기나 사용할 책상을 조정해 주세요.','bad');
     return false;
   }
   return true;
@@ -907,41 +836,49 @@ function renderHistoryInfo(){
   const h=getHistory();$('historyInfo').textContent=h.length?'최근 '+h.length+'회 배치 반영 중':'최근 기록 없음';
 }
 function layoutColumnUnit(){
+  if(state.clusterSlots)return 0;
   if(state.layout==='pair'||state.layout==='group4')return 2;
   if(state.layout==='group6')return 3;
   return 0;
 }
 function layoutRowUnit(){
+  if(state.clusterSlots)return 0;
   if(state.layout==='group4'||state.layout==='group6')return 2;
   return 0;
 }
-function trackTemplate(count,unit,size){
+function trackTemplate(count,unit,size,origin){
   const tracks=[];
   for(let i=0;i<count;i++){
     tracks.push(size);
-    if(unit&&(i+1)%unit===0&&i!==count-1)tracks.push('var(--aisle-size)');
+    if(unit&&(i+origin+1)%unit===0&&i!==count-1)tracks.push('var(--aisle-size)');
   }
   return tracks.join(' ');
 }
-function visualTrack(position,unit){
-  return position+(unit?Math.floor(position/unit):0)+1;
+function visualTrack(position,unit,origin){
+  return position+(unit?Math.floor((origin+position)/unit)-Math.floor(origin/unit):0)+1;
 }
 function renderBoard(){
   const grid=$('seatGrid');
   const colUnit=layoutColumnUnit(),rowUnit=layoutRowUnit();
-  grid.style.gridTemplateColumns=trackTemplate(state.cols,colUnit,'var(--seat-width)');
-  grid.style.gridTemplateRows=trackTemplate(state.rows,rowUnit,'var(--seat-height)');
   const focusedIndex=grid.contains(document.activeElement)?document.activeElement.dataset.seatIndex:null;
   const assigned=hasAssignment();
-  const resultOnly=document.body.classList.contains('presentation')||document.body.classList.contains('gt-v62-result');
+  const resultOnly=document.body.classList.contains('presentation');
   $('seatMetrics').hidden=!assigned;
   for(const id of ['presentationBtn','printBtn','commitHistoryBtn','clearResultBtn'])$(id).disabled=!assigned;
-  const moving=step===2&&deskMoveMode&&!resultOnly;
-  $('boardEditor').hidden=!seatEditMode&&!genderSeatEditMode&&!moving;
+  const moving=deskMoveMode&&!resultOnly;
+  const extraCol=Number(moving&&state.cols<MAX_GRID),extraRow=Number(moving&&state.rows<MAX_GRID);
+  const withEdges=(length,unit,size,extra,origin)=>[extra?size:'',trackTemplate(length,unit,size,origin),extra?size:''].filter(Boolean).join(' ');
+  grid.style.gridTemplateColumns=withEdges(state.cols,colUnit,'var(--seat-width)',extraCol,state.originCol);
+  grid.style.gridTemplateRows=withEdges(state.rows,rowUnit,'var(--seat-height)',extraRow,state.originRow);
+  $('boardEditor').hidden=!genderSeatEditMode&&!moving;
+  $('removeDeskBtn').hidden=!moving;
+  $('removeDeskBtn').disabled=deskMoveFrom===null;
   $('genderSeatTools').hidden=!genderSeatEditMode;
   $('undoDeskMoveBtn').hidden=!moving;
   $('undoDeskMoveBtn').disabled=!deskUndo;
   grid.classList.toggle('desk-moving',moving);
+  grid.classList.toggle('gender-editing',genderSeatEditMode&&!resultOnly);
+  grid.style.setProperty('--class-cols',state.cols);
   grid.innerHTML='';
   state.assignment.length=state.cols*state.rows;
   for(let i=0;i<state.cols*state.rows;i++){
@@ -953,7 +890,7 @@ function renderBoard(){
     const seat=document.createElement('button');
     seat.type='button';
     seat.dataset.seatIndex=i;
-    seat.disabled=resultOnly||(!moving&&!seatEditMode&&(!active||(!assigned&&!genderSeatEditMode)));
+    seat.disabled=resultOnly||(!moving&&(!active||(!assigned&&!genderSeatEditMode)));
     seat.className='seat '+(active?'active':'inactive');
     if(active&&!student)seat.classList.add('empty');
     if(student?.gender==='M')seat.classList.add('male');
@@ -972,8 +909,8 @@ function renderBoard(){
     }
 
     const col=i%state.cols,row=Math.floor(i/state.cols);
-    cell.style.gridColumn=String(visualTrack(col,colUnit));
-    cell.style.gridRow=String(visualTrack(row,rowUnit));
+    cell.style.gridColumn=String(visualTrack(col,colUnit,state.originCol)+extraCol);
+    cell.style.gridRow=String(visualTrack(row,rowUnit,state.originRow)+extraRow);
 
     if(active){
       const fixedId=state.fixedSeats[i];
@@ -986,6 +923,7 @@ function renderBoard(){
     const description=active?(student?.name||(!assigned&&studentById(state.fixedSeats[i])?.name)||'빈 자리'):'사용 안 함';
     if(moving){
       seat.draggable=Boolean(active);
+      if(!active)seat.textContent='+';
       seat.setAttribute('aria-label',seatLabel(i)+(active?' · 책상'+(student?' · '+student.name:''):' · 빈 칸'));
       seat.setAttribute('aria-pressed',String(deskMoveFrom===i));
       if(active)seat.ondragstart=event=>{
@@ -996,27 +934,14 @@ function renderBoard(){
         cell.classList.add('desk-drag-source');
       };
       seat.ondragend=finishDeskDrag;
-      cell.ondragover=event=>{
-        if(deskDragFrom===null||deskDragFrom===i)return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect='move';
-        cell.classList.add('desk-drop-target');
-      };
-      cell.ondragleave=event=>{if(!cell.contains(event.relatedTarget))cell.classList.remove('desk-drop-target');};
-      cell.ondrop=event=>{
-        if(deskDragFrom===null)return;
-        event.preventDefault();
-        const from=deskDragFrom;
-        finishDeskDrag();
-        moveDesk(from,i);
-      };
+      bindDeskDrop(cell,i,()=>moveDesk(deskDragFrom,i));
     }else{
       seat.setAttribute('aria-label',seatLabel(i)+' · '+description);
       if(assigned&&!resultOnly&&active)seat.setAttribute('aria-pressed',String(selectedSeat===i));
     }
     seat.onclick=()=>handleSeat(i);
     cell.appendChild(seat);
-    if(step===2&&!resultOnly&&!moving){
+    if(active&&!resultOnly&&!moving&&!genderSeatEditMode){
       const options=document.createElement('button');
       options.type='button';
       options.className='seat-options';
@@ -1025,13 +950,53 @@ function renderBoard(){
       options.setAttribute('aria-haspopup','dialog');
       options.onclick=()=>openSeatOptions(i,options);
       cell.oncontextmenu=event=>{event.preventDefault();options.click()};
+      cell.classList.add('has-options');
       cell.appendChild(options);
     }
     grid.appendChild(cell);
   }
-  if(!assigned)setNotice(state.students.length?'교실 배치를 확인하고 ‘자리 자동 배정’을 누르세요.':'우리 반 명단을 불러오거나 학생을 직접 추가하세요.');
+  if(moving){
+    for(let row=-extraRow;row<state.rows+extraRow;row++){
+      for(let col=-extraCol;col<state.cols+extraCol;col++){
+        if(row>=0&&row<state.rows&&col>=0&&col<state.cols)continue;
+        const cell=document.createElement('div'),button=document.createElement('button');
+        cell.className='seat-cell desk-extension';
+        cell.style.gridColumn=String(visualTrack(col,col<0?0:colUnit,state.originCol)+extraCol);
+        cell.style.gridRow=String(visualTrack(row,row<0?0:rowUnit,state.originRow)+extraRow);
+        // An expansion marker is one more track, not an extra legacy aisle.
+        if(col===state.cols)cell.style.gridColumn=String(visualTrack(col-1,colUnit,state.originCol)+extraCol+1);
+        if(row===state.rows)cell.style.gridRow=String(visualTrack(row-1,rowUnit,state.originRow)+extraRow+1);
+        button.type='button';button.className='seat inactive';
+        button.textContent='+';
+        const vertical=row<0?'앞쪽':row===state.rows?'뒤쪽':'';
+        const horizontal=col<0?'왼쪽':col===state.cols?'오른쪽':'';
+        button.setAttribute('aria-label','격자 넓히기 · '+[
+          [vertical,horizontal].filter(Boolean).join(' '),
+          !vertical?(row+1)+'열':!horizontal?(col+1)+'칸':''
+        ].filter(Boolean).join(' · '));
+        button.onclick=()=>extendDesk(row,col,deskMoveFrom);
+        bindDeskDrop(cell,null,()=>extendDesk(row,col,deskDragFrom));
+        cell.appendChild(button);grid.appendChild(cell);
+      }
+    }
+  }
   validateCapacity();renderMetrics();
   if(focusedIndex!=null)grid.querySelector('[data-seat-index="'+focusedIndex+'"]')?.focus({preventScroll:true});
+}
+function bindDeskDrop(cell,index,apply){
+  cell.ondragover=event=>{
+    if(deskDragFrom===null||deskDragFrom===index)return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect='move';
+    cell.classList.add('desk-drop-target');
+  };
+  cell.ondragleave=event=>{if(!cell.contains(event.relatedTarget))cell.classList.remove('desk-drop-target');};
+  cell.ondrop=event=>{
+    if(deskDragFrom===null||deskDragFrom===index)return;
+    event.preventDefault();
+    apply();
+    finishDeskDrag();
+  };
 }
 function finishDeskDrag(){
   deskDragFrom=null;
@@ -1054,23 +1019,51 @@ function swapDeskCells(a,b){
     if(atB!==undefined)seats[a]=atB;
   }
 }
-function applyDeskSwap(from,to,message){
-  swapDeskCells(from,to);
+function rememberDeskEdit(){
+  deskUndo={
+    cols:state.cols,rows:state.rows,originCol:state.originCol,originRow:state.originRow,
+    activeSeats:[...state.activeSeats],assignment:[...state.assignment],
+    fixedSeats:{...state.fixedSeats},genderSeats:{...state.genderSeats},preferredSeats:{...state.preferredSeats},
+    clusterSlots:state.clusterSlots&&{...state.clusterSlots}
+  };
+}
+function finishDeskEdit(message,index){
   deskMoveFrom=null;
-  clearAssignment(false);
+  clearAssignment(false,true);
   saveState();renderFixedControls();renderBoard();
   setNotice(message,'good');
-  $('seatGrid').querySelector('[data-seat-index="'+to+'"]')?.focus({preventScroll:true});
+  if(index!==undefined)$('seatGrid').querySelector('[data-seat-index="'+index+'"]')?.focus();
 }
 function moveDesk(from,to){
   if(!deskMoveMode||from===to||!state.activeSeats[from]||to<0||to>=state.activeSeats.length)return;
   const exchange=state.activeSeats[to];
-  deskUndo=[from,to];
-  applyDeskSwap(from,to,exchange?'두 책상의 위치를 바꿨어요.':'책상을 '+(to+1)+'번 칸으로 옮겼어요.');
+  rememberDeskEdit();
+  swapDeskCells(from,to);
+  finishDeskEdit(exchange?'두 책상의 위치를 바꿨어요.':'책상을 '+(to+1)+'번 칸으로 옮겼어요.',to);
+}
+function extendDesk(row,col,from){
+  if(!deskMoveMode)return;
+  const top=Number(row<0),left=Number(col<0);
+  const cols=state.cols+left+Number(col===state.cols),rows=state.rows+top+Number(row===state.rows);
+  if(cols>MAX_GRID||rows>MAX_GRID)return;
+  rememberDeskEdit();
+  const remap=i=>(Math.floor(i/state.cols)+top)*cols+(i%state.cols)+left;
+  const active=Array(cols*rows).fill(false);
+  state.activeSeats.forEach((value,i)=>{if(value)active[remap(i)]=true});
+  for(const key of ['fixedSeats','genderSeats','preferredSeats','clusterSlots']){
+    if(state[key])state[key]=Object.fromEntries(Object.entries(state[key]).map(([i,value])=>[remap(Number(i)),value]));
+  }
+  const source=from===null?null:remap(from);
+  const target=(row+top)*cols+col+left;
+  state.cols=cols;state.rows=rows;state.activeSeats=active;
+  state.originCol-=left;state.originRow-=top;
+  if(source!==null)swapDeskCells(source,target);
+  else state.activeSeats[target]=true;
+  finishDeskEdit(source===null?'격자를 넓혀 책상을 추가했어요.':'격자를 넓혀 책상을 옮겼어요.',target);
 }
 function chooseDeskCell(index){
   if(deskMoveFrom===null){
-    if(!state.activeSeats[index]){setNotice('빈 칸이에요. 먼저 옮길 책상을 선택하세요.');return}
+    if(!state.activeSeats[index]){rememberDeskEdit();state.activeSeats[index]=true;finishDeskEdit('책상을 추가했어요.',index);return}
     deskMoveFrom=index;renderBoard();
     setNotice((index+1)+'번 책상 선택 · 옮길 칸을 눌러 주세요.');
     return;
@@ -1081,8 +1074,8 @@ function chooseDeskCell(index){
   moveDesk(deskMoveFrom,index);
 }
 function handleSeat(index){
-  if(document.body.classList.contains('presentation')||document.body.classList.contains('gt-v62-result'))return;
-  if(deskMoveMode&&step===2){chooseDeskCell(index);return}
+  if(document.body.classList.contains('presentation'))return;
+  if(deskMoveMode){chooseDeskCell(index);return}
   if(genderSeatEditMode){
     if(!state.activeSeats[index]){Gulliver.toast('사용하지 않는 책상에는 성별 지정석을 만들 수 없습니다.');return}
     if(genderSeatMode==='clear')delete state.genderSeats[index];
@@ -1094,14 +1087,6 @@ function handleSeat(index){
       renderFixedControls();
     }
     saveState();clearAssignment(false);renderBoard();return;
-  }
-  if(seatEditMode){
-    if(isFixedSeat(index)){Gulliver.toast('📌 지정 자리를 먼저 해제한 뒤 책상을 끌 수 있습니다.');return}
-    if(genderSeatAt(index)){Gulliver.toast('👦👧 성별 지정석을 먼저 해제한 뒤 책상을 끌 수 있습니다.');return}
-    state.activeSeats[index]=!state.activeSeats[index];
-    if(!state.activeSeats[index])delete state.preferredSeats[index];
-    if(!state.activeSeats[index])state.assignment[index]=null;
-    saveState();renderFixedControls();clearAssignment();return;
   }
   if(!hasAssignment()||!state.activeSeats[index])return;
   if(isFixedSeat(index)){
@@ -1126,7 +1111,8 @@ function handleSeat(index){
   updateResultBadge(ev);
   announceResult('자리 두 곳을 바꿨어요.',ev);
 }
-function clearAssignment(render=true){
+function clearAssignment(render=true,keepDeskUndo=false){
+  if(!keepDeskUndo){deskUndo=null;deskMoveFrom=null;setNotice('');}
   state.assignment=Array(state.cols*state.rows).fill(null);selectedSeat=null;
   $('resultBadge').textContent='아직 배정 전';$('resultBadge').className='badge';
   if(render)renderBoard();
@@ -1136,13 +1122,12 @@ function focusBoard(){
   $('boardTitle').scrollIntoView({block:'nearest'});
 }
 function renderEditor(){
-  $('seatEditBtn').setAttribute('aria-pressed',String(seatEditMode));
   $('genderSeatEditBtn').setAttribute('aria-pressed',String(genderSeatEditMode));
   const genderHints={M:'남학생 전용으로 지정할 책상을 누르세요.',F:'여학생 전용으로 지정할 책상을 누르세요.',clear:'성별 지정을 해제할 책상을 누르세요.'};
   $('deskMoveBtn').setAttribute('aria-pressed',String(deskMoveMode));
   $('boardEditorHint').textContent=deskMoveMode
-    ?'책상을 끌거나, 책상과 옮길 칸을 차례로 누르세요. 다른 책상 위에 놓으면 위치를 교환해요. 옮긴 뒤에는 학생 자리를 다시 배정해 주세요.'
-    :genderSeatEditMode?genderHints[genderSeatMode]:'빈 칸을 누르면 책상을 추가하고, 책상을 누르면 뺍니다.';
+    ?'책상과 옮길 칸을 차례로 누르거나 끌어 옮기세요. 빈 칸의 +는 책상 추가, 가장자리의 +는 격자 확장이에요.'
+    :genderSeatEditMode?genderHints[genderSeatMode]:'';
   document.querySelectorAll('[data-gender-mode]').forEach(btn=>{
     const active=btn.dataset.genderMode===genderSeatMode;
     btn.classList.toggle('active',active);
@@ -1152,18 +1137,12 @@ function renderEditor(){
 }
 function setGenderSeatEdit(on){
   genderSeatEditMode=on;
-  if(on){resetDeskMover();seatEditMode=false;}
+  if(on)resetDeskMover();
   selectedSeat=null;
   renderEditor();
 }
 function setGenderSeatMode(mode){
   genderSeatMode=mode;
-  renderEditor();
-}
-function setSeatEdit(on){
-  seatEditMode=on;
-  if(on){resetDeskMover();genderSeatEditMode=false;}
-  selectedSeat=null;
   renderEditor();
 }
 function addStudent(){
@@ -1235,11 +1214,11 @@ function announceResult(message,result,hint=''){
   setNotice([message,warning,hint].filter(Boolean).join(' '),misses.length?'bad':'good');
 }
 function generate(){
-  resetDeskMover();seatEditMode=false;genderSeatEditMode=false;renderEditor();
+  resetDeskMover();genderSeatEditMode=false;renderEditor();
   focusBoard();
   refreshSharedContext();
   if(!state.students.length){setNotice('학생 명단이 없습니다. 우리 반 명단을 불러오세요.','bad');return}
-  if(!validateCapacity())return;
+  if(!validateCapacity()){setNotice('책상 편집에서 부족한 자리를 추가해 주세요.','bad');return}
   if(!validateGenderSeats())return;
   const fixed=fixedEntries();
   const duplicateFixedStudents=fixed.map(x=>x.id).filter((id,i,a)=>a.indexOf(id)!==i);
@@ -1251,75 +1230,53 @@ function generate(){
     return;
   }
   state.assignment=result.arr;
-  setStep(3,false);
   selectedSeat=null;
+  renderBoard();
   updateResultBadge(result.ev);
   focusBoard();
   announceResult('배치 완료.',result.ev,'두 자리를 눌러 교환할 수 있어요. 확정하면 다음 배정에 반영됩니다.');
 }
-function applyGridChange(){
-  if($('seatSize').value!=='custom'){
-    const {cols,rows}=gridFromSelect();
-    if(!resizeGrid(cols,rows))closestPreset();
-  }
-  $('customGridRow').hidden=$('seatSize').value!=='custom';
-}
-function resizeGrid(cols,rows){
-  cols=Math.max(3,Math.min(10,Math.round(Number(cols))||5));
-  rows=Math.max(2,Math.min(8,Math.round(Number(rows))||4));
-  if(cols===state.cols&&rows===state.rows)return true;
-  if((Object.keys(state.fixedSeats).length||Object.keys(state.genderSeats).length)&&!confirm('교실 크기를 바꾸면 지정 자리가 초기화됩니다. 계속할까요?'))return false;
-  resetDeskMover();
-  state.cols=cols;state.rows=rows;
-  state.activeSeats=Array(cols*rows).fill(true);
-  state.fixedSeats={};state.genderSeats={};state.preferredSeats={};clearAssignment(false);
-  $('customCols').value=cols;$('customRows').value=rows;
-  saveState();renderFixedControls();renderBoard();return true;
-}
-function applyCustomGrid(){
-  if(resizeGrid($('customCols').value,$('customRows').value))$('seatSize').value='custom';
-}
-function shapeMask(type){
-  const mask=Array(state.cols*state.rows).fill(true);
-  const mid=Math.floor(state.cols/2);
-  for(let row=0;row<state.rows;row++){
-    for(let col=0;col<state.cols;col++){
-      const i=row*state.cols+col;
-      if(type==='centerAisle'){
-        if(state.cols%2===1&&col===mid)mask[i]=false;
-        if(state.cols%2===0&&(col===mid-1||col===mid)&&row%2===1)mask[i]=false;
-      }else if(type==='uShape'){
-        mask[i]=(col===0||col===state.cols-1||row===state.rows-1);
-      }else if(type==='frontOpen'){
-        const frontRows=Math.min(2,state.rows);
-        const inner=col>0&&col<state.cols-1;
-        if(row<frontRows&&inner)mask[i]=false;
-      }else if(type==='zigzag'){
-        if((row+col)%2===1&&state.cols>=6)mask[i]=false;
+function buildStarterLayout(style,count){
+  const unit=style==='group6'?3:style==='pair'||style==='group4'?2:0;
+  const height=style==='group4'||style==='group6'?2:1;
+  const groupCount=Math.ceil(count/(unit*height||1));
+  const groupCols=unit?Math.min(unit===3?3:4,Math.max(1,Math.ceil(Math.sqrt(groupCount)))):0;
+  const groupRows=unit?Math.ceil(groupCount/groupCols):0;
+  const cols=unit?groupCols*(unit+1)-1:style==='uShape'?Math.min(MAX_GRID,Math.max(5,Math.ceil(count/2))):Math.min(MAX_GRID,Math.max(5,Math.ceil(count/MAX_GRID)));
+  const rows=unit?groupRows*(height+(height>1?1:0))-Number(height>1):style==='uShape'?Math.max(4,Math.ceil((count-cols)/2)+1):Math.max(3,Math.ceil(count/cols));
+  if(cols>MAX_GRID||rows>MAX_GRID)return null;
+  const activeSeats=Array(cols*rows).fill(false),clusterSlots={};
+  let placed=0;
+  if(unit){
+    // Fill each group together, leaving real empty squares between groups.
+    for(let group=0;group<groupCount;group++){
+      const baseRow=Math.floor(group/groupCols)*(height+(height>1?1:0)),baseCol=(group%groupCols)*(unit+1);
+      for(let row=0;row<height;row++)for(let col=0;col<unit&&placed<count;col++){
+        const index=(baseRow+row)*cols+baseCol+col;
+        activeSeats[index]=true;clusterSlots[index]='g-'+group;placed++;
       }
     }
+  }else if(style!=='blank'){
+    for(let row=0;row<rows;row++)for(let col=0;col<cols&&placed<count;col++){
+      if(style==='uShape'&&col!==0&&col!==cols-1&&row!==rows-1)continue;
+      activeSeats[row*cols+col]=true;placed++;
+    }
   }
-  return mask;
+  return placed<count&&style!=='blank'?null:{cols,rows,activeSeats,clusterSlots,layout:unit?style:'individual'};
 }
 function applyShapePreset(){
-  const type=$('shapePreset').value;
-  if(Object.keys(state.fixedSeats).length&&!confirm('교실 모양을 바꾸면 사용할 수 없는 지정 자리가 생길 수 있습니다. 적용할까요?'))return;
-  const mask=type==='full'?Array(state.cols*state.rows).fill(true):shapeMask(type);
-  resetDeskMover();
-  state.activeSeats=mask;
-  Object.keys(state.fixedSeats).forEach(seat=>{if(!state.activeSeats[Number(seat)])delete state.fixedSeats[seat]});
-  for(const seats of [state.genderSeats,state.preferredSeats]){
-    Object.keys(seats).forEach(seat=>{if(!state.activeSeats[Number(seat)])delete seats[seat]});
-  }
-  clearAssignment(false);saveState();renderFixedControls();renderBoard();
-  setNotice('교실 모양을 적용했습니다. 자리 편집으로 책상을 더 자유롭게 켜고 끌 수 있어요.','');
-}
-function applyLayoutChange(){
-  resetDeskMover();
-  state.layout=$('layoutStyle').value;
-  if(state.layout==='individual')$('genderBalance').checked=false;
-  else if(state.students.every(s=>['M','F'].includes(s.gender)))$('genderBalance').checked=true;
-  saveState();clearAssignment();renderBoard();
+  const style=$('shapePreset').value,count=state.students.length||20;
+  const next=buildStarterLayout(style,count);
+  if(!next){setNotice('이 시작 배치에는 학생이 모두 들어가지 않아요. 다른 시작 배치를 선택하거나 책상을 직접 놓아 주세요.','bad');return}
+  if((hasAssignment()||activeIndices().length)&&!confirm('현재 책상 배치와 지정석을 시작 배치로 바꿀까요? 학생 명단과 학생 조건은 유지됩니다.'))return;
+  resetDeskMover();genderSeatEditMode=false;
+  Object.assign(state,next,{originCol:0,originRow:0,fixedSeats:{},genderSeats:{},preferredSeats:{}});
+  clearAssignment(false);
+  if(style==='blank')deskMoveMode=true;
+  saveState();renderFixedControls();renderEditor();
+  $('shapePreset').closest('details').open=false;
+  $('deskMoveBtn').focus();
+  setNotice(style==='blank'?'빈 칸의 +를 눌러 책상을 놓으세요.':'시작 배치를 적용했어요. 책상은 원하는 모양으로 옮길 수 있어요.','good');
 }
 function enterPresentation(){
   if(!hasAssignment()){Gulliver.toast('먼저 자리를 배정해 주세요.');return}
@@ -1328,31 +1285,9 @@ function enterPresentation(){
 }
 function exitPresentation(){document.body.classList.remove('presentation');renderBoard()}
 function toggleFlip(){document.body.classList.toggle('flipped')}
-let step=1;
 let applyOptions=null;
 let restoreOptionsFocus=null;
 
-function setStep(next,moveFocus=true){
-  if(next===3&&!hasAssignment())return;
-  step=next;
-  resetDeskMover();
-  selectedSeat=null;
-  seatEditMode=false;
-  genderSeatEditMode=false;
-  document.querySelector('.app').dataset.seatingStep=step;
-  for(const button of document.querySelectorAll('[data-step]')){
-    if(Number(button.dataset.step)===step)button.setAttribute('aria-current','step');
-    else button.removeAttribute('aria-current');
-  }
-  renderEditor();
-  if(moveFocus){
-    if(step===1)document.querySelector('[data-step="1"]').focus();
-    else if(step===2){
-      $('setupTitle').focus({preventScroll:true});
-      $('setupTitle').scrollIntoView({block:'nearest'});
-    }else focusBoard();
-  }
-}
 function showOptions(title,fields,trigger,apply,findTrigger){
   $('seatingOptionsTitle').textContent=title;
   $('seatingOptionsFields').innerHTML=fields;
@@ -1462,7 +1397,7 @@ function openSeatOptions(index,trigger){
       }
       if(id)(fixed?state.fixedSeats:state.preferredSeats)[index]=id;
       saveState();renderFixedControls();clearAssignment();
-    },()=>$('seatGrid').querySelectorAll('.seat-options')[index]||$('boardTitle'));
+    },()=>$('seatGrid').querySelector('[data-seat-index="'+index+'"]')?.parentElement.querySelector('.seat-options')||$('boardTitle'));
   $('resetSeatOptions').onclick=()=>{
     $('optionSeatActive').checked=true;
     $('optionSeatGender').value='';
@@ -1485,12 +1420,8 @@ function renderPasteCount(){
 }
 
 function renderAll(){
-  closestPreset();$('customGridRow').hidden=$('seatSize').value!=='custom';$('layoutStyle').value=state.layout;
-  $('customCols').value=state.cols;$('customRows').value=state.rows;
   renderStudents();renderHistoryInfo();renderEditor();
 }
-document.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>setStep(Number(button.dataset.step)));
-$('nextSetup').onclick=()=>setStep(2);
 $('seatingOptionsForm').onsubmit=event=>{
   event.preventDefault();
   const error=applyOptions();
@@ -1519,32 +1450,41 @@ $('clearStudentsBtn').onclick=()=>{if(confirm('학생 명단과 조건을 모두
 $('addRuleBtn').onclick=addRule;
 $('addFixedBtn').onclick=addFixedSeat;
 $('applyShapeBtn').onclick=applyShapePreset;
-$('applyCustomGridBtn').onclick=applyCustomGrid;
-$('seatSize').onchange=applyGridChange;
-$('layoutStyle').onchange=applyLayoutChange;
 $('deskMoveBtn').onclick=()=>{
   const next=!deskMoveMode;
   resetDeskMover();
   deskMoveMode=next;
-  seatEditMode=false;genderSeatEditMode=false;selectedSeat=null;
+  genderSeatEditMode=false;selectedSeat=null;
   renderEditor();
+  if(next)setNotice('');
+};
+$('removeDeskBtn').onclick=()=>{
+  const index=deskMoveFrom;
+  if(index===null)return;
+  if((isFixedSeat(index)||genderSeatAt(index)||state.preferredSeats[index])&&!confirm('이 책상에 등록한 조건도 함께 지울까요?'))return;
+  rememberDeskEdit();
+  state.activeSeats[index]=false;
+  for(const key of ['fixedSeats','genderSeats','preferredSeats'])delete state[key][index];
+  finishDeskEdit('책상을 뺐어요.',index);
 };
 $('undoDeskMoveBtn').onclick=()=>{
   if(!deskMoveMode||!deskUndo)return;
-  const [from,to]=deskUndo;
-  deskUndo=null;
-  applyDeskSwap(to,from,'방금 옮긴 책상을 원래 위치로 되돌렸어요.');
+  Object.assign(state,deskUndo);
+  deskUndo=null;deskMoveFrom=null;selectedSeat=null;
+  if(hasAssignment())updateResultBadge(evaluate(state.assignment));
+  saveState();renderFixedControls();renderBoard();
+  $('deskMoveBtn').focus();
+  setNotice('방금 한 책상 편집을 되돌렸어요.','good');
 };
 $('seatGrid').addEventListener('keydown',event=>{
   if(event.key!=='Escape'||deskMoveFrom===null)return;
   event.preventDefault();
   chooseDeskCell(deskMoveFrom);
 });
-$('seatEditBtn').onclick=()=>{setSeatEdit(!seatEditMode);if(seatEditMode)focusBoard()};
 $('genderSeatEditBtn').onclick=()=>{setGenderSeatEdit(!genderSeatEditMode);if(genderSeatEditMode)focusBoard()};
 $('finishEditingBtn').onclick=()=>{
-  const control=deskMoveMode?'deskMoveBtn':genderSeatEditMode?'genderSeatEditBtn':'seatEditBtn';
-  resetDeskMover();seatEditMode=false;genderSeatEditMode=false;renderEditor();
+  const control=deskMoveMode?'deskMoveBtn':'genderSeatEditBtn';
+  resetDeskMover();genderSeatEditMode=false;renderEditor();
   $(control).focus();
 };
 document.querySelectorAll('[data-gender-mode]').forEach(btn=>btn.onclick=()=>setGenderSeatMode(btn.dataset.genderMode));
@@ -1552,8 +1492,7 @@ $('genderBalance').onchange=()=>{clearAssignment();};
 $('historyBalance').onchange=()=>{clearAssignment();};
 $('clearHistoryBtn').onclick=()=>{if(confirm('최근 자리 기록을 모두 지울까요?')){localStorage.removeItem(HISTORY_KEY);renderHistoryInfo();renderMetrics()}};
 $('generateBtn').onclick=generate;
-$('clearResultBtn').onclick=()=>{clearAssignment();setStep(2)};
-$('regenerateBtn').onclick=generate;
+$('clearResultBtn').onclick=()=>clearAssignment();
 $('presentationBtn').onclick=enterPresentation;
 $('exitPresentationBtn').onclick=exitPresentation;
 $('flipBtn').onclick=toggleFlip;
@@ -1575,7 +1514,6 @@ $('commitHistoryBtn').onclick=()=>{
 
 loadState();
 refreshSharedContext();
-setStep(1,false);
 renderAll();
 Gulliver.mountShell({title:'교실 자리 배정',icon:'🎒'});
 ClassroomWorkspace.mount({kind:'seating',title:()=> (Gulliver.getClassroom().className||'우리 반')+' 자리표',
@@ -1585,15 +1523,16 @@ ClassroomWorkspace.mount({kind:'seating',title:()=> (Gulliver.getClassroom().cla
     if(!data||typeof data!=='object')throw Error('자리표 형식을 확인해 주세요.');
     const students=data.useClassroom?Gulliver.getClassroom().students:data.students;
     if(!Array.isArray(students))throw Error('자리표 명단을 확인해 주세요.');
-    const cols=Math.max(1,Math.min(12,Math.round(Number(data.cols)||5))),rows=Math.max(1,Math.min(12,Math.round(Number(data.rows)||4)));
+    const cols=gridSize(data.cols,5),rows=gridSize(data.rows,4);
     const clean={...data,cols,rows,students:students.slice(0,144)};
     localStorage.setItem(STORAGE_KEY,JSON.stringify(clean));loadState();
     const ids=new Set(state.students.map(s=>s.id)),used=new Set();
     state.assignment=Array(cols*rows).fill(null).map((_,index)=>{const id=String(data.assignment?.[index]||'');if(!state.activeSeats[index]||!ids.has(id)||used.has(id))return null;used.add(id);return id});
-    selectedSeat=null;seatEditMode=false;genderSeatEditMode=false;
+    selectedSeat=null;resetDeskMover();genderSeatEditMode=false;
     $('genderBalance').checked=Boolean(data.genderBalance);$('historyBalance').checked=data.historyBalance!==false;
-    refreshSharedContext();setStep(hasAssignment()?3:1,false);renderAll();
-    $('resultBadge').textContent=hasAssignment()?'저장한 자리표':'아직 배정 전';
+    refreshSharedContext();renderAll();
+    if(hasAssignment())updateResultBadge(evaluate(state.assignment));
+    else {$('resultBadge').textContent='아직 배정 전';$('resultBadge').className='badge'}
     setNotice(hasAssignment()?'저장한 자리표를 불러왔습니다. 수정하거나 그대로 사용할 수 있어요.':'명단과 교실 구조를 확인한 뒤 자리를 배정하세요.','');
   }
 });
@@ -1609,14 +1548,6 @@ window.GulliverTeacherDisplay?.register({
     };
   }
 });
-document.body.classList.add('gt-v62-seating');
-GulliverTeacherClassroomFlow.mount({container:document.querySelector('.app'),title:'교실 자리 배정',description:'학생 화면에는 완성된 자리표만 표시됩니다.',onPrepare(){
-  queueMicrotask(renderBoard);
-},onResult(){
-  if(!hasAssignment()||!auditCurrentSeats().ok){Gulliver.toast('먼저 모든 학생을 조건에 맞게 배정해 주세요.');return false;}
-  selectedSeat=null;
-  queueMicrotask(renderBoard);
-}});
 </script>
 </body>
 </html>
