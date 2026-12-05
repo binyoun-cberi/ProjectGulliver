@@ -38,10 +38,29 @@ test('빠른 편성: 실제 진입, 7인 바구니, 키보드/터치 편집, 결
     await page.getByRole('heading',{name:'편성안 비교'}).waitFor();
     assert.equal(await page.locator('.rooms li').count(),12);
     assert.ok(await page.locator('#plans button').count()>=3);
+    const distribution=page.getByRole('table',{name:'기존 반 분산 현황'});
+    await distribution.waitFor();
+    assert.match(await distribution.textContent(),/기존 반 미입력/);
+    assert.match(await page.locator('#source-summary').textContent(),/11\/12명/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    const verifyDistribution=async()=>{
+      const actual=await distribution.locator('tbody tr').evaluateAll(rows=>rows.map(row=>[...row.cells].map(td=>td.textContent)));
+      const correct=await page.evaluate(()=>{
+        const roster=JSON.parse(localStorage.getItem('classplanner-quick-v1-local')).students;
+        const rooms=[...document.querySelectorAll('.rooms .room')].map(r=>[...r.querySelectorAll('li')].map(li=>li.textContent));
+        return ['1반','2반','3반','기존 반 미입력'].map(label=>{
+          const names=roster.filter(s=>(s.sourceClass||'기존 반 미입력')===label).map(s=>s.name);
+          return [label,...rooms.map(r=>String(r.filter(name=>names.includes(name)).length)),String(names.length)];
+        });
+      });
+      assert.deepEqual(actual,correct);
+    };
+    await verifyDistribution();
     await page.locator("#conflicts summary").tap();
     assert.match(await page.locator('#conflicts').innerText(),/최소 5쌍/);
     await page.locator('#plans button').nth(1).tap();
     assert.equal(await page.locator('#plans button').nth(1).getAttribute('aria-pressed'),'true');
+    await verifyDistribution();
     await page.getByRole('button',{name:'선택한 안 복사'}).tap();
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('복사했어요'));
     const clipboard=await page.evaluate(()=>navigator.clipboard.readText());
@@ -83,9 +102,25 @@ test('빠른 편성: 실제 진입, 7인 바구니, 키보드/터치 편집, 결
     assert.equal(await desktop.locator('.basket').last().locator('.members li').count(),1);
     await desktop.getByRole('button',{name:'편성하기',exact:true}).click();
     await desktop.getByRole('heading',{name:'편성안 비교'}).waitFor();
+    assert.match(await desktop.locator('#source-summary').textContent(),/2\/4명/);
+    assert.equal(await desktop.locator('.source-input').count(),0);
+    await desktop.getByRole('button',{name:'기존 반 입력 (선택)'}).click();
+    await desktop.getByLabel('솔빛 기존 반').fill('03 반');
+    await desktop.getByRole('button',{name:'편성하기',exact:true}).click();
+    await desktop.getByRole('heading',{name:'편성안 비교'}).waitFor();
+    assert.match(await desktop.locator('#source-summary').textContent(),/3\/4명/);
     const rooms=await desktop.locator('.room').allTextContents();
     assert.ok(rooms.every(text=>!(text.includes('1반 3번')&&text.includes('2반 5번'))));
     const original=await desktop.evaluate(()=>JSON.parse(localStorage.getItem('classplanner-v1-local')));
     assert.equal(original.students[0].level,42);
+    const without=await browser.newPage();
+    await without.goto(home+'/class-planner-quick.html');
+    await without.getByText('이름 또는 엑셀 붙여넣기').click();
+    await without.locator('#paste-roster').fill('가\n나\n다\n라');
+    await without.getByRole('button',{name:'명단에 추가'}).click();
+    await without.getByRole('button',{name:'편성하기',exact:true}).click();
+    await without.getByRole('heading',{name:'편성안 비교'}).waitFor();
+    assert.equal(await without.locator('.room li').count(),4);
+    assert.equal(await without.locator('#source-distribution').isVisible(),false);
   }finally{await browser?.close();server.close()}
 });

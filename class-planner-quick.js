@@ -21,7 +21,7 @@
   const status = (message, kind='') => {const e=$('status');e.textContent=message;e.dataset.kind=kind};
   const id = () => window.crypto?.randomUUID?.() || Math.random().toString(36).slice(2)+Date.now();
   const validName = s => s.name.trim();
-  let names = new Map();
+  let names = new Map(), showSourceInputs = false;
   function indexNames(){
     names=new Map();
     state.students.forEach((s,i)=>{
@@ -61,6 +61,8 @@
   }
   function roster() {
     const query=norm($('roster-filter').value);
+    $('roster').classList.toggle('has-source-input',showSourceInputs);
+    $('toggle-source').setAttribute('aria-expanded',String(showSourceInputs));
     const rows=state.students.filter(s=>!query||norm(nameOf(s)).includes(query)).map((s)=>{
       const row=node('div',null,{className:'student-row'});row.dataset.student=s.id;
       const handle=node('span','⠿',{className:'handle',draggable:true,title:'끌어서 바구니에 담기'});
@@ -73,7 +75,7 @@
       const name=node('input',null,{value:s.name,maxLength:80,placeholder:'학생 이름',autocomplete:'off'});
       name.setAttribute('aria-label','학생 이름');
       name.oninput=()=>{s.name=name.value;indexNames();counts();dirty()};
-      name.onchange=()=>{basketList();score.setAttribute('aria-label',nameOf(s)+' 지원 부담 점수');remove.setAttribute('aria-label',nameOf(s)+' 삭제')};
+      name.onchange=()=>{basketList();source?.setAttribute('aria-label',nameOf(s)+' 기존 반');score.setAttribute('aria-label',nameOf(s)+' 지원 부담 점수');remove.setAttribute('aria-label',nameOf(s)+' 삭제')};
       name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addStudent()}};
       const score=node('input',null,{type:'number',min:'0',max:'10',step:'1',inputMode:'numeric',value:s.score});
       score.setAttribute('aria-label',nameOf(s)+' 지원 부담 점수');
@@ -93,7 +95,15 @@
         dirty();render();$('add-student').focus();
       });
       remove.className='remove';remove.setAttribute('aria-label',nameOf(s)+' 삭제');
-      row.append(handle,name,score,remove);return row;
+      const source=showSourceInputs?node('input',null,{
+        value:engine.sourceClassOf(s),maxLength:30,placeholder:'기존 반',autocomplete:'off',className:'source-input'
+      }):null;
+      if(source){
+        source.setAttribute('aria-label',nameOf(s)+' 기존 반');
+        source.oninput=()=>{s.sourceClass=engine.normalizeSourceClass(source.value);dirty()};
+        source.onblur=()=>{source.value=engine.sourceClassOf(s)};
+      }
+      row.append(handle,name,score,...(source?[source]:[]),remove);return row;
     });
     $('roster').replaceChildren(...(rows.length?rows:[node('p',query?'검색 결과가 없어요.':'학생을 추가하거나 이름을 한꺼번에 붙여넣으세요.',{className:'empty'})]));
   }
@@ -179,6 +189,37 @@
     state.groups.push(group);dirty();basketList();
     $('baskets').lastElementChild.querySelector('input').focus();
   }
+  function showSourceDistribution(students,plan){
+    const wrap=$('source-distribution'), data=engine.sourceDistribution(students,plan.assign,plan.totals.length);
+    wrap.hidden=!data;
+    if(!data){$('source-table').replaceChildren();return}
+    $('source-summary').textContent='선택한 안에서 기존 반별로 새 반에 몇 명씩 갔는지 보여줘요. 기존 반 확인 '+data.known+'/'+students.length+'명.';
+    const table=$('source-table');
+    const head=table.createTHead(), tr=node('tr');
+    const addHeading=(row,value,scope)=>{
+      const th=node('th',value,{scope});row.append(th);return th;
+    };
+    head.replaceChildren(tr);
+    addHeading(tr,'기존 반 ↘ 새 반','col');
+    plan.totals.forEach((_,i)=>addHeading(tr,(i+1)+'반','col'));
+    addHeading(tr,'합계','col');
+    Array.from(table.tBodies).forEach(body=>body.remove());
+    table.tFoot?.remove();
+    const body=table.createTBody();
+    function addRow(parent,label,cells,total){
+      const row=parent.insertRow();addHeading(row,label,'row');
+      for(const count of cells){
+        const cell=row.insertCell();cell.textContent=count;
+        if(count===0)cell.className='source-zero';
+      }
+      const last=row.insertCell();last.textContent=total;
+    }
+    for(const item of data.rows)addRow(body,item.label,item.cells,item.total);
+    if(data.unknown)addRow(body,'기존 반 미입력',data.missing,data.unknown);
+    addRow(table.createTFoot(),'합계',data.totals,students.length);
+    const viewport=$('source-table-wrap');
+    viewport.scrollLeft=0;
+  }
   function showResults(students){
     const p=plans[picked], namesForResult=students.map(s=>nameOf(s));
     $('plans').replaceChildren(...plans.map((plan,i)=>{
@@ -188,6 +229,7 @@
       b.append(node('small','지원 합계 차 '+d+'점 · 겹침 '+(plan.conflicts[0]+plan.conflicts[1])+'쌍'));
       return b;
     }));
+    showSourceDistribution(students,p);
     const conflict=$('conflicts');
     if(p.violations.length){
       const details=node('details',null,{className:'conflict-list'});
@@ -201,17 +243,17 @@
       details.append(list);conflict.replaceChildren(details);
     }else conflict.replaceChildren();
     const groups=p.totals.map(()=>[]);
-    p.assign.forEach((c,i)=>groups[c].push(namesForResult[i]));
+    p.assign.forEach((c,i)=>groups[c].push(i));
     $('rooms').replaceChildren(...groups.map((members,c)=>{
       const card=node('article',null,{className:'room'});
       const list=node('ol');
-      for(const name of members)list.append(node('li',name));
+      for(const i of members)list.append(node('li',namesForResult[i]));
       card.append(node('h3',(c+1)+'반 · '+members.length+'명'),node('p','지원 부담 합계 '+p.totals[c]+'점 · 8~10점 '+p.highCounts[c]+'명'),list);
       return card;
     }));
     $('copy-result').onclick=async()=>{
       const excelSafe=s=>/^\s*[=+\-@]/.test(s)?"'"+s:s;
-      const rows=groups.flatMap((members,c)=>members.map(name=>[(c+1)+'반',excelSafe(name.replace(/[\t\r\n]+/g,' '))].join('\t')));
+      const rows=groups.flatMap((members,c)=>members.map(i=>[(c+1)+'반',excelSafe(validName(students[i]).replace(/[\t\r\n]+/g,' '))].join('\t')));
       const text='배정 반\t이름\n'+rows.join('\n');
       try{await navigator.clipboard.writeText(text);status('이름과 배정 반만 복사했어요.')}
       catch{status('클립보드에 접근할 수 없어요. 화면의 반별 명단을 선택해 복사해 주세요.','warning')}
@@ -251,9 +293,10 @@
   $('add-student').onclick=addStudent;
   $('add-basket').onclick=addBasket;
   $('roster-filter').oninput=roster;
+  $('toggle-source').onclick=()=>{showSourceInputs=!showSourceInputs;roster()};
   $('paste-add').onclick=()=>{
     const {people,errors}=engine.parseRoster($('paste-roster').value);
-    if(errors.length){status(errors.join(', ')+'번째 줄을 확인해 주세요. 한 줄에 이름과 0~10점만 넣을 수 있어요.','warning');return}
+    if(errors.length){status(errors.join(', ')+'번째 줄을 확인해 주세요. 이름, 0~10점, 기존 반(선택) 순서로 넣어 주세요.','warning');return}
     if(!people.length){status('붙여넣을 이름을 입력해 주세요.','warning');return}
     if(people.length+state.students.length>engine.maxStudents){status('한 번에 최대 1,000명까지 편성할 수 있어요.','warning');return}
     state.students.push(...people.map(p=>({...p,id:id()})));
@@ -277,7 +320,7 @@
   };
   $('demo').onclick=()=>{
     if((state.students.length||state.groups.length)&&!confirm('가상 예시로 현재 빠른 편성 명단과 바구니를 바꿀까요?'))return;
-    const students=['가온','나래','다온','라온','마루','보람','새봄','아라','여울','이든','초롱','하람'].map((name,i)=>({id:id(),name,score:[10,9,8,7,6,5,5,4,3,2,1,0][i]}));
+    const students=['가온','나래','다온','라온','마루','보람','새봄','아라','여울','이든','초롱','하람'].map((name,i)=>({id:id(),name,score:[10,9,8,7,6,5,5,4,3,2,1,0][i],sourceClass:i<11?(i%3+1)+'반':''}));
     const basket=(name,level,indices)=>({id:id(),name,level,members:indices.map(i=>students[i].id)});
     state={...blank(),students,groups:[basket('서로 꼭 다른 반','must',[0,1,2]),basket('인원이 많은 분리 예시','priority',[0,2,3,4,5,6,7]),basket('겹치는 관계 예시','prefer',[0,8,9])]};
     $('roster-filter').value='';dirty();render();status('가상 학생 12명을 준비했어요. 편성하기를 눌러 보세요.');

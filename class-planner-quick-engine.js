@@ -11,15 +11,44 @@
     const s = String(value ?? '').trim();
     return !s ? 0 : /^(?:[0-9]|10)$/.test(s) ? Number(s) : null;
   }
+  function normalizeSourceClass(value) {
+    const label = String(value ?? '').trim().replace(/\s+/g, ' ');
+    const numbered = /^(\d{1,3})\s*반?$/.exec(label);
+    return numbered ? Number(numbered[1]) + '반' : label.slice(0, 30);
+  }
+  function sourceClassOf(student) {
+    // Quick-mode drafts created before this field only stored an imported "class number" label.
+    const legacy = String(student.source ?? '').replace(/(?:^|\s+)\d+번\s*$/, '');
+    return normalizeSourceClass(student.sourceClass ?? legacy);
+  }
+  function sourceDistribution(students, assign, k) {
+    const groups = new Map(), missing = Array(k).fill(0), totals = Array(k).fill(0);
+    let known = 0;
+    students.forEach((student,i) => {
+      const room = assign[i];
+      if (!Number.isInteger(room) || room < 0 || room >= k) return;
+      const label = sourceClassOf(student);
+      totals[room]++;
+      if (!label) {missing[room]++;return}
+      if (!groups.has(label)) groups.set(label, Array(k).fill(0));
+      groups.get(label)[room]++;
+      known++;
+    });
+    if (!known) return null;
+    const sum = cells => cells.reduce((a,b) => a+b,0);
+    const rows = [...groups.entries()].sort(([a],[b])=>a.localeCompare(b,'ko',{numeric:true}))
+      .map(([label,cells])=>({label,cells,total:sum(cells)}));
+    return {rows,known,missing,unknown:sum(missing),totals};
+  }
   function parseRoster(text) {
     const people = [], errors = [];
     String(text).split(/\r?\n/).forEach((line, i) => {
       if (!line.trim()) return;
-      const cells = line.split('\t').map(x => x.trim()), [name, raw] = cells;
+      const cells = line.split('\t').map(x => x.trim()), [name, raw, source] = cells;
       if (!people.length && name === '이름' && (cells.length === 1 || /점수|부담|스트레스/.test(raw))) return;
       const score = parseScore(raw);
-      if (!name || name.length > 80 || cells.length > 2 || score === null) errors.push(i + 1);
-      else people.push({name, score});
+      if (!name || name.length > 80 || cells.length > 3 || (source?.length ?? 0) > 30 || score === null) errors.push(i + 1);
+      else people.push({name, score, ...(source ? {sourceClass:normalizeSourceClass(source)} : {})});
     });
     return {people, errors};
   }
@@ -31,7 +60,7 @@
           (st.transferTiming === 'before' && st.traits?.includes('전학 예정'))) return [];
       seen.add(String(st.id));
       const source = [st.oldClass, st.number ? st.number + '번' : ''].filter(Boolean).join(' ');
-      return [{id: String(st.id), name: st.name.trim().slice(0,80), score:0, source}];
+      return [{id: String(st.id), name: st.name.trim().slice(0,80), score:0, source, sourceClass:normalizeSourceClass(st.oldClass)}];
     }).slice(0,maxStudents);
     if (!students.length) return null;
     const ids = new Set(students.map(s => s.id));
@@ -197,5 +226,5 @@
       return {...p, targets, violations};
     })};
   }
-  return {solve,parseScore,parseRoster,prepareLegacy,lowerBound,maxStudents};
+  return {solve,parseScore,parseRoster,prepareLegacy,normalizeSourceClass,sourceClassOf,sourceDistribution,lowerBound,maxStudents};
 });

@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {solve,parseRoster,prepareLegacy,lowerBound}=require('../class-planner-quick-engine.js');
+const {solve,parseRoster,prepareLegacy,sourceDistribution,lowerBound}=require('../class-planner-quick-engine.js');
 const roster=(n,f=i=>i%11)=>Array.from({length:n},(_,i)=>({id:'s'+i,name:'학생 '+i,score:f(i)}));
 const basket=(name,level,members)=>({id:name,name,level,members:members.map(i=>'s'+i)});
 const classKey=a=>{const m=new Map();return a.map(c=>{if(!m.has(c))m.set(c,m.size);return m.get(c)}).join(',')};
@@ -28,7 +28,7 @@ test('기존 학습 성적과 민감 메모는 복사하지 않고 필수 분리
       {id:'c',name:'다',transferTiming:'before',traits:['전학 예정']}],
     pairs:[{a:'a',b:'b'},{a:'b',b:'c'}],baskets:[{name:'겹침',members:['a','b','c']}]});
   assert.equal(snapshot.advancedOnly,true);
-  assert.deepEqual(snapshot.students,[{id:'a',name:'가',score:0,source:''},{id:'b',name:'나',score:0,source:'2반 7번'}]);
+  assert.deepEqual(snapshot.students,[{id:'a',name:'가',score:0,source:'',sourceClass:''},{id:'b',name:'나',score:0,source:'2반 7번',sourceClass:'2반'}]);
   assert.deepEqual(snapshot.groups.map(x=>[x.level,x.members]),[['must',['a','b']],['priority',['a','b']]]);
 });
 test('8명이 들어간 바구니를 3개 반에 3·3·2로 나누고 피할 수 없는 7쌍을 표시한다',()=>{
@@ -68,4 +68,25 @@ test('1,000명·12반·30개 바구니에서 누락 없이 복수 편성안을 �
   const out=solve({students,groups,k:12,seed:412});
   verify(out,students,groups,12);
   assert.ok(out.plans.length>=2);
+});
+
+test('기존 반은 셋째 열에서 선택적으로 받고 누락된 학생을 별도 집계한다',()=>{
+  const parsed=parseRoster('이름\t지원 부담\t기존 반\n가\t9\t02 반\n나\t\t1반\n다\t6\n라\t4\t2');
+  assert.deepEqual(parsed.errors,[]);
+  assert.deepEqual(parsed.people.map(s=>s.sourceClass),['2반','1반',undefined,'2반']);
+  const priorDraft={name:'마',score:0,source:'1반 7번'};
+  const noPriorClass={name:'바',score:0,source:'8번'};
+  assert.deepEqual(sourceDistribution([...parsed.people,priorDraft,noPriorClass],[0,0,1,1,1,0],2),{
+    rows:[{label:'1반',cells:[1,1],total:2},{label:'2반',cells:[1,1],total:2}],
+    known:4,missing:[1,1],unknown:2,totals:[3,3]
+  });
+  assert.equal(sourceDistribution([{source:'4번'},{sourceClass:'',source:'6반 9번'}],[0,1],2),null);
+});
+test('선택한 편성안에 따라 분산 집계만 달라지고 입력 정보는 배정 계산에 영향을 주지 않는다',()=>{
+  const students=roster(9);
+  const tagged=students.map((s,i)=>({...s,sourceClass:(i%3+1)+'반'}));
+  const first=solve({students,k:3,seed:183}), second=solve({students:tagged,k:3,seed:183});
+  assert.deepEqual(first,second);
+  const samples=second.plans.map(p=>sourceDistribution(tagged,p.assign,3));
+  assert.ok(new Set(samples.map(r=>JSON.stringify(r.rows))).size>1);
 });

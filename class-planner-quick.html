@@ -8,12 +8,12 @@
   <link rel="icon" href="./clasheet-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./gulliver-design.css?v=1.2.0">
   <link rel="stylesheet" href="./gulliver-teacher-ui.css?v=20261019-dual1">
-  <link rel="stylesheet" href="./class-planner-quick.css?v=1">
+  <link rel="stylesheet" href="./class-planner-quick.css?v=2">
   <script src="./gulliver-app-shell.js?v=1.2.0" defer></script>
   <script src="./gulliver-teacher-components.js?v=20261018-v60" defer></script>
   <script src="./gulliver-teacher-shell.js?v=20261205-planner" defer></script>
-  <script src="./class-planner-quick-engine.js?v=1" defer></script>
-  <script src="./class-planner-quick.js?v=1" defer></script>
+  <script src="./class-planner-quick-engine.js?v=2" defer></script>
+  <script src="./class-planner-quick.js?v=2" defer></script>
 </head>
 <body>
   <main class="planner">
@@ -37,11 +37,12 @@
         <div id="legacy-note" class="callout" hidden></div>
         <details id="paste-details">
           <summary>이름 또는 엑셀 붙여넣기</summary>
-          <label for="paste-roster">한 줄에 한 명씩, 엑셀은 이름·점수 두 열을 붙여넣으세요.</label>
+          <label for="paste-roster">한 줄에 한 명씩, 엑셀은 이름·점수 순서로 붙여넣으세요. 기존 반은 세 번째 열에 넣어도 돼요.</label>
           <textarea id="paste-roster" rows="4" placeholder="예: 김하늘&#9;6&#10;이바다&#9;2"></textarea>
           <button id="paste-add" type="button">명단에 추가</button>
         </details>
         <div class="roster-tools"><label class="sr-only" for="roster-filter">명단 검색</label><input id="roster-filter" type="search" placeholder="이름 검색"><button id="demo" type="button">가상 예시</button></div>
+        <button id="toggle-source" type="button" class="source-toggle" aria-controls="roster" aria-expanded="false">기존 반 입력 (선택)</button>
         <div id="roster" class="roster"></div>
       </section>
       <section class="panel" aria-labelledby="basket-heading">
@@ -66,6 +67,13 @@
         <button id="copy-result" type="button">선택한 안 복사</button>
       </div>
       <div id="plans" class="plans" aria-label="편성안 선택"></div>
+      <section id="source-distribution" class="source-distribution" aria-labelledby="source-heading" hidden>
+        <h3 id="source-heading">기존 반 분산 현황</h3>
+        <p id="source-summary"></p>
+        <div id="source-table-wrap" class="source-table-wrap" role="region" aria-labelledby="source-heading" tabindex="0">
+          <table id="source-table" aria-labelledby="source-heading" aria-describedby="source-summary"></table>
+        </div>
+      </section>
       <div id="conflicts"></div>
       <div id="rooms" class="rooms"></div>
     </section>

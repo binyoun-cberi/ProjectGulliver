@@ -79,3 +79,18 @@ footer p+p{margin-top:.3rem}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:760px){.workspace{grid-template-columns:1fr}.roster,.baskets{max-height:26rem}.action p{order:3;width:100%}}
 .roster-tools button{flex:none;white-space:nowrap}
+.source-toggle{min-height:32px;margin:0 0 .15rem;border:0;background:transparent;color:var(--accent);padding:.2rem;font-size:.8rem}
+.source-toggle[aria-expanded=true]{text-decoration:underline}
+.roster.has-source-input .student-row{grid-template-columns:auto minmax(0,1fr) minmax(3.25rem,4.2rem) minmax(4rem,5.25rem) auto}
+.source-distribution{margin-top:.8rem;min-width:0;padding:.7rem;background:#f4faf7;border:1px solid var(--border);border-radius:10px}
+.source-distribution h3{font-size:1rem;margin:0}
+.source-distribution p{font-size:.8rem;color:var(--muted);margin:.2rem 0 .55rem}
+.source-table-wrap{overflow:auto;max-height:18rem;border:1px solid var(--border);border-radius:8px;background:white}
+.source-distribution table{border-collapse:separate;border-spacing:0;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+.source-distribution th,.source-distribution td{padding:.36rem .55rem;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap}
+.source-distribution thead th{background:#e2f1e8;position:sticky;top:0;z-index:2}
+.source-distribution tr>:first-child{position:sticky;left:0;background:#f5faf7;text-align:left;border-right:1px solid var(--border);z-index:1}
+.source-distribution thead tr>:first-child{background:#e2f1e8;z-index:3}
+.source-distribution td.source-zero{color:var(--muted)}
+.source-distribution tfoot td,.source-distribution tfoot th{font-weight:750;background:#eef6f0;border-bottom:0}
+@media(max-width:420px){.roster.has-source-input .student-row{gap:.23rem;grid-template-columns:auto minmax(0,1fr) 3.1rem 4rem auto}.source-input{padding-inline:.3rem}}
