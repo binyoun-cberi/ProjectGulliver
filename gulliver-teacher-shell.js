@@ -30,7 +30,8 @@
     ['뚝딱영상.html', '수업 영상 보관함', '업무·편의', '🎬']
   ];
   const pathname = decodeURIComponent(location.pathname.split('/').pop() || '');
-  const current = tools.find(([file]) => file === pathname);
+  const canonical = pathname === 'class-planner-quick.html' ? '반 편성 도우미.html' : pathname;
+  const current = tools.find(([file]) => file === canonical);
   if (!current) return;
 
   function mount() {
@@ -81,7 +82,7 @@
     }
     window.addEventListener('gulliver:student-display-change', syncStudentDisplayButton);
     syncStudentDisplayButton();
-    window.Gulliver?.trackTool?.({name:current[1], href:pathname, icon:current[3]});
+    window.Gulliver?.trackTool?.({name:current[1], href:canonical, icon:current[3]});
     window.GulliverTeacherShell = Object.freeze({
       tool: current[1],
       updateSaveState(state, message) {

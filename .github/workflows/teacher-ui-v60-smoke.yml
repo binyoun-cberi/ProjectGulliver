@@ -82,6 +82,7 @@ jobs:
         run: |
           node --test tests/class-planner-*.test.cjs
           node tests/class-planner-sheet-browser.e2e.cjs
+          CLASHEET_CHROME_CHANNEL=chrome node --test tests/class-planner-quick-browser.e2e.cjs
       - name: Exercise teacher tools and privacy in Chrome
         run: node --test --test-concurrency=1 tests/gulliver-teacher-ui.test.cjs tests/gulliver-teacher-display.test.cjs tests/gulliver-teacher-classroom-v62.test.cjs tests/time-tools.test.cjs tests/time-tools-browser.test.cjs tests/classroom-tools-improvements.test.cjs tests/classroom-workspace.test.cjs tests/classroom-tools-round2.test.cjs tests/classroom-assignment-quality.test.cjs tests/classroom-tools-round4.test.cjs tests/classroom-tools-round5.test.cjs tests/teacher-tools-final-wave.test.cjs
       - name: Save desktop and mobile timer previews
