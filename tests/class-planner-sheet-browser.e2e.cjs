@@ -24,8 +24,19 @@ const assert=require('node:assert/strict');
  await page.waitForFunction(()=>document.getElementById('traitRemote').getBoundingClientRect().left>innerWidth-300);
  await page.screenshot({path:require('path').join(root,'test-artifacts/time-tools-planner-unified-empty.png')});
  await page.locator('#blankRosterSetup > summary').click();
- const paste=async(sel,text)=>page.locator(sel).first().evaluate((el,text)=>{el.focus();const d=new DataTransfer();d.setData('text/plain',text);el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}));},text);
- await paste('[data-source-room="1"]','남학생\t여학생\n2\t2\n1\t1\n0\t0');
+ const paste=async(sel,text)=>{
+  const cell=page.locator(sel).first();
+  await cell.waitFor({state:'visible'});
+  await cell.focus();
+  // Focusing may commit a previous cell and replace rows; resolve the current element again.
+  const handled=await cell.evaluate((el,value)=>{
+   const data=new DataTransfer();
+   data.setData('text/plain',value);
+   return !el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+  },text);
+  assert.equal(handled,true,'paste handler: '+sel);
+ };
+ await paste('#sourceClassRows [data-source-room="1"][data-source-gender="boys"]','남학생\t여학생\n2\t2\n1\t1\n0\t0');
  assert.deepEqual(errors,[]);
  assert.equal(await page.locator('[data-source-room="2"][data-source-gender="girls"]').inputValue(),'1');
  await page.locator('[data-source-room="1"]').first().focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.dataset.sourceRoom),'2');
