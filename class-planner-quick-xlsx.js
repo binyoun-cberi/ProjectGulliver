@@ -21,7 +21,7 @@
       if(source.unknown)rows.push(['기존 반 미입력',...source.missing,source.unknown]);
       const summary=xlsx.utils.aoa_to_sheet([header,...rows,['합계',...source.totals,roomRows.length]]);
       summary['!cols']=[{wch:24},...rooms.map(()=>({wch:10})),{wch:12}];
-      xlsx.utils.book_append_sheet(book,summary,'기존 반 분산');
+      xlsx.utils.book_append_sheet(book,summary,'기존 반별 배정 인원');
     }
     return book;
   };

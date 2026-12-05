@@ -71,7 +71,7 @@ test('1,000명·12반·30개 바구니에서 누락 없이 복수 편성안을 �
 });
 
 test('기존 반은 셋째 열에서 선택적으로 받고 누락된 학생을 별도 집계한다',()=>{
-  const parsed=parseRoster('이름\t지원 부담\t기존 반\n가\t9\t02 반\n나\t\t1반\n다\t6\n라\t4\t2');
+  const parsed=parseRoster('이름\t도움이 필요한 정도\t기존 반\n가\t9\t02 반\n나\t\t1반\n다\t6\n라\t4\t2');
   assert.deepEqual(parsed.errors,[]);
   assert.deepEqual(parsed.people.map(s=>s.sourceClass),['2반','1반',undefined,'2반']);
   const priorDraft={name:'마',score:0,source:'1반 7번'};

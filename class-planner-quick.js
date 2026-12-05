@@ -9,8 +9,8 @@
   const cached = read(store);
   let state = cached && Array.isArray(cached.students) && Array.isArray(cached.groups) ? {...blank(),...cached} : blank();
   let plans = [], picked = 0, worker, runId = 0, picking, selected = new Set(), dragging;
-  const labels = {must:'필수 분리',priority:'우선 분리',prefer:'가능하면 분리'};
-  const explanations = {must:'모두 다른 반이어야 해요.',priority:'같은 반으로 겹치는 쌍을 먼저 줄여요.',prefer:'가능한 범위에서 분리해요.'};
+  const labels = {must:'꼭 다른 반',priority:'다른 반 우선',prefer:'가능하면 다른 반'};
+  const explanations = {must:'이 학생들은 같은 반에 배정하지 않아요.',priority:'가능하면 다른 반에 두되, 다음 단계보다 먼저 고려해요.',prefer:'다른 조건을 맞춘 뒤에 고려해요.'};
   const node = (tag,text,props) => {
     const e = document.createElement(tag);
     if(text != null)e.textContent = text;
@@ -65,7 +65,7 @@
     $('toggle-source').setAttribute('aria-expanded',String(showSourceInputs));
     const rows=state.students.filter(s=>!query||norm(nameOf(s)).includes(query)).map((s)=>{
       const row=node('div',null,{className:'student-row'});row.dataset.student=s.id;
-      const handle=node('span','⠿',{className:'handle',draggable:true,title:'끌어서 바구니에 담기'});
+      const handle=node('span','⠿',{className:'handle',draggable:true,title:'끌어서 배정 조건에 추가'});
       handle.setAttribute('aria-hidden','true');
       handle.ondragstart=e=>{
         if(!validName(s)){e.preventDefault();return}
@@ -75,10 +75,10 @@
       const name=node('input',null,{value:s.name,maxLength:80,placeholder:'학생 이름',autocomplete:'off'});
       name.setAttribute('aria-label','학생 이름');
       name.oninput=()=>{s.name=name.value;indexNames();counts();dirty()};
-      name.onchange=()=>{basketList();source?.setAttribute('aria-label',nameOf(s)+' 기존 반');score.setAttribute('aria-label',nameOf(s)+' 지원 부담 점수');remove.setAttribute('aria-label',nameOf(s)+' 삭제')};
+      name.onchange=()=>{basketList();source?.setAttribute('aria-label',nameOf(s)+' 기존 반');score.setAttribute('aria-label',nameOf(s)+' 지원 점수');remove.setAttribute('aria-label',nameOf(s)+' 삭제')};
       name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addStudent()}};
       const score=node('input',null,{type:'number',min:'0',max:'10',step:'1',inputMode:'numeric',value:s.score});
-      score.setAttribute('aria-label',nameOf(s)+' 지원 부담 점수');
+      score.setAttribute('aria-label',nameOf(s)+' 지원 점수');
       score.oninput=()=>{
         s.score=score.validity.badInput?'-':score.value;
         score.setAttribute('aria-invalid',String(engine.parseScore(s.score)===null));
@@ -89,7 +89,7 @@
         if(s.score===''){score.value='0';s.score=0;save()}
       };
       const remove=btn('×',()=>{
-        if(state.groups.some(g=>g.members.includes(s.id))&&!confirm(nameOf(s)+'을(를) 명단과 모든 바구니에서 뺄까요?'))return;
+        if(state.groups.some(g=>g.members.includes(s.id))&&!confirm(nameOf(s)+'을(를) 명단과 배정 조건에서 뺄까요?'))return;
         state.students=state.students.filter(st=>st.id!==s.id);
         for(const g of state.groups)g.members=g.members.filter(x=>x!==s.id);
         dirty();render();$('add-student').focus();
@@ -120,32 +120,32 @@
     const items=state.groups.map((g,i)=>{
       const article=node('article',null,{className:'basket'});article.dataset.basket=g.id;
       const line=node('div',null,{className:'basket-line'});
-      const name=node('input',null,{value:g.name,maxLength:50,placeholder:'바구니 '+(i+1)});
-      name.setAttribute('aria-label',(i+1)+'번 바구니 이름');
+      const name=node('input',null,{value:g.name,maxLength:50,placeholder:'조건 '+(i+1)});
+      name.setAttribute('aria-label',(i+1)+'번 조건 이름');
       name.oninput=()=>{g.name=name.value;dirty()};
-      const level=node('select');level.setAttribute('aria-label',(i+1)+'번 바구니 분리 단계');
+      const level=node('select');level.setAttribute('aria-label',(i+1)+'번 조건 우선순위');
       Object.entries(labels).forEach(([key,label])=>level.add(new Option(label,key)));
       level.value=g.level;
       level.onchange=()=>{g.level=level.value;dirty();basketList();[...$('baskets').children][i]?.querySelector('select')?.focus()};
       const remove=btn('×',()=>{
-        if(g.members.length&&!confirm('이 바구니를 삭제할까요? 다른 바구니는 그대로 유지돼요.'))return;
+        if(g.members.length&&!confirm('이 조건만 지울까요? 학생 명단과 다른 조건은 그대로예요.'))return;
         state.groups=state.groups.filter(x=>x!==g);dirty();render();$('add-basket').focus();
       });
-      remove.className='remove';remove.setAttribute('aria-label',(i+1)+'번 바구니 삭제');
+      remove.className='remove';remove.setAttribute('aria-label',(i+1)+'번 조건 삭제');
       line.append(name,level,remove);
       const actions=node('div',null,{className:'basket-tools'});
       const members=g.members.filter(x=>byId.has(x)&&validName(byId.get(x)));
-      actions.append(node('p',members.length+'명 · '+explanations[g.level]),btn('학생 담기',()=>openPicker(g,i)));
+      actions.append(node('p',members.length+'명 · '+explanations[g.level]),btn('학생 선택',()=>openPicker(g,i)));
       const list=node('ul',null,{className:'members'});
       members.forEach(x=>{
         const s=byId.get(x), li=node('li',nameOf(s));
         const b=btn('×',()=>{g.members=g.members.filter(y=>x!==y);dirty();basketList();[...$('baskets').children][i]?.querySelector('.basket-tools button')?.focus()});
-        b.setAttribute('aria-label',nameOf(s)+' 바구니에서 빼기');li.append(b);list.append(li);
+        b.setAttribute('aria-label',nameOf(s)+' 이 조건에서 빼기');li.append(b);list.append(li);
       });
       article.append(line,actions,list);
       if(members.length>Number(state.k))article.append(node('p',
-        g.level==='must'?'이 바구니에 반 수보다 많은 학생이 있어서 필수 분리를 모두 지킬 수 없어요.':
-        '반 수보다 인원이 많아요. 결과에서 겹친 학생을 알려줘요.',{className:'basket-warn'}));
+        g.level==='must'?'학생 수가 반 수보다 많아 모두 다른 반에 배정할 수 없어요.':
+        '학생 수가 반 수보다 많아 일부는 같은 반이 돼요. 누가 같은 반인지 결과에서 확인할 수 있어요.',{className:'basket-warn'}));
       article.ondragover=e=>{if(!dragging)return;e.preventDefault();e.dataTransfer.dropEffect='copy';article.dataset.over='1'};
       article.ondragleave=e=>{if(!article.contains(e.relatedTarget))delete article.dataset.over};
       article.ondrop=e=>{
@@ -157,7 +157,7 @@
       };
       return article;
     });
-    $('baskets').replaceChildren(...(items.length?items:[node('p','떨어뜨려야 할 관계가 없으면 만들지 않아도 돼요.',{className:'empty'})]));
+    $('baskets').replaceChildren(...(items.length?items:[node('p','다른 반에 배정할 학생이 없다면 추가하지 않아도 돼요.',{className:'empty'})]));
     counts();
   }
   function pickerList(){
@@ -172,7 +172,7 @@
     $('picker-list').replaceChildren(matches.length?fragment:node('p','선택할 학생이 없어요.',{className:'empty'}));
   }
   function openPicker(g,i){
-    picking=g;selected=new Set(g.members);$('picker-title').textContent=(g.name.trim()||'바구니 '+(i+1))+' · 학생 담기';
+    picking=g;selected=new Set(g.members);$('picker-title').textContent=(g.name.trim()||'조건 '+(i+1))+' · 학생 선택';
     $('picker-filter').value='';pickerList();$('student-picker').showModal();$('picker-filter').focus();
   }
   function render(){
@@ -180,7 +180,7 @@
     $('class-count').value=state.k;
     $('carry-over').hidden=state.students.length>0||!prepareOld();
     $('legacy-note').hidden=!state.imported;
-    $('legacy-note').textContent='기존 학습점수는 옮기지 않았어요. 교사용 지원 부담을 새로 입력해 주세요.'+
+    $('legacy-note').textContent='성적은 가져오지 않았어요. 도움이 필요한 정도는 새로 입력해 주세요.'+
       (state.advancedOnly?' 기존 반 고정·같은 반 지정·유의사항별 상한은 상세 모드에만 남아 있어요. 이 조건을 유지해야 한다면 상세 모드를 사용하세요.':'');
   }
   function prepareOld(){return engine.prepareLegacy(read(oldStore))}
@@ -193,14 +193,14 @@
     const wrap=$('source-distribution');
     wrap.hidden=!data;
     if(!data){$('source-table').replaceChildren();return}
-    $('source-summary').textContent='선택한 안에서 기존 반별로 새 반에 몇 명씩 갔는지 보여줘요. 기존 반 확인 '+data.known+'/'+(data.known+data.unknown)+'명.';
+    $('source-summary').textContent='기존 반에서 각 새 반으로 몇 명씩 배정됐는지 보여줘요. 기존 반이 입력된 학생: '+data.known+'/'+(data.known+data.unknown)+'명.';
     const table=$('source-table');
     const head=table.createTHead(), tr=node('tr');
     const addHeading=(row,value,scope)=>{
       const th=node('th',value,{scope});row.append(th);return th;
     };
     head.replaceChildren(tr);
-    addHeading(tr,'기존 반 ↘ 새 반','col');
+    addHeading(tr,'기존 반 / 새 반','col');
     data.totals.forEach((_,i)=>addHeading(tr,(i+1)+'반','col'));
     addHeading(tr,'합계','col');
     Array.from(table.tBodies).forEach(body=>body.remove());
@@ -226,7 +226,7 @@
       const b=btn((i+1)+'안 · '+plan.title,()=>{picked=i;showResults(students);$('plans').children[i].focus()});
       b.setAttribute('aria-pressed',String(i===picked));
       const d=Math.max(...plan.totals)-Math.min(...plan.totals);
-      b.append(node('small','지원 합계 차 '+d+'점 · 겹침 '+(plan.conflicts[0]+plan.conflicts[1])+'쌍'));
+      b.append(node('small','반별 지원 점수 차이 '+d+'점 · 다른 반 요청 중 같은 반 '+(plan.conflicts[0]+plan.conflicts[1])+'쌍'));
       return b;
     }));
     const source=engine.sourceDistribution(students,p.assign,p.totals.length);
@@ -244,12 +244,12 @@
     const conflict=$('conflicts');
     if(p.violations.length){
       const details=node('details',null,{className:'conflict-list'});
-      details.append(node('summary','검토: 같은 반에 남은 관계 '+(p.conflicts[0]+p.conflicts[1])+'쌍 (중복 제외)'));
+      details.append(node('summary','다른 반 요청 중 같은 반이 된 학생 '+(p.conflicts[0]+p.conflicts[1])+'쌍 (중복 제외)'));
       const list=node('ul');
       for(const g of p.violations){
         const checked=g.rooms.map(({room,members})=>(room+1)+'반 '+members.map(i=>namesForResult[i]).join('·')).join(' / ');
         list.append(node('li',g.name+' ['+labels[g.level]+'] '+g.overlaps+'쌍'+
-          (g.minimum?' (바구니 인원 때문에 최소 '+g.minimum+'쌍 겹침)':'')+' · '+checked));
+          (g.minimum?' (반 수가 적어 최소 '+g.minimum+'쌍은 같은 반)':'')+' · '+checked));
       }
       details.append(list);conflict.replaceChildren(details);
     }else conflict.replaceChildren();
@@ -259,7 +259,7 @@
       const card=node('article',null,{className:'room'});
       const list=node('ol');
       for(const i of members)list.append(node('li',namesForResult[i]));
-      card.append(node('h3',(c+1)+'반 · '+members.length+'명'),node('p','지원 부담 합계 '+p.totals[c]+'점 · 8~10점 '+p.highCounts[c]+'명'),list);
+      card.append(node('h3',(c+1)+'반 · '+members.length+'명'),node('p','지원 점수 합계 '+p.totals[c]+'점 · 8~10점 '+p.highCounts[c]+'명'),list);
       return card;
     }));
     $('copy-result').onclick=async()=>{
@@ -273,12 +273,12 @@
   function generate(){
     const k=Number($('class-count').value), students=state.students.filter(s=>validName(s)).map(s=>({...s}));
     const problem=students.find(s=>engine.parseScore(s.score)===null);
-    if(problem){status(nameOf(problem)+'의 지원 부담은 0~10 사이 정수여야 해요.','warning');return}
+    if(problem){status(nameOf(problem)+'의 지원 점수는 0~10 사이의 정수로 입력해 주세요.','warning');return}
     if(!Number.isInteger(k)||k<2||k>12||students.length<k){status('반 수는 2~12개이고, 학생 수를 넘을 수 없어요.','warning');return}
     if(state.imported&&state.advancedOnly&&!confirm('빠른 편성은 상세 모드의 반 고정·같은 반 지정·유의 사항 상한을 적용하지 않아요. 이 조건 없이 편성할까요?'))return;
     const studentIds=new Set(students.map(s=>s.id));
     if(state.groups.some(g=>g.members.some(x=>!studentIds.has(x)))){
-      status('바구니에 이름을 비운 학생이 있어요. 학생 이름을 다시 입력하거나 해당 학생을 명단에서 삭제해 주세요.','warning');return;
+      status('배정 조건에 이름이 비어 있는 학생이 있어요. 이름을 다시 입력하거나 그 학생을 조건에서 빼 주세요.','warning');return;
     }
     const args={students,groups:state.groups.map(g=>({...g,members:[...g.members]})),k,seed:Date.now()};
     const thisRun=++runId;
@@ -295,7 +295,7 @@
     const fallback=()=>setTimeout(()=>{if(thisRun!==runId)return;try{finish(engine.solve(args))}catch{finish({status:'error',message:'계산 중 오류가 발생했어요. 입력을 확인하고 다시 시도해 주세요.'})}},0);
     if(!window.Worker||location.protocol==='file:'){fallback();return}
     try{
-      worker=new Worker('./class-planner-quick-worker.js?v=1');
+      worker=new Worker('./class-planner-quick-worker.js?v=2');
       worker.onmessage=e=>finish(e.data);
       worker.onerror=()=>{if(thisRun!==runId)return;worker?.terminate();worker=null;fallback()};
       worker.postMessage(args);
@@ -326,18 +326,18 @@
   $('import-legacy').onclick=()=>{
     const old=prepareOld();
     if(!old||state.students.length)return;
-    if(state.groups.length&&!confirm('빠른 편성의 빈 바구니를 기존 분리 바구니로 바꿀까요?'))return;
-    state={...old,imported:true};dirty();render();status('기존 명단과 분리 조건을 복사했어요. 상세 모드 원본은 그대로예요.');
+    if(state.groups.length&&!confirm('빠른 편성에서 만든 조건을 기존 배정 조건으로 바꿀까요?'))return;
+    state={...old,imported:true};dirty();render();status('기존 명단과 배정 조건을 가져왔어요. 상세 모드 원본은 그대로예요.');
   };
   $('demo').onclick=()=>{
-    if((state.students.length||state.groups.length)&&!confirm('가상 예시로 현재 빠른 편성 명단과 바구니를 바꿀까요?'))return;
+    if((state.students.length||state.groups.length)&&!confirm('현재 명단과 배정 조건을 예시로 바꿀까요?'))return;
     const students=['가온','나래','다온','라온','마루','보람','새봄','아라','여울','이든','초롱','하람'].map((name,i)=>({id:id(),name,score:[10,9,8,7,6,5,5,4,3,2,1,0][i],sourceClass:i<11?(i%3+1)+'반':''}));
     const basket=(name,level,indices)=>({id:id(),name,level,members:indices.map(i=>students[i].id)});
-    state={...blank(),students,groups:[basket('서로 꼭 다른 반','must',[0,1,2]),basket('인원이 많은 분리 예시','priority',[0,2,3,4,5,6,7]),basket('겹치는 관계 예시','prefer',[0,8,9])]};
-    $('roster-filter').value='';dirty();render();status('가상 학생 12명을 준비했어요. 편성하기를 눌러 보세요.');
+    state={...blank(),students,groups:[basket('서로 꼭 다른 반','must',[0,1,2]),basket('여러 학생을 다른 반에 배정','priority',[0,2,3,4,5,6,7]),basket('가능하면 다른 반','prefer',[0,8,9])]};
+    $('roster-filter').value='';dirty();render();status('예시 명단 12명을 불러왔어요. 편성하기를 눌러 보세요.');
   };
   $('clear-data').onclick=()=>{
-    if(!confirm('이 브라우저의 빠른 편성 명단과 바구니를 지울까요? 상세 모드의 자료는 유지돼요.'))return;
+    if(!confirm('이 브라우저의 빠른 편성 명단과 배정 조건를 지울까요? 상세 모드의 자료는 유지돼요.'))return;
     state=blank();dirty();try{localStorage.removeItem(store)}catch{}
     $('roster-filter').value='';$('paste-roster').value='';render();status('빠른 편성 자료를 지웠어요.');
   };

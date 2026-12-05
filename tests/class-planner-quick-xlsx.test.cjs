@@ -25,7 +25,7 @@ test('기존 반은 이름과 연결하지 않고 미입력 학생까지 집계�
   const students=[{name:'가',sourceClass:'기존 가',score:10},{name:'나',score:8},{name:'다',sourceClass:'기존 가'},{name:'라',sourceClass:'기존 나'}];
   const assign=[0,0,1,1];
   const book=roundTrip(students.map(s=>s.name),assign,2,sourceDistribution(students,assign,2));
-  assert.deepEqual(rows(book,'기존 반 분산'),[
+  assert.deepEqual(rows(book,'기존 반별 배정 인원'),[
     ['기존 반 / 새 반','1반','2반','합계'],['기존 가',1,1,2],['기존 나',0,1,1],
     ['기존 반 미입력',1,0,1],['합계',2,2,4]
   ]);
