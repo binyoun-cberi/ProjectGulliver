@@ -94,3 +94,6 @@ footer p+p{margin-top:.3rem}
 .source-distribution td.source-zero{color:var(--muted)}
 .source-distribution tfoot td,.source-distribution tfoot th{font-weight:750;background:#eef6f0;border-bottom:0}
 @media(max-width:420px){.roster.has-source-input .student-row{gap:.23rem;grid-template-columns:auto minmax(0,1fr) 3.1rem 4rem auto}.source-input{padding-inline:.3rem}}
+
+.result-actions{display:flex;align-items:flex-start;justify-content:flex-end;gap:.4rem;flex-wrap:wrap}
+@media(max-width:520px){.results .panel-head{flex-wrap:wrap}.result-actions{justify-content:flex-start;width:100%}}

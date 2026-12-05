@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const {createServer} = require('node:http');
 const path = require('node:path');
 const {chromium,devices} = require('playwright-core');
+const XLSX = require('../class-planner-xlsx.min.js');
 
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 const root = path.resolve(__dirname,'..');
@@ -61,11 +62,24 @@ test('빠른 편성: 실제 진입, 7인 바구니, 키보드/터치 편집, 결
     await page.locator('#plans button').nth(1).tap();
     assert.equal(await page.locator('#plans button').nth(1).getAttribute('aria-pressed'),'true');
     await verifyDistribution();
-    await page.getByRole('button',{name:'선택한 안 복사'}).tap();
+    await page.getByRole('button',{name:'명단 복사'}).tap();
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('복사했어요'));
     const clipboard=await page.evaluate(()=>navigator.clipboard.readText());
     assert.match(clipboard,/배정 반\t이름/);
     assert.doesNotMatch(clipboard,/지원|점수|바구니/);
+    const [download]=await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button',{name:'엑셀 다운로드'}).tap()
+    ]);
+    assert.equal(download.suggestedFilename(),'반편성_2안.xlsx');
+    const book=XLSX.read(await fs.readFile(await download.path()),{type:'buffer'});
+    assert.deepEqual(book.SheetNames,['반별 명단','기존 반 분산']);
+    const exported=XLSX.utils.sheet_to_json(book.Sheets['반별 명단'],{header:1});
+    assert.deepEqual(exported[0],['배정 반','이름','입력 명단 순번']);
+    assert.deepEqual(exported.slice(1).map(row=>row.slice(0,2).join('\t')),clipboard.split('\n').slice(1));
+    const source=XLSX.utils.sheet_to_json(book.Sheets['기존 반 분산'],{header:1});
+    const shown=await distribution.locator('tr').evaluateAll(rows=>rows.map(row=>[...row.cells].map(td=>td.textContent)));
+    assert.deepEqual(source.map(row=>row.map(String)),shown.map((row,i)=>i===0?['기존 반 / 새 반',...row.slice(1)]:row));
     await page.getByRole('button',{name:'+ 바구니',exact:true}).tap();
     const basket=page.locator('.basket').last();
     assert.equal(await basket.locator('select').inputValue(),'must');
@@ -122,5 +136,7 @@ test('빠른 편성: 실제 진입, 7인 바구니, 키보드/터치 편집, 결
     await without.getByRole('heading',{name:'편성안 비교'}).waitFor();
     assert.equal(await without.locator('.room li').count(),4);
     assert.equal(await without.locator('#source-distribution').isVisible(),false);
+    const [plain]=await Promise.all([without.waitForEvent('download'),without.getByRole('button',{name:'엑셀 다운로드'}).click()]);
+    assert.deepEqual(XLSX.read(await fs.readFile(await plain.path()),{type:'buffer'}).SheetNames,['반별 명단']);
   }finally{await browser?.close();server.close()}
 });

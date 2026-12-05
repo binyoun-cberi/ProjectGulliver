@@ -189,11 +189,11 @@
     state.groups.push(group);dirty();basketList();
     $('baskets').lastElementChild.querySelector('input').focus();
   }
-  function showSourceDistribution(students,plan){
-    const wrap=$('source-distribution'), data=engine.sourceDistribution(students,plan.assign,plan.totals.length);
+  function showSourceDistribution(data){
+    const wrap=$('source-distribution');
     wrap.hidden=!data;
     if(!data){$('source-table').replaceChildren();return}
-    $('source-summary').textContent='선택한 안에서 기존 반별로 새 반에 몇 명씩 갔는지 보여줘요. 기존 반 확인 '+data.known+'/'+students.length+'명.';
+    $('source-summary').textContent='선택한 안에서 기존 반별로 새 반에 몇 명씩 갔는지 보여줘요. 기존 반 확인 '+data.known+'/'+(data.known+data.unknown)+'명.';
     const table=$('source-table');
     const head=table.createTHead(), tr=node('tr');
     const addHeading=(row,value,scope)=>{
@@ -201,7 +201,7 @@
     };
     head.replaceChildren(tr);
     addHeading(tr,'기존 반 ↘ 새 반','col');
-    plan.totals.forEach((_,i)=>addHeading(tr,(i+1)+'반','col'));
+    data.totals.forEach((_,i)=>addHeading(tr,(i+1)+'반','col'));
     addHeading(tr,'합계','col');
     Array.from(table.tBodies).forEach(body=>body.remove());
     table.tFoot?.remove();
@@ -216,7 +216,7 @@
     }
     for(const item of data.rows)addRow(body,item.label,item.cells,item.total);
     if(data.unknown)addRow(body,'기존 반 미입력',data.missing,data.unknown);
-    addRow(table.createTFoot(),'합계',data.totals,students.length);
+    addRow(table.createTFoot(),'합계',data.totals,data.known+data.unknown);
     const viewport=$('source-table-wrap');
     viewport.scrollLeft=0;
   }
@@ -229,7 +229,18 @@
       b.append(node('small','지원 합계 차 '+d+'점 · 겹침 '+(plan.conflicts[0]+plan.conflicts[1])+'쌍'));
       return b;
     }));
-    showSourceDistribution(students,p);
+    const source=engine.sourceDistribution(students,p.assign,p.totals.length);
+    showSourceDistribution(source);
+    const filename='반편성_'+(picked+1)+'안.xlsx';
+    $('download-xlsx').onclick=()=>{
+      try {
+        const book=window.ClassPlannerQuickXlsx(window.XLSX,students.map(validName),p.assign,p.totals.length,source);
+        window.XLSX.writeFile(book,filename,{bookType:'xlsx',compression:true});
+        status(filename+' 다운로드를 시작했어요.');
+      } catch {
+        status('엑셀 파일을 만들지 못했어요. 다시 시도하거나 명단 복사를 사용해 주세요.','warning');
+      }
+    };
     const conflict=$('conflicts');
     if(p.violations.length){
       const details=node('details',null,{className:'conflict-list'});

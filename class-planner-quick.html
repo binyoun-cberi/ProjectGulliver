@@ -8,12 +8,14 @@
   <link rel="icon" href="./clasheet-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./gulliver-design.css?v=1.2.0">
   <link rel="stylesheet" href="./gulliver-teacher-ui.css?v=20261019-dual1">
-  <link rel="stylesheet" href="./class-planner-quick.css?v=2">
+  <link rel="stylesheet" href="./class-planner-quick.css?v=3">
   <script src="./gulliver-app-shell.js?v=1.2.0" defer></script>
   <script src="./gulliver-teacher-components.js?v=20261018-v60" defer></script>
   <script src="./gulliver-teacher-shell.js?v=20261205-planner" defer></script>
   <script src="./class-planner-quick-engine.js?v=2" defer></script>
-  <script src="./class-planner-quick.js?v=2" defer></script>
+  <script src="./class-planner-xlsx.min.js" defer></script>
+  <script src="./class-planner-quick-xlsx.js?v=1" defer></script>
+  <script src="./class-planner-quick.js?v=3" defer></script>
 </head>
 <body>
   <main class="planner">
@@ -64,7 +66,10 @@
     <section id="results" class="panel results" aria-labelledby="result-heading" hidden>
       <div class="panel-head">
         <div><h2 id="result-heading" tabindex="-1">편성안 비교</h2><p>후보일 뿐이에요. 실제 배정 전에 관계와 지원 여건을 확인해 주세요.</p></div>
-        <button id="copy-result" type="button">선택한 안 복사</button>
+        <div class="result-actions">
+          <button id="copy-result" type="button">명단 복사</button>
+          <button id="download-xlsx" class="primary" type="button">엑셀 다운로드</button>
+        </div>
       </div>
       <div id="plans" class="plans" aria-label="편성안 선택"></div>
       <section id="source-distribution" class="source-distribution" aria-labelledby="source-heading" hidden>
@@ -79,7 +84,7 @@
     </section>
     <footer>
       <p><strong>교사용 참고 자료</strong> · 이 점수는 학생의 능력이나 가치를 평가하지 않아요. 필요한 지원과 학급 운영 부담을 나누기 위한 값이며, 명단이나 점수를 학생용 화면에 띄우지 마세요.</p>
-      <p>입력은 이 브라우저에만 저장돼요. 결과 복사에는 이름과 배정 반만 들어가요. <button id="clear-data" class="link" type="button">빠른 편성 자료 지우기</button></p>
+      <p>입력은 이 브라우저에만 저장돼요. 엑셀 파일에는 명단과 기존 반 분산표가 들어가며, 개인 점수와 분리 관계는 빠져요. <button id="clear-data" class="link" type="button">빠른 편성 자료 지우기</button></p>
     </footer>
   </main>
 </body>
