@@ -45,7 +45,7 @@
     String(text).split(/\r?\n/).forEach((line, i) => {
       if (!line.trim()) return;
       const cells = line.split('\t').map(x => x.trim()), [name, raw, source] = cells;
-      if (!people.length && name === '이름' && (cells.length === 1 || /점수|부담|스트레스/.test(raw))) return;
+      if (!people.length && name === '이름' && (cells.length === 1 || /점수|부담|스트레스|도움이\s*필요한\s*정도/.test(raw))) return;
       const score = parseScore(raw);
       if (!name || name.length > 80 || cells.length > 3 || (source?.length ?? 0) > 30 || score === null) errors.push(i + 1);
       else people.push({name, score, ...(source ? {sourceClass:normalizeSourceClass(source)} : {})});
@@ -70,9 +70,9 @@
       if (valid.length >= 2) groups.push({id:'old-'+groups.length,name,level,members:valid});
     }
     const twinRules = (Array.isArray(raw.twinGroups) ? raw.twinGroups : []).flatMap(g => Array.isArray(g?.rules) ? g.rules.filter(Boolean) : []);
-    (Array.isArray(raw.pairs) ? raw.pairs : []).filter(Boolean).forEach((p,i) => add('기존 분리 '+(i+1), 'must', [p.a,p.b]));
-    twinRules.filter(r => r.mode === 'apart').forEach((r,i) => add('기존 쌍생아 분리 '+(i+1), 'must', [r.a,r.b]));
-    (Array.isArray(raw.baskets) ? raw.baskets : []).filter(Boolean).forEach((b,i) => add(String(b.name || '기존 바구니 '+(i+1)).slice(0,50), 'priority', b.members));
+    (Array.isArray(raw.pairs) ? raw.pairs : []).filter(Boolean).forEach((p,i) => add('기존 배정 조건 '+(i+1), 'must', [p.a,p.b]));
+    twinRules.filter(r => r.mode === 'apart').forEach((r,i) => add('쌍둥이 다른 반 배정 '+(i+1), 'must', [r.a,r.b]));
+    (Array.isArray(raw.baskets) ? raw.baskets : []).filter(Boolean).forEach((b,i) => add(String(b.name || '기존 배정 조건 '+(i+1)).slice(0,50), 'priority', b.members));
     return {students,groups,k: Math.min(12,Math.max(2,Math.trunc(Number(raw.classCount)||3))),
       advancedOnly: Boolean(twinRules.some(r => r.mode === 'together') || Object.keys(raw.capRules || {}).length ||
         raw.teacherPriorityOn && raw.students.some(s => Number(s?.fixed)>0))};
@@ -92,12 +92,12 @@
       return {status:'input',message:'반 수는 2~12개, 학생 수는 반 수 이상 1,000명 이하로 입력해 주세요.'};
     const ids=new Map(students.map((s,i)=>[s.id,i]));
     if(ids.size!==n || students.some(s=>parseScore(s.score)===null))
-      return {status:'input',message:'학생별 지원 부담은 0~10 사이 정수로 입력해 주세요.'};
+      return {status:'input',message:'학생별 지원 점수는 0~10 사이의 정수로 입력해 주세요.'};
     const scores=students.map(s=>parseScore(s.score)), high=scores.map(s=>Number(s>=8));
     const rooms=range(k), base=Math.floor(n/k), targets=rooms.map(c=>base+Number(c<n%k));
-    const rules=groups.map((g,i)=>({...g,name:g.name?.trim() || '바구니 '+(i+1),rank:levels.indexOf(g.level),members:[...new Set(g.members)].filter(id=>ids.has(id)).map(id=>ids.get(id))})).filter(g=>g.rank>=0&&g.members.length>=2);
+    const rules=groups.map((g,i)=>({...g,name:g.name?.trim() || '조건 '+(i+1),rank:levels.indexOf(g.level),members:[...new Set(g.members)].filter(id=>ids.has(id)).map(id=>ids.get(id))})).filter(g=>g.rank>=0&&g.members.length>=2);
     const oversize=rules.filter(g=>g.rank===0&&g.members.length>k);
-    if(oversize.length) return {status:'impossible',message:oversize.map(g=>g.name+' ('+g.members.length+'명)').join(', ')+'의 학생을 '+k+'개 반에 모두 나눌 수 없어요. 반드시 떼어야 할 학생끼리 작은 바구니로 나누거나, 여건상 가능하다면 우선순위 또는 반 수를 바꿔 주세요.'};
+    if(oversize.length) return {status:'impossible',message:oversize.map(g=>g.name+' ('+g.members.length+'명)').join(', ')+'의 학생을 '+k+'개 반에 모두 나눌 수 없어요. 꼭 다른 반이어야 하는 학생끼리 조건을 다시 만들거나, 반 수를 확인해 주세요.'};
 
     // A pair shared across multiple baskets counts once, at its strongest priority.
     const matrix=new Uint8Array(n*n), ties=new Uint16Array(n); matrix.fill(3);
@@ -205,16 +205,16 @@
       if(proven || Date.now()>deadline || (!pool.length&&nodes>budget*2))break;
     }
     if(!pool.length)return proven?
-      {status:'impossible',message:'반별 인원을 고르게 유지하면서 필수 분리를 모두 지킬 수 없어요. 서로 겹치는 필수 바구니나 반 수를 확인해 주세요.'}:
-      {status:'limited',message:'정해진 탐색 범위 안에서 필수 분리를 모두 지키는 안을 찾지 못했어요. 조건이 불가능하다고 확인된 것은 아니에요. 필수 바구니를 점검하거나 다시 시도해 주세요.'};
+      {status:'impossible',message:'반별 인원을 고르게 나누면 「꼭 다른 반」 조건을 모두 지킬 수 없어요. 조건이나 반 수를 확인해 주세요.'}:
+      {status:'limited',message:'「꼭 다른 반」 조건을 모두 지키는 안을 아직 찾지 못했어요. 조건을 확인하거나 다시 편성해 보세요.'};
 
     const best=profile=>[...pool].sort((a,b)=>order(metric(profile,a.conflicts,a.totals,a.highCounts),metric(profile,b.conflicts,b.totals,b.highCounts)));
     const ranked=best(0), selected=[];
     function add(p,title){if(p&&!selected.some(s=>s===p)) {p.title=title;selected.push(p)}}
-    add(ranked[0],'추천 · 분리 우선');
-    add(best(1).find(p=>!selected.includes(p)&&order(priorities(p),priorities(ranked[0]))===0),'높은 점수 분산');
-    add(best(2).find(p=>!selected.includes(p)&&p.conflicts[0]===ranked[0].conflicts[0]),'지원 합계 균형');
-    for(const x of ranked)if(selected.length<5 && x.conflicts[0]===ranked[0].conflicts[0])add(x,'다른 구성');
+    add(ranked[0],'추천 · 다른 반 요청 우선');
+    add(best(1).find(p=>!selected.includes(p)&&order(priorities(p),priorities(ranked[0]))===0),'도움이 많이 필요한 학생을 고르게');
+    add(best(2).find(p=>!selected.includes(p)&&p.conflicts[0]===ranked[0].conflicts[0]),'반별 지원 점수를 고르게');
+    for(const x of ranked)if(selected.length<5 && x.conflicts[0]===ranked[0].conflicts[0])add(x,'다른 편성안');
     return {status:'ok', plans:selected.map(p=>{
       const violations=rules.map(g=>{
         const byRoom=rooms.map(()=>[]);
