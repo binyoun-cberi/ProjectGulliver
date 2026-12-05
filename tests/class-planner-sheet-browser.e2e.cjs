@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
  const fs=require('fs'),path=require('path');const root=path.resolve(__dirname,'..');const server=require('http').createServer((req,res)=>{try{const f=path.join(root,decodeURIComponent(req.url.split('?')[0]));res.setHeader('Content-Type',f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':'text/html; charset=utf-8');res.end(fs.readFileSync(f));}catch{res.statusCode=404;res.end()}});await new Promise(r=>server.listen(8765,'127.0.0.1',r));
  const executablePath=process.env.CHROMIUM_EXECUTABLE_PATH||['/opt/google/chrome/chrome','/usr/bin/google-chrome','/usr/bin/google-chrome-stable'].find(p=>fs.existsSync(p));
  const browser=await chromium.launch({...(executablePath?{executablePath}:{}),headless:true,args:['--no-sandbox']});const page=await browser.newPage({viewport:{width:1440,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await page.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  assert.equal(await page.locator('[data-tab="setup"]').count(),0);
  assert.equal(await page.locator('#view-roster').isVisible(),true);
  assert.equal(await page.locator('#blankRosterSetup').getAttribute('open'),null);
@@ -24,8 +24,19 @@ const assert=require('node:assert/strict');
  await page.waitForFunction(()=>document.getElementById('traitRemote').getBoundingClientRect().left>innerWidth-300);
  await page.screenshot({path:require('path').join(root,'test-artifacts/time-tools-planner-unified-empty.png')});
  await page.locator('#blankRosterSetup > summary').click();
- const paste=async(sel,text)=>page.locator(sel).first().evaluate((el,text)=>{el.focus();const d=new DataTransfer();d.setData('text/plain',text);el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}));},text);
- await paste('[data-source-room="1"]','남학생\t여학생\n2\t2\n1\t1\n0\t0');
+ const paste=async(sel,text)=>{
+  const cell=page.locator(sel).first();
+  await cell.waitFor({state:'visible'});
+  await cell.focus();
+  // Focusing may commit a previous cell and replace rows; resolve the current element again.
+  const handled=await cell.evaluate((el,value)=>{
+   const data=new DataTransfer();
+   data.setData('text/plain',value);
+   return !el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+  },text);
+  assert.equal(handled,true,'paste handler: '+sel);
+ };
+ await paste('#sourceClassRows [data-source-room="1"][data-source-gender="boys"]','남학생\t여학생\n2\t2\n1\t1\n0\t0');
  assert.deepEqual(errors,[]);
  assert.equal(await page.locator('[data-source-room="2"][data-source-gender="girls"]').inputValue(),'1');
  await page.locator('[data-source-room="1"]').first().focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.activeElement.dataset.sourceRoom),'2');
@@ -160,7 +171,7 @@ const assert=require('node:assert/strict');
 
  // A fresh browser context can start at step 1 without setting up enrollment first.
  const directPage=await browser.newPage({viewport:{width:1440,height:1000}});directPage.on('pageerror',e=>errors.push(e.message));
- await directPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await directPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await directPage.locator('[data-tab="roster"]').click();
  await directPage.locator('[data-key="name"]').first().fill('직접입력');await directPage.keyboard.press('Tab');
  assert.equal(await directPage.evaluate(()=>state.students.length),1);
@@ -259,7 +270,7 @@ const assert=require('node:assert/strict');
  await directPage.close();
  // Triplets: identify all three pupils and configure the three pair policies independently.
  const twinPage=await browser.newPage({viewport:{width:1440,height:1000}});twinPage.on('pageerror',e=>errors.push(e.message));
- await twinPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await twinPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await twinPage.evaluate(()=>{state=defaultState();state.classCount=3;state.setupCompleted=true;state.students=Array.from({length:12},(_,i)=>({id:'t'+i,name:'쌍둥이'+String.fromCharCode(65+i),oldGrade:'5',oldClass:(i%3+1)+'반',number:String(i+1),gender:i%2?'여':'남',level:90-i,traits:[],fixed:0,note:'',color:'',cellFormats:{}}));syncSourceFromRoster();saveState();showTab('rules')});
  await twinPage.locator('#addTwinGroup').click();
  await twinPage.locator('#basketSearch').fill('쌍둥이A');
@@ -314,7 +325,7 @@ const assert=require('node:assert/strict');
  await twinPage.close();
  // Teacher feedback: adjustable priorities, editable source-class paste and default source colors.
  const feedbackPage=await browser.newPage({viewport:{width:1440,height:1000}});feedbackPage.on('pageerror',e=>errors.push(e.message));
- await feedbackPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await feedbackPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  assert.equal(await feedbackPage.locator('#allocationWeightsSetup [data-allocation-weight]').count(),4);
  await feedbackPage.locator('#rosterAdvanced > summary').click();
  assert.ok(await feedbackPage.evaluate(()=>state.traits.includes('느린학습자')));
@@ -364,7 +375,7 @@ const assert=require('node:assert/strict');
  // Real XLSX download/upload, new school traits, identity edits and complete undo.
  const excelPage=await browser.newPage({viewport:{width:1440,height:1000}});
  excelPage.on('pageerror',e=>errors.push(e.message));
- await excelPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await excelPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await excelPage.locator('#closeTraitRemote').click();
  const downloadEvent=excelPage.waitForEvent('download');
  await excelPage.locator('#downloadRosterTemplate').click();
@@ -416,7 +427,7 @@ const assert=require('node:assert/strict');
  assert.equal(await excelPage.locator('[data-result-student]').count(),1);
  await excelPage.close();
  const genderPage=await browser.newPage({viewport:{width:1440,height:1000}});genderPage.on('pageerror',e=>errors.push(e.message));
- await genderPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await genderPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await genderPage.evaluate(()=>{state=defaultState();state.classCount=2;state.students=Array.from({length:16},(_,i)=>({id:'g'+i,name:'균형학생'+i,oldGrade:'5',oldClass:'1반',number:String(i+1),gender:([0,3,4,7].includes(i%8)!==(i>=8))?'남':'여',traits:i<8?['느린학습자']:[],level:100-i,fixed:0,note:''}));syncSourceFromRoster();changeState()});
  await genderPage.locator('#closeTraitRemote').click();
  await genderPage.locator('#rosterAdvanced > summary').click();
@@ -431,7 +442,7 @@ const assert=require('node:assert/strict');
  await genderPage.close();
  // Reproduce the user's 47-boy/56-girl example and retain the improved gaps after reload.
  const gapPage=await browser.newPage({viewport:{width:1440,height:1000}});gapPage.on('pageerror',e=>errors.push(e.message));
- await gapPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await gapPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await gapPage.evaluate(()=>{state=defaultState();state.classCount=6;const boys=[8,8,8,7,8,8],seen=Array(6).fill(0);state.students=Array.from({length:103},(_,i)=>{const room=snakeClass(i,6,0)%6+1;return {id:'gap'+i,name:'성비학생'+String(i).padStart(3,'0'),oldGrade:'5',oldClass:'1반',number:String(i+1),gender:seen[room-1]++<boys[room-1]?'남':'여',level:null,traits:[],fixed:0,note:''}});syncSourceFromRoster();changeState()});
  await gapPage.locator('#closeTraitRemote').click();await gapPage.locator('#generateQuick').click();
  const gapSummary=()=>gapPage.evaluate(()=>reportData(state.candidates[state.activeCandidate]).map(r=>({n:r.total,gap:r.girls-r.boys})));
@@ -442,7 +453,7 @@ const assert=require('node:assert/strict');
  await gapPage.locator('#resultOverview').scrollIntoViewIfNeeded();await gapPage.screenshot({path:require('path').join(root,'test-artifacts/time-tools-planner-gender-gap.png')});
  await gapPage.setViewportSize({width:390,height:844});assert.equal(await gapPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await gapPage.close();
  const colorPage=await browser.newPage({viewport:{width:1440,height:1000}});colorPage.on('pageerror',e=>errors.push(e.message));
- await colorPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await colorPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await colorPage.evaluate(()=>{state=defaultState();state.classCount=2;state.traits.push('학교A','학교B');state.students=Array.from({length:4},(_,i)=>({id:'color'+i,name:'색상학생'+i,oldGrade:'5',oldClass:'1반',number:String(i+1),gender:i%2?'여':'남',level:null,traits:i===0?['학교A']:i===1?['학교B']:i===2?['학교A','학교B']:[],color:i===2?'#f8d4d4':i===3?'#e9edf2':'',cellFormats:i===2?{name:{bold:true,italic:true}}:{},fixed:0,note:''}));syncSourceFromRoster();changeState()});
  await colorPage.locator('#traitColorTools > summary').click();await colorPage.locator('#traitColorTag').selectOption('학교A');
  assert.match(await colorPage.locator('#traitColorCount').textContent(),/2명/);
@@ -462,7 +473,7 @@ const assert=require('node:assert/strict');
  assert.equal(await colorPage.evaluate(()=>state.students[2].cellFormats.name.italic),true);
  await colorPage.close();
  const sheetPage=await browser.newPage({viewport:{width:1440,height:1000}});sheetPage.on('pageerror',e=>errors.push(e.message));
- await sheetPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await sheetPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await sheetPage.evaluate(()=>{state=defaultState();state.classCount=12;state.students=Array.from({length:48},(_,i)=>({id:'sheet'+i,name:'김하늘',oldGrade:'5',oldClass:(i%6+1)+'반',number:String(i+1),gender:i%2?'여':'남',level:null,traits:i%3?[]:['교권침해','느린학습자'],fixed:0,note:''}));state.candidates=[{assign:Object.fromEntries(state.students.map((st,i)=>[st.id,i%12+1])),target:Array(12).fill(4),score:0}];state.resultLayout='compare';saveState();showTab('results')});
  if(await sheetPage.locator('#traitRemote').isVisible())await sheetPage.locator('#closeTraitRemote').click();
  const fullSheet=await sheetPage.locator('#resultGrid').evaluate(grid=>({width:grid.clientWidth,scrollWidth:grid.scrollWidth,cards:[...grid.querySelectorAll('.class-card')].map(card=>card.getBoundingClientRect().width),rows:[...grid.querySelectorAll('.class-card')].map(card=>card.querySelector('.assigned').getBoundingClientRect().top)}));
@@ -473,7 +484,7 @@ const assert=require('node:assert/strict');
  await sheetPage.close();
  // Preflight: a provable clash points to the correct editing step; correcting it clears the report.
  const diagnosticPage=await browser.newPage({viewport:{width:1440,height:1000}});diagnosticPage.on('pageerror',e=>errors.push(e.message));
- await diagnosticPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await diagnosticPage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await diagnosticPage.evaluate(()=>{
   state=defaultState();state.setupCompleted=true;state.classCount=2;state.teacherPriorityOn=true;
   state.students=Array.from({length:4},(_,i)=>({id:'diag'+i,name:'진단학생'+i,oldGrade:'5',oldClass:'1반',number:String(i+1),gender:i%2?'여':'남',level:60+i*4,traits:[],fixed:i<2?1:0,note:''}));
@@ -501,7 +512,7 @@ const assert=require('node:assert/strict');
  await diagnosticPage.close();
  // Named checkpoints: save -> move -> compare -> restore -> refresh -> changed-rule protection.
  const savePage=await browser.newPage({viewport:{width:1200,height:950}});savePage.on('pageerror',e=>errors.push(e.message));
- await savePage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html'));
+ await savePage.goto('http://localhost:8765/'+encodeURIComponent('반 편성 도우미.html')+'?mode=advanced');
  await savePage.evaluate(()=>{
   state=defaultState();state.setupCompleted=true;state.grade='6';state.classCount=2;
   state.students=Array.from({length:4},(_,i)=>({

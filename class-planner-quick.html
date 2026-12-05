@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eff6f1">
+  <title>반 편성 도우미 | 클라시트</title>
+  <link rel="icon" href="./clasheet-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./gulliver-design.css?v=1.2.0">
+  <link rel="stylesheet" href="./gulliver-teacher-ui.css?v=20261019-dual1">
+  <link rel="stylesheet" href="./class-planner-quick.css?v=3">
+  <script src="./gulliver-app-shell.js?v=1.2.0" defer></script>
+  <script src="./gulliver-teacher-components.js?v=20261018-v60" defer></script>
+  <script src="./gulliver-teacher-shell.js?v=20261205-planner" defer></script>
+  <script src="./class-planner-quick-engine.js?v=2" defer></script>
+  <script src="./class-planner-xlsx.min.js" defer></script>
+  <script src="./class-planner-quick-xlsx.js?v=1" defer></script>
+  <script src="./class-planner-quick.js?v=3" defer></script>
+</head>
+<body>
+  <main class="planner">
+    <header class="intro">
+      <div class="intro-top"><div class="eyebrow">학급 운영 · 빠른 편성</div><a href="./반 편성 도우미.html?mode=advanced">기존 상세 모드</a></div>
+      <h1>반 편성 도우미</h1>
+      <p>이름과 교사용 점수를 적고, 떨어뜨려야 할 관계만 골라 주세요. 같은 화면에서 편성안을 비교할 수 있어요.</p>
+    </header>
+    <div class="action">
+      <label for="class-count">반 수 <input id="class-count" type="number" min="2" max="12" value="3" inputmode="numeric"></label>
+      <p>반별 인원 차이는 최대 1명, 필수 분리는 모든 안에서 지켜요.</p>
+      <button type="button" id="generate" class="primary">편성하기</button>
+    </div>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="roster-heading">
+        <div class="panel-head">
+          <div><h2 id="roster-heading">학생 명단 <span id="roster-count" class="badge">0명</span></h2><p>지원 부담은 0~10점이에요. 0은 추가 부담 없음, 10은 가장 높음을 뜻해요.</p></div>
+          <button id="add-student" type="button">+ 학생</button>
+        </div>
+        <div id="carry-over" class="callout" hidden><span>이 기기에 상세 모드 명단이 있어요.</span> <button id="import-legacy" type="button">기존 명단·분리 가져오기</button></div>
+        <div id="legacy-note" class="callout" hidden></div>
+        <details id="paste-details">
+          <summary>이름 또는 엑셀 붙여넣기</summary>
+          <label for="paste-roster">한 줄에 한 명씩, 엑셀은 이름·점수 순서로 붙여넣으세요. 기존 반은 세 번째 열에 넣어도 돼요.</label>
+          <textarea id="paste-roster" rows="4" placeholder="예: 김하늘&#9;6&#10;이바다&#9;2"></textarea>
+          <button id="paste-add" type="button">명단에 추가</button>
+        </details>
+        <div class="roster-tools"><label class="sr-only" for="roster-filter">명단 검색</label><input id="roster-filter" type="search" placeholder="이름 검색"><button id="demo" type="button">가상 예시</button></div>
+        <button id="toggle-source" type="button" class="source-toggle" aria-controls="roster" aria-expanded="false">기존 반 입력 (선택)</button>
+        <div id="roster" class="roster"></div>
+      </section>
+      <section class="panel" aria-labelledby="basket-heading">
+        <div class="panel-head">
+          <div><h2 id="basket-heading">분리 바구니 <span id="basket-count" class="badge">0개</span></h2><p>한 바구니의 학생들은 서로 다른 반에 배정해요. 같은 학생을 여러 바구니에 넣을 수 있어요.</p></div>
+          <button id="add-basket" type="button">+ 바구니</button>
+        </div>
+        <p class="hint">예: A만 B와 C에게서 떼려면 <b>A·B</b>, <b>A·C</b> 두 개로 만들면 돼요. B와 C는 같은 반이어도 돼요.</p>
+        <div id="baskets" class="baskets"></div>
+        <dialog id="student-picker" aria-labelledby="picker-title">
+          <div class="panel-head"><h2 id="picker-title">바구니에 담을 학생</h2><button id="close-picker" type="button" aria-label="선택 취소">닫기</button></div>
+          <label class="sr-only" for="picker-filter">바구니 학생 검색</label><input id="picker-filter" type="search" placeholder="이름 검색">
+          <div id="picker-list" class="picker-list"></div>
+          <button id="apply-picker" class="primary" type="button">선택 적용</button>
+        </dialog>
+      </section>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <section id="results" class="panel results" aria-labelledby="result-heading" hidden>
+      <div class="panel-head">
+        <div><h2 id="result-heading" tabindex="-1">편성안 비교</h2><p>후보일 뿐이에요. 실제 배정 전에 관계와 지원 여건을 확인해 주세요.</p></div>
+        <div class="result-actions">
+          <button id="copy-result" type="button">명단 복사</button>
+          <button id="download-xlsx" class="primary" type="button">엑셀 다운로드</button>
+        </div>
+      </div>
+      <div id="plans" class="plans" aria-label="편성안 선택"></div>
+      <section id="source-distribution" class="source-distribution" aria-labelledby="source-heading" hidden>
+        <h3 id="source-heading">기존 반 분산 현황</h3>
+        <p id="source-summary"></p>
+        <div id="source-table-wrap" class="source-table-wrap" role="region" aria-labelledby="source-heading" tabindex="0">
+          <table id="source-table" aria-labelledby="source-heading" aria-describedby="source-summary"></table>
+        </div>
+      </section>
+      <div id="conflicts"></div>
+      <div id="rooms" class="rooms"></div>
+    </section>
+    <footer>
+      <p><strong>교사용 참고 자료</strong> · 이 점수는 학생의 능력이나 가치를 평가하지 않아요. 필요한 지원과 학급 운영 부담을 나누기 위한 값이며, 명단이나 점수를 학생용 화면에 띄우지 마세요.</p>
+      <p>입력은 이 브라우저에만 저장돼요. 엑셀 파일에는 명단과 기존 반 분산표가 들어가며, 개인 점수와 분리 관계는 빠져요. <button id="clear-data" class="link" type="button">빠른 편성 자료 지우기</button></p>
+    </footer>
+  </main>
+</body>
+</html>

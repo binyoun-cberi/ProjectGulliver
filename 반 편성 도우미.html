@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+  if(new URLSearchParams(location.search).get('mode')!=='advanced') location.replace('./class-planner-quick.html');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>반 편성 도우미 | 클라시트</title><link rel="icon" type="image/svg+xml" href="clasheet-mark.svg?v=20261023-1">
 <style>
@@ -340,6 +343,7 @@
 </head>
 <body>
 <main class="shell">
+ <p class="helper"><a href="./class-planner-quick.html">빠른 편성으로 돌아가기</a> · 기존 설정 및 저장 자료는 이 상세 모드에서 계속 사용할 수 있어요.</p>
  <div class="top"><div class="identity"><div class="mark" aria-hidden="true">반</div><div><div class="eyebrow">CLASS PLANNER</div><h1>반편성 도우미</h1><p class="subtitle">반 편성, 처음부터 완성까지 한곳에서</p></div></div><div class="planner-header-right"><span class="privacy">이 기기에만 저장</span><div class="planner-tool-actions">
   <button id="openHelp" class="planner-tool-btn" type="button" aria-haspopup="dialog" aria-controls="plannerHelpDialog" aria-label="도움말 열기"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4"></circle><path d="M9.3 9a3.1 3.1 0 0 1 5.8 1.5c-.35 1.4-3.1 2-3.1 3.5"></path><path d="M12 17.5h.01"></path></svg><span>도움말</span></button>
   <button id="openSettings" class="planner-tool-btn" type="button" aria-haspopup="dialog" aria-controls="plannerSettingsDialog" aria-label="설정 열기"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.4 2.7-.6 2.1-2 .9-2.1-1-2.2 2.2 1 2.1-.9 2-2.1.6v3.1l2.1.6.9 2-1 2.1 2.2 2.2 2.1-1 2 .9.6 2.1h3.1l.6-2.1 2-.9 2.1 1 2.2-2.2-1-2.1.9-2 2.1-.6v-3.1l-2.1-.6-.9-2 1-2.1-2.2-2.2-2.1 1-2-.9-.6-2.1z"></path><circle cx="12" cy="12" r="3.1"></circle></svg><span>설정</span></button>

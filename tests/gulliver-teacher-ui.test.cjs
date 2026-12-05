@@ -64,7 +64,7 @@ test('6.0 standalone headers, student privacy, phone navigation and opt-in compo
       assert.doesNotMatch(await shell.textContent(), /자동 저장됨|비밀번호|역할 배정 결과/);
     }
     // Real browser smoke: demo import -> generate -> result preview -> download.
-    await page.goto(base + encodeURIComponent('반 편성 도우미.html'), {waitUntil: 'domcontentloaded'});
+    await page.goto(base + encodeURIComponent('반 편성 도우미.html')+'?mode=advanced', {waitUntil: 'domcontentloaded'});
     // New stage zero sets current grade/class counts before any student names.
     assert.equal(await page.locator('#view-roster').isVisible(),true);
     assert.equal(await page.locator('[data-tab="roster"]').getAttribute('aria-selected'),'true');
