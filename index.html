@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f2f8f5">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f2e8">
 <title>클라시트 · 문제지와 교사 도구</title><meta name="description" content="클라시트 — 수업의 모든 순간을 한곳에. 문제지를 만들고 교사 도구를 바로 실행하는 통합 수업 공간."><meta name="application-name" content="클라시트"><link rel="icon" type="image/svg+xml" href="clasheet-mark.svg?v=20261023-1"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--ink:var(--gx-ink,#28354e);--muted:var(--gx-muted,#627086);--brand:var(--gx-brand,#247b6b);--line:var(--gx-line,#e2e6ef);--bg:var(--gx-background,#f7f8fc);--soft:var(--gx-soft,#e8f5ef)}*{box-sizing:border-box}body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #71bca7;outline-offset:3px}[hidden]{display:none!important}
@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="workspace-home-v54.css?v=20261018-v54">
 <link rel="stylesheet" href="gulliver-ui-v56.css?v=20261018-v56">
 <link rel="stylesheet" href="gulliver-design.css?v=1.2.0">
-<link rel="stylesheet" href="workspace-home-dashboard.css?v=20261126-inline">
+<link rel="stylesheet" href="workspace-home-dashboard.css?v=20261205-classroom">
 <script src="gulliver-app-shell.js?v=20261027-speaking3"></script>
 </head>
 <body>
@@ -52,10 +52,16 @@
 </aside>
 <main class="main">
 
-<div class="welcome"><div><span class="brand-eyebrow">선생님의 통합 수업 공간</span><h1 id="pageTitle">오늘 수업, 여기서 시작하세요</h1><p id="pageDescription">문제지와 받아쓰기를 만들고, 필요한 수업 도구를 바로 열어요.</p></div><button class="secondary" id="topCreate" hidden>＋ 문제지 만들기</button></div><header class="topbar"><button class="mobile-menu" id="menuButton" aria-label="작업 공간 메뉴 열기" aria-expanded="false">☰</button><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="과목, 받아쓰기, 교사 도구 검색" aria-label="문제지, 교사 도구와 활동 검색"></label><a class="top-links" href="https://binyoun-cberi.github.io/kidscade/" target="_blank" rel="noopener">키즈케이드 ↗</a></header><p id="homeSearchStatus" class="home-search-status" role="status" aria-live="polite"></p><div id="content"></div><p class="storage-note">교사 도구 활동은 이 브라우저에 저장됩니다. 기기를 바꾸기 전 활동 백업 파일을 받아 두세요.</p></main>
+<div class="welcome"><div class="classroom-board-copy"><span class="brand-eyebrow">클라시트 교실</span><h1 id="pageTitle">오늘 수업, 여기서 시작하세요</h1><p id="pageDescription">문제지와 받아쓰기를 만들고, 필요한 수업 도구를 바로 열어요.</p><div id="classroomBoardLinks" hidden></div></div>
+<svg class="classroom-chalk-art" viewBox="0 0 280 192" aria-hidden="true" focusable="false" hidden fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path opacity=".52" d="M23 162c42-3 89-4 142-3m-130 8 117-3M167 47l24-8m-11-12 3 28m45 105 12 8m2-15-14 19"/>
+<g transform="rotate(-6 105 97)"><path d="M47 52h105l12 13v85H47zM153 53v14h11M58 56v89M70 81h73M70 97h58M70 113h47"/><path opacity=".5" d="M55 48h94l19 15m-3 91H42V55"/></g>
+<circle cx="211" cy="91" r="34"/><circle opacity=".42" cx="211" cy="91" r="38"/><path d="M211 70v22l14 8m-14-36v3m0 48v3m-27-27h4m47 0h3"/>
+<path stroke="#e6bd78" d="m166 139 61-18 13 2-9 9-61 18zM181 135l4 11m54-23 9-2-8 8"/>
+</svg><button class="secondary" id="topCreate" hidden>＋ 문제지 만들기</button></div><header class="topbar"><button class="mobile-menu" id="menuButton" aria-label="작업 공간 메뉴 열기" aria-expanded="false">☰</button><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="과목, 받아쓰기, 교사 도구 검색" aria-label="문제지, 교사 도구와 활동 검색"></label><a class="top-links" href="https://binyoun-cberi.github.io/kidscade/" target="_blank" rel="noopener">키즈케이드 ↗</a></header><p id="homeSearchStatus" class="home-search-status" role="status" aria-live="polite"></p><div id="content"></div><p class="storage-note">교사 도구 활동은 이 브라우저에 저장됩니다. 기기를 바꾸기 전 활동 백업 파일을 받아 두세요.</p></main>
 
 <dialog class="new-dialog folder-dialog" id="editDialog"><form id="editForm"><h2 id="editTitle">폴더 만들기</h2><label for="editValue" id="editLabel">폴더 이름</label><input id="editValue" required maxlength="80"><select id="editFolder" hidden aria-label="이동할 폴더"></select><div class="dialog-buttons"><button class="secondary" type="button" id="editCancel">취소</button><button class="create" type="submit">저장</button></div></form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="gulliver-shared.js?v=20261020-ui"></script><script src="classroom-workspace.js?v=20261020-ui"></script><script src="tools-catalog.js?v=20261023-daily3"></script><script src="workspace-home.js?v=20261126-inline"></script>
+<script src="gulliver-shared.js?v=20261020-ui"></script><script src="classroom-workspace.js?v=20261020-ui"></script><script src="tools-catalog.js?v=20261023-daily3"></script><script src="workspace-home.js?v=20261205-classroom"></script>
 </body></html>
 

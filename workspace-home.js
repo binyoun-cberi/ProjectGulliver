@@ -28,7 +28,7 @@ function homeMaterials(){
  '<div class="home-materials">'+
  '<section class="home-worksheet-panel" aria-labelledby="homeWorksheetTitle"><div class="home-panel-heading"><div><h3 id="homeWorksheetTitle">오늘의 문제지</h3><p>차시별 · 성취기준별 · 종합 연습</p></div><a class="home-panel-link" href="문제지 만들기.html">문제지 만들기 <span aria-hidden="true">↗</span></a></div>'+startTiles()+'</section>'+
  homePracticePanel('받아쓰기','homeDictationTitle','받아쓰기.html',materials)+
- homePracticePanel('말하기 · 스피킹','homeSpeakingTitle','말하기.html',materials)+
+ homePracticePanel('말하기 연습','homeSpeakingTitle','말하기.html',materials)+
  '</div></section>';
 }
 const requestedView=new URLSearchParams(location.search).get('view');
@@ -57,6 +57,36 @@ function toolIcon(t){
 function toolCard(t){const on=Gulliver.isFavorite(t.href);return '<article class="tool-row"><a class="tool-row-link" data-tool="'+esc(t.href)+'" href="'+esc(t.href)+'"><span class="tool-row-icon" aria-hidden="true">'+toolIcon(t)+'</span><span class="tool-row-copy"><strong>'+esc(t.name)+'</strong><span>'+esc(t.subtitle||t.situation)+'</span></span><span class="tool-row-arrow" aria-hidden="true">↗</span></a><button class="star" data-star="'+esc(t.href)+'" aria-label="'+esc(t.name)+(on?' 즐겨찾기 해제':' 즐겨찾기 추가')+'" aria-pressed="'+on+'">'+(on?'★':'☆')+'</button></article>'}
 
 function section(title,description,body,action=''){return '<section class="section"><div class="section-head"><div><h2>'+title+'</h2>'+(description?'<p>'+description+'</p>':'')+'</div>'+action+'</div>'+body+'</section>'}
+// Keep the board to three links; use existing local favorites and recents without new storage.
+const classroomDefaults=[
+ {name:'문제지 만들기',href:'문제지 만들기.html',icon:'▤'},
+ {name:'수업 타이머',href:'시간 도구.html',icon:'◷'},
+ {name:'교실 자리 배정',href:'자리 배정 프로그램.html',icon:'▦'}
+];
+function classroomBoard(recentActivity){
+ const chosen=new Map();
+ for(const item of [...Gulliver.getFavorites(),...Gulliver.getRecent()]){
+   const tool=tools.find(t=>t.href===item.href);
+   if(tool&&!chosen.has(tool.href))chosen.set(tool.href,tool);
+ }
+ for(const item of classroomDefaults)if(!chosen.has(item.href))chosen.set(item.href,item);
+ const links=[...chosen.values()].slice(0,3).map(item=>{
+   const tool=tools.find(t=>t.href===item.href);
+   return '<a href="'+esc(item.href)+'"'+(tool?' data-tool="'+esc(item.href)+'"':'')+'><span aria-hidden="true">'+(tool?toolIcon(tool):esc(item.icon))+'</span><b>'+esc(item.name)+'</b></a>';
+ }).join('');
+ const resume=recentActivity?'<a class="classroom-resume" href="'+esc(W.openUrl(recentActivity))+'"><span>이어서 열기</span><strong>'+esc(recentActivity.title)+'</strong><span aria-hidden="true">→</span></a>':'';
+ return '<nav class="classroom-board-links" aria-label="자주 쓰는 도구">'+links+'</nav>'+resume;
+}
+function homeClassroom(){
+ const cards=[
+   {name:'우리 반 명단',href:'우리반.html',icon:'▤',hint:'학생 이름과 반 정보를 관리해요'},
+   {name:'교실 자리 배정',href:'자리 배정 프로그램.html',icon:'▦',hint:'교실 배치를 그리고 자리를 정해요'},
+   {name:'반 편성 도우미',href:'반 편성 도우미.html',icon:'◫',hint:'다음 학년 반을 나누고 결과를 비교해요'}
+ ];
+ return '<section class="section classroom-notice" aria-labelledby="classroomNoticeTitle"><div class="section-head"><h2 id="classroomNoticeTitle">우리 반 관리</h2></div><div class="classroom-note-grid">'+cards.map(card=>
+   '<a href="'+esc(card.href)+'"'+(tools.some(t=>t.href===card.href)?' data-tool="'+esc(card.href)+'"':'')+'><span class="classroom-note-icon" aria-hidden="true">'+esc(card.icon)+'</span><span><strong>'+esc(card.name)+'</strong><small>'+esc(card.hint)+'</small></span><span class="classroom-note-arrow" aria-hidden="true">→</span></a>'
+ ).join('')+'</div></section>';
+}
 const homeExpanded=new Set();
 function homeToggle(id, label, openLabel){
  const expanded=homeExpanded.has(id);
@@ -77,6 +107,10 @@ function render(){
  document.querySelectorAll('.workspace-switch [data-view]').forEach(button=>button.setAttribute('aria-current',button.dataset.view===view?'page':'false'));
  $('search').placeholder=view==='home'?'과목, 받아쓰기, 말하기, 교실 도구 검색':view==='tools'||view==='favorites'?'도구 이름이나 필요한 일로 검색':'교사 도구 활동 이름으로 검색';
  let html='';const activities=W.list({trash:view==='trash',folder:folderId}).filter(a=>matches(a.title+' '+W.kinds[a.kind].name));const filteredTools=tools.filter(t=>(category==='전체'||t.category===category)&&matches(t.name+' '+t.situation+' '+t.tags.join(' ')));
+ const board=$('classroomBoardLinks'),art=document.querySelector('.classroom-chalk-art');
+ const showingBoard=view==='home'&&!$('search').value.trim();
+ board.hidden=!showingBoard;art.toggleAttribute('hidden',!showingBoard);
+ board.innerHTML=showingBoard?classroomBoard(activities[0]):'';
  if(view==='activities'||view==='trash'){html='<div class="activity-grid">'+activities.map(a=>activityCard(a,view==='trash')).join('')+'</div>';if(!activities.length)html='<div class="empty"><strong>'+($('search').value?'검색 결과가 없어요.':view==='trash'?'보관한 활동이 없어요.':'아직 저장한 활동이 없어요.')+'</strong>'+(view==='trash'?'보관한 활동은 여기에서 다시 복원할 수 있어요.':'타이머·퀴즈·자리표에서 이름을 붙여 저장해 보세요.')+'</div>';
  }else if(view==='home'||view==='tools'||view==='favorites'){
    const isHome=view==='home',query=$('search').value.trim();
@@ -86,11 +120,9 @@ function render(){
      $('content').innerHTML=html;document.querySelector('.storage-note').hidden=true;return;
    }
    if(isHome&&!query){
-      html+=homeMaterials();
-      const featured=['시간 도구.html','자리 배정 프로그램.html','플래시퀴즈메이커.html','QR코드.html'];
-      const recent=Gulliver.getRecent().slice(0,2).map(item=>item.href);
-      const links=[...new Set([...favoriteItems.slice(0,4).map(tool=>tool.href),...featured,...recent])];
-      const selected=links.map(href=>tools.find(tool=>tool.href===href)).filter(Boolean);
+      html+=homeMaterials()+homeClassroom();
+      const links=['시간 도구.html','플래시퀴즈메이커.html','QR코드.html','이번 수업 알리미.html'];
+      const selected=links.map(href=>tools.find(tool=>tool.href===href)).filter(Boolean).sort((a,b)=>Number(Gulliver.isFavorite(b.href))-Number(Gulliver.isFavorite(a.href)));
       const moreTools=tools.filter(tool=>!links.includes(tool.href));
       const groups=CATEGORIES.slice(1).map(group=>{
         const items=moreTools.filter(tool=>tool.category===group);
@@ -99,7 +131,7 @@ function render(){
       const saved=activities.length?'<div class="activity-grid">'+activities.map(activity=>activityCard(activity)).join('')+'</div>':'<p class="home-empty-activities">아직 저장한 활동이 없어요.</p>';
       const panels=homePanel('homeMoreTools',groups)+homePanel('homeSavedActivities',saved);
       const actions='<div class="home-tool-actions">'+homeToggle('homeSavedActivities','저장한 활동','저장한 활동 접기')+homeToggle('homeMoreTools','전체 도구 펼치기','전체 도구 접기')+'</div>';
-      html+=section('교실 도구','','<div class="tool-list home-tool-list">'+selected.map(toolCard).join('')+'</div>'+panels,actions);
+      html+=section('수업 중 쓰는 도구','','<div class="tool-list home-tool-list">'+selected.map(toolCard).join('')+'</div>'+panels,actions);
    }else if(isHome&&query){
      const materials=materialLinks().filter(m=>matches(m.name+' '+m.description+' '+m.tags));
      if(materials.length)html+=section('수업 자료 · '+materials.length+'개','','<div class="home-search-materials">'+materials.map(m=>'<a href="'+esc(m.href)+'"><span class="home-result-icon" aria-hidden="true">'+m.icon+'</span><span><strong>'+m.name+'</strong><small>'+m.description+'</small></span><span aria-hidden="true">→</span></a>').join('')+'</div>');
