@@ -122,7 +122,7 @@ function render(){
    if(isHome&&!query){
       html+=homeMaterials()+homeClassroom();
       const links=['시간 도구.html','플래시퀴즈메이커.html','QR코드.html','이번 수업 알리미.html'];
-      const selected=links.map(href=>tools.find(tool=>tool.href===href)).filter(Boolean);
+      const selected=links.map(href=>tools.find(tool=>tool.href===href)).filter(Boolean).sort((a,b)=>Number(Gulliver.isFavorite(b.href))-Number(Gulliver.isFavorite(a.href)));
       const moreTools=tools.filter(tool=>!links.includes(tool.href));
       const groups=CATEGORIES.slice(1).map(group=>{
         const items=moreTools.filter(tool=>tool.category===group);
