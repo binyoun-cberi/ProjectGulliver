@@ -226,7 +226,7 @@
       const b=btn((i+1)+'안 · '+plan.title,()=>{picked=i;showResults(students);$('plans').children[i].focus()});
       b.setAttribute('aria-pressed',String(i===picked));
       const d=Math.max(...plan.totals)-Math.min(...plan.totals);
-      b.append(node('small','반별 지원 점수 차이 '+d+'점 · 다른 반 요청 중 같은 반 '+(plan.conflicts[0]+plan.conflicts[1])+'쌍',{className:'result-review-metric'}));
+      b.append(node('small','반별 지원 점수 차이 '+d+'점 · 다른 반 요청 중 같은 반 '+(plan.conflicts[0]+plan.conflicts[1])+'쌍'));
       return b;
     }));
     const source=engine.sourceDistribution(students,p.assign,p.totals.length);
@@ -259,7 +259,7 @@
       const card=node('article',null,{className:'room'});
       const list=node('ol');
       for(const i of members)list.append(node('li',namesForResult[i]));
-      card.append(node('h3',(c+1)+'반 · '+members.length+'명'),node('p','지원 점수 합계 '+p.totals[c]+'점 · 8~10점 '+p.highCounts[c]+'명',{className:'result-review-metric'}),list);
+      card.append(node('h3',(c+1)+'반 · '+members.length+'명'),node('p','지원 점수 합계 '+p.totals[c]+'점 · 8~10점 '+p.highCounts[c]+'명'),list);
       return card;
     }));
     $('copy-result').onclick=async()=>{
@@ -288,7 +288,7 @@
       if(thisRun!==runId)return;
       worker?.terminate();worker=null;$('generate').disabled=false;
       if(result.status!=='ok'){status(result.message,'warning');return}
-      plans=result.plans;picked=0;$('result-review').open=false;showResults(students);$('results').hidden=false;
+      plans=result.plans;picked=0;showResults(students);$('results').hidden=false;
       status('서로 다른 편성안 '+plans.length+'개를 찾았어요.');
       $('result-heading').focus();
     };

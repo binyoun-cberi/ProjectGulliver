@@ -58,6 +58,10 @@ select:focus,input:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(99,102,2
 .seat .gender-pin{position:absolute;bottom:5px;right:7px;font-size:10px;font-weight:950}
 .gender-mode.active{outline:3px solid rgba(99,102,241,.18);border-color:#818cf8}
 body.presentation .seat .pin,body.presentation .seat .gender-pin{display:none!important}
+body:not(:has(#seatConditions[open],#seatMetrics[open])) .completed-seating:not(.gender-editing) .seat :is(.pin,.gender-pin){display:none}
+body:not(:has(#seatConditions[open],#seatMetrics[open])) .completed-seating:not(.gender-editing) .seat:is(.fixed,.conflict,.gender-seat-m,.gender-seat-f){box-shadow:none;border-color:#d8dee7;background:#fff}
+body:not(:has(#seatConditions[open],#seatMetrics[open])) .completed-seating:not(.gender-editing) .seat:is(.fixed,.conflict,.gender-seat-m,.gender-seat-f).male{background:#f4f8ff;border-color:#c7dcff}
+body:not(:has(#seatConditions[open],#seatMetrics[open])) .completed-seating:not(.gender-editing) .seat:is(.fixed,.conflict,.gender-seat-m,.gender-seat-f).female{background:#fff6fa;border-color:#f6cde1}
 body.presentation .seat.fixed,body.presentation .seat.conflict,body.presentation .seat.gender-seat-m,body.presentation .seat.gender-seat-f{box-shadow:none!important;border-color:#d8dee7!important;background:#fff!important}
 .editor-legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .editor-legend span{font-size:10px;font-weight:850;color:#64748b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:5px 7px}
@@ -184,7 +188,7 @@ body.presentation .seat.male,body.presentation .seat.female{background:#fff!impo
 body.flipped .seat-options{transform:rotate(180deg)}
 @media(max-width:600px){.seat-cell button.seat-options{width:25px;height:24px}.seat-cell .seat{padding-top:8px}.seat-cell .seat .name{padding:0 2px}}
 @media print{
- .seating-controls,.seat-menu-hint,.seat-options,.seating-dialog,.seat .gender,.result-metrics,#gulliverAppHeader{display:none!important}
+ .seating-controls,.seat-menu-hint,.seat-options,.seating-dialog,.seat .gender,.board-footer,.desk-hint,.desk-handle,.student-avatar,#gulliverAppHeader{display:none!important}
  .seat.male,.seat.female{background:#fff!important;border-color:#d8dee7!important}
 }
 </style>
@@ -258,7 +262,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
         <button class="btn small" id="exchangeStudentsBtn" aria-pressed="false">학생 자리 바꾸기</button>
         <button class="btn small" id="clearResultBtn">자동 배정 지우기</button>
       </div>
-      <details class="block optional-settings">
+      <details class="block optional-settings" id="seatConditions">
         <summary>배정 조건 <span id="conditionCount" class="badge" hidden></span></summary>
           <section class="block">
             <div class="block-head"><h2>지정석</h2></div>
@@ -303,6 +307,7 @@ body.flipped .seat-options{transform:rotate(180deg)}
 
       <details class="result-metrics edit-only" id="seatMetrics" hidden>
         <summary>배정 지표 보기</summary>
+        <p class="help" id="seatConditionResult" hidden></p>
         <div class="scorebox">
         <div class="metric"><b id="metricRules">-</b><span>분리 규칙 만족</span></div>
         <div class="metric"><b id="metricFront">-</b><span>앞자리 우선 만족</span></div>
@@ -882,6 +887,7 @@ function renderBoard(){
   const resultOnly=document.body.classList.contains('presentation');
   const complete=assigned&&auditCurrentSeats().ok;
   $('seatMetrics').hidden=!complete;
+  grid.classList.toggle('completed-seating',complete);
   for(const id of ['presentationBtn','printBtn','commitHistoryBtn','exchangeStudentsBtn'])$(id).disabled=!complete;
   $('exchangeStudentsBtn').setAttribute('aria-pressed',String(exchangingStudents));
   $('clearResultBtn').disabled=!state.assignment.some(id=>id&&!state.manualIds.includes(id));
@@ -1256,7 +1262,7 @@ function handleSeat(index){
   selectedSeat=null;deskUndo=null;saveState();renderFixedControls();renderBoard();
   const ev=evaluate(state.assignment);
   updateResultBadge(ev);
-  announceResult('자리 두 곳을 바꿨어요.',ev);
+  setNotice('자리 두 곳을 바꿨어요.','good');
 }
 function clearAssignment(render=true){
   deskUndo=null;deskMoveFrom=null;exchangingStudents=false;closeNameEntry();setNotice('');
@@ -1327,17 +1333,15 @@ function validateGenderSeats(){
   return true;
 }
 function updateResultBadge(result){
-  const partial=Boolean(result.ruleViolations||result.frontMiss||result.backMiss||result.preferredMiss);
-  $('resultBadge').textContent=partial?'일부 조건 미충족':'배정 완료';
-  $('resultBadge').className='badge '+(partial?'warn':'ok');
-}
-function announceResult(message,result,hint=''){
+  $('resultBadge').textContent='배정 완료';
+  $('resultBadge').className='badge ok';
   const misses=[
     ['분리',result.ruleViolations],['앞자리',result.frontMiss],
     ['뒤쪽 우선',result.backMiss],['희망 자리',result.preferredMiss]
   ].filter(([,count])=>count).map(([label,count])=>label+' '+count+'건');
-  const warning=misses.length?'충족하지 못한 조건 · '+misses.join(' · ')+'.':'';
-  setNotice([message,warning,hint].filter(Boolean).join(' '),misses.length?'bad':'good');
+  const detail=$('seatConditionResult');
+  detail.hidden=!misses.length;
+  detail.textContent=misses.length?'충족하지 못한 조건 · '+misses.join(' · ')+'.':'';
 }
 function generate(){
   if(!commitOpenName())return;
@@ -1361,7 +1365,9 @@ function generate(){
   renderBoard();
   updateResultBadge(result.ev);
   focusBoard();
-  announceResult('배치 완료.',result.ev,state.manualIds.length?'직접 입력한 이름은 그대로 두었어요.':'확정하면 다음 배정에 반영됩니다.');
+  $('seatConditions').open=false;
+  $('seatMetrics').open=false;
+  setNotice('배치 완료. '+(state.manualIds.length?'직접 입력한 이름은 그대로 두었어요.':'확정하면 다음 배정에 반영됩니다.'),'good');
 }
 function roomTemplates(){
   const raw=safeParse(localStorage.getItem(TEMPLATE_KEY),[]);

@@ -31,8 +31,6 @@ test('빠른 편성: 실제 진입, 7인 바구니, 키보드/터치 편집, 결
     const page=await context.newPage();
     const canonical=home+'/'+encodeURIComponent('반 편성 도우미.html');
     await page.goto(canonical);
-    await page.locator('#view-roster').waitFor();
-    await page.getByRole('link',{name:'빠른 편성 열기'}).tap();
     await page.waitForURL('**/class-planner-quick.html');
     await page.locator('.gt-shell').waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -103,7 +101,7 @@ test('빠른 편성: 실제 진입, 7인 바구니, 키보드/터치 편집, 결
     await page.locator('#view-roster').waitFor();
 
     const desktop=await browser.newPage({viewport:{width:1280,height:900}});
-    await desktop.goto(home+'/class-planner-quick.html');
+    await desktop.goto(canonical);
     await desktop.waitForURL('**/class-planner-quick.html');
     await desktop.evaluate(()=>localStorage.setItem('classplanner-v1-local',JSON.stringify({
       classCount:2,students:[{id:'x',name:'동명',oldClass:'1반',number:'3',level:42},{id:'y',name:'동명',oldClass:'2반',number:'5'},{id:'z',name:'솔빛'},{id:'w',name:'늘봄'}],
