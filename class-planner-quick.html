@@ -8,7 +8,7 @@
   <link rel="icon" href="./clasheet-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./gulliver-design.css?v=1.2.0">
   <link rel="stylesheet" href="./gulliver-teacher-ui.css?v=20261019-dual1">
-  <link rel="stylesheet" href="./class-planner-quick.css?v=privacy-3">
+  <link rel="stylesheet" href="./class-planner-quick.css?v=4">
   <script src="./gulliver-app-shell.js?v=1.2.0" defer></script>
   <script src="./gulliver-teacher-components.js?v=20261018-v60" defer></script>
   <script src="./gulliver-teacher-shell.js?v=20261205-planner" defer></script>
@@ -72,7 +72,6 @@
         </div>
       </div>
       <div id="plans" class="plans" aria-label="편성안 선택"></div>
-      <details id="result-review"><summary>교사용 상세 보기</summary>
       <section id="source-distribution" class="source-distribution" aria-labelledby="source-heading" hidden>
         <h3 id="source-heading">기존 반별 배정 인원</h3>
         <p id="source-summary"></p>
@@ -80,8 +79,7 @@
           <table id="source-table" aria-labelledby="source-heading" aria-describedby="source-summary"></table>
         </div>
       </section>
-      <div id="conflicts"></div>
-      </details>
+      <details id="result-review"><summary>교사용 상세 보기</summary><div id="conflicts"></div></details>
       <div id="rooms" class="rooms"></div>
     </section>
     <footer>

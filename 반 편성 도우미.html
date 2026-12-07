@@ -214,11 +214,7 @@
 .result-grid[data-layout="compare"] .assigned .person small{font-size:10px}
 #resultPrintSheet{display:none}
 body:has(#view-results:not(.hidden):not(.show-review)) .planner-legacy-stats,
-#view-results:not(.show-review) :is(#sourceColorLegend,#checkConditions,#resultOverview,.source-color-toggle,#toggleResultRemote,.move-guide,#moveSelection,#movePreview,#moveHistoryResult,#plannerDiagnosticReport,#alternatives,#savedPlanPanel,#validation,#report,#resultGrid){display:none!important}
-#view-results.show-review #sharedResultGrid{display:none}
-#sharedResultGrid ol{padding:8px 16px 8px 38px;margin:0}
-#sharedResultGrid li{padding:4px 0}
-#sharedResultGrid[data-layout=compare]{grid-template-columns:repeat(var(--shared-classes),minmax(135px,1fr));overflow:auto}
+#view-results:not(.show-review) :is(#sourceColorLegend,#checkConditions,#resultOverview,.source-color-toggle,#toggleResultRemote,.move-guide,#moveSelection,#movePreview,#moveHistoryResult,#plannerDiagnosticReport,#alternatives,#savedPlanPanel,#validation,#report,#resultGrid :is(.class-metrics,.review-card-chips,.student-traits-line,.student-origin,.warning-dot,.class-drop)){display:none!important}
 @page result-portrait{size:A4 portrait;margin:11mm}
 @page result-landscape{size:A3 landscape;margin:10mm}
 @media print{
@@ -396,7 +392,7 @@ body:has(#view-results:not(.hidden):not(.show-review)) .planner-legacy-stats,
  <div class="result-layout-bar no-print"><div class="result-layout-picker" role="group" aria-label="반 편성표 배치 방식"><span>반 배치</span><button id="resultVertical" type="button" data-result-layout="vertical" aria-pressed="true">세로형</button><button id="resultCompare" type="button" data-result-layout="compare" aria-pressed="false">가로 비교형</button></div><label class="source-color-toggle"><input id="showSourceColors" type="checkbox" checked>기존 반 색상 표시</label><button id="toggleResultRemote" class="btn small" type="button" aria-controls="traitRemote" aria-expanded="true">색상 · 편집 리모컨</button><span id="resultLayoutHint" class="result-layout-hint">반을 세로로 펼쳐 봅니다.</span></div>
  <div id="sourceColorLegend" class="source-color-legend no-print" aria-label="기존 반별 색상 범례" hidden></div>
  <div class="move-guide no-print"><span>번호·손잡이를 잡아 다른 반으로 옮기세요. 번호를 누른 뒤 대상 반의 「여기로 이동」이나 리모컨으로도 이동할 수 있습니다.</span><button id="undoMove" class="btn small" disabled>마지막 이동 되돌리기</button></div><div id="moveSelection" class="move-selection no-print" aria-live="polite"></div><div id="movePreview" class="move-preview no-print" aria-live="polite"></div><div id="moveHistoryResult" class="move-history" aria-live="polite"></div>
- <section id="plannerDiagnosticReport" class="planner-diagnostics no-print" aria-label="반 편성 조건 충돌 점검" aria-live="polite" hidden></section><div id="resultMessage" class="helper result-help">먼저 학생 명단을 작성한 다음 자동 편성하기를 눌러 주세요. 결과에서 학생의 반을 직접 바꾸거나 다른 편성안을 선택할 수도 있습니다.</div><div id="alternatives" class="alternatives"></div><details id="savedPlanPanel" class="saved-plan-panel no-print"><summary>편성안 보관함 · 저장하고 비교하기</summary><div class="saved-plan-content"><p class="saved-plan-intro">협의 중인 반 편성안을 별도로 보관하고 이전 배정과 비교·복원할 수 있습니다. 이름과 배정 정보만 기존 브라우저/JSON 백업에 보관됩니다.</p><div class="saved-plan-savebar"><input id="savedPlanName" type="text" maxlength="48" placeholder="예: 1차 협의안" aria-label="보관할 편성안 이름"><button id="saveCurrentPlan" type="button" class="btn primary">현재 편성안 보관</button><span id="savedPlanCounter" class="saved-plan-counter"></span></div><div id="savedPlansList" aria-live="polite"></div><div id="savedPlanComparison" class="saved-plan-comparison" aria-live="polite" hidden></div></div></details><div id="validation"></div><div id="report"></div><div id="resultGrid" class="result-grid" data-layout="vertical" aria-label="반별 편성 학생 목록"></div><div id="sharedResultGrid" class="result-grid" aria-label="공유용 반 편성표"></div><section id="resultPrintSheet" aria-label="인쇄용 반 편성표"></section><div class="helper result-help">최종 확정 전에 반별 구성을 확인하세요.</div></section>
+ <section id="plannerDiagnosticReport" class="planner-diagnostics no-print" aria-label="반 편성 조건 충돌 점검" aria-live="polite" hidden></section><div id="resultMessage" class="helper result-help">먼저 학생 명단을 작성한 다음 자동 편성하기를 눌러 주세요. 결과에서 학생의 반을 직접 바꾸거나 다른 편성안을 선택할 수도 있습니다.</div><div id="alternatives" class="alternatives"></div><details id="savedPlanPanel" class="saved-plan-panel no-print"><summary>편성안 보관함 · 저장하고 비교하기</summary><div class="saved-plan-content"><p class="saved-plan-intro">협의 중인 반 편성안을 별도로 보관하고 이전 배정과 비교·복원할 수 있습니다. 이름과 배정 정보만 기존 브라우저/JSON 백업에 보관됩니다.</p><div class="saved-plan-savebar"><input id="savedPlanName" type="text" maxlength="48" placeholder="예: 1차 협의안" aria-label="보관할 편성안 이름"><button id="saveCurrentPlan" type="button" class="btn primary">현재 편성안 보관</button><span id="savedPlanCounter" class="saved-plan-counter"></span></div><div id="savedPlansList" aria-live="polite"></div><div id="savedPlanComparison" class="saved-plan-comparison" aria-live="polite" hidden></div></div></details><div id="validation"></div><div id="report"></div><div id="resultGrid" class="result-grid" data-layout="vertical" aria-label="반별 편성 학생 목록"></div><section id="resultPrintSheet" aria-label="인쇄용 반 편성표"></section><div class="helper result-help">최종 확정 전에 반별 구성을 확인하세요.</div></section>
  
  <div class="foot">학생 정보는 이 기기에 저장됩니다. 공동 PC에서는 사용 후 자료를 정리해 주세요. 자세한 내용은 상단 도움말에서 확인할 수 있습니다.</div>
 </main>
@@ -1718,9 +1714,11 @@ function setResultReview(open){
   $('view-results').classList.toggle('show-review',open);
   $('toggleResultReview').setAttribute('aria-pressed',String(open));
   $('toggleResultReview').textContent=open?'공유용 명단 보기':'교사용 상세 보기';
+  $('resultGrid').inert=!open;
 }
 function renderResults(){
   renderSavedPlanPanel();renderPlannerDiagnostics();placeStageOverview();renderResultOverview();
+  $('resultGrid').inert=!$('view-results').classList.contains('show-review');
   const has=state.candidates.length>0;renderSourceColorLegend();
   $('exportCsv').disabled=!has;$('print').disabled=!has;$('copyResultExcel').disabled=!has;
   $('resultVertical').setAttribute('aria-pressed',String(state.resultLayout!=='compare'));
@@ -1729,7 +1727,6 @@ function renderResults(){
   $('resultGrid').style.setProperty('--comparison-classes',String(state.classCount));
   positionComparisonHeaders();
   $('resultLayoutHint').textContent=state.resultLayout==='compare'?'반별 열과 학생 행을 맞춰 한 시트로 펼칩니다. 명단 전체를 아래로 이어서 볼 수 있습니다.':'반을 위아래로 확인합니다. 먼 반으로 옮길 때는 학생 선택 후 대상 반의 이동 버튼을 사용하세요. 엑셀·인쇄도 세로형으로 나옵니다.';
-  $('sharedResultGrid').innerHTML='';
   if(!has){$('resultMessage').classList.remove('hidden');$('alternatives').innerHTML='';$('validation').innerHTML='';$('report').innerHTML='';$('resultGrid').innerHTML='';$('movePreview').innerHTML='';$('moveHistoryResult').innerHTML='';$('moveSelection').textContent='';$('undoMove').disabled=true;$('resultPrintSheet').innerHTML='';return}
   $('resultMessage').classList.add('hidden');
   renderReviewMoveTools();
@@ -1745,9 +1742,8 @@ function renderResults(){
   $('report').innerHTML=`<div class="report"><table><thead><tr><th>반</th><th>전체</th><th>남</th><th>여</th><th>성별 미입력</th><th>다문화</th><th>특수</th><th>학습지표 평균</th></tr></thead><tbody>${counts.map((d,i)=>`<tr><td>${escapeHtml(displayClass(i+1))}</td><td>${d.total}명</td><td>${d.boys}명</td><td>${d.girls}명</td><td>${d.total-d.boys-d.girls}명</td><td>${d.traitCounts['다문화']||0}명</td><td>${d.traitCounts['특수']||0}명</td><td>${d.levelN?(d.levelSum/d.levelN).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div><div class="legend">${state.traits.filter(t=>counts.some(d=>d.traitCounts[t]>0)||Number.isInteger(state.capRules[t])).map(t=>`<span>${escapeHtml(t)}${Number.isInteger(state.capRules[t])?' (반당 최대 '+state.capRules[t]+'명)':''}: ${counts.map((d,i)=>`${i+1}반 ${d.traitCounts[t]}`).join(' / ')}</span>`).join('')}</div>`;
   $('resultGrid').innerHTML=counts.map((d,index)=>{
     const c=index+1;const pupils=state.students.filter(s=>selected.assign[s.id]===c).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-    return `<div class="class-card" data-drop-class="${c}" aria-label="${escapeHtml(displayClass(c))} 학생 이동 대상"><div class="class-top"><h3>${escapeHtml(displayClass(c))}<small>${d.total}명</small></h3><div class="class-metrics">${state.teacherNames[c]?'담당 '+escapeHtml(state.teacherNames[c])+' · ':''}교사 우선 배치 ${state.teacherPriorityOn?pupils.filter(st=>st.fixed).length:0}명 · 남 ${d.boys} · 여 ${d.girls} · 학습지표 ${d.levelN?(d.levelSum/d.levelN).toFixed(2):'미입력'}</div>${renderReviewCardChips(d)}</div><div class="class-body">${pupils.map((s,i)=>renderResultStudent(s,i+1,c)).join('')||'<div class="empty">학생 없음</div>'}</div><div class="class-drop no-print"><button type="button" class="btn" data-drop-button="${c}" ${!moveSelectedId||selected.assign[moveSelectedId]===c?'disabled':''}>${moveSelectedId&&selected.assign[moveSelectedId]!==c?'선택한 학생 여기로 이동':'여기로 이동'}</button></div></div>`;
+    return `<div class="class-card" data-drop-class="${c}" aria-label="${escapeHtml(displayClass(c))} 학생 이동 대상"><div class="class-top"><h3>${escapeHtml(displayClass(c))}<small>${d.total}명</small></h3><div class="class-metrics">${state.teacherNames[c]?'담당 '+escapeHtml(state.teacherNames[c])+' · ':''}교사 우선 배치 ${state.teacherPriorityOn?pupils.filter(st=>st.fixed).length:0}명 · 남 ${d.boys} · 여 ${d.girls} · 학습지표 ${d.levelN?(d.levelSum/d.levelN).toFixed(2):'미입력'}</div><div class="review-card-chips">${renderReviewCardChips(d)}</div></div><div class="class-body">${pupils.map((s,i)=>renderResultStudent(s,i+1,c)).join('')||'<div class="empty">학생 없음</div>'}</div><div class="class-drop no-print"><button type="button" class="btn" data-drop-button="${c}" ${!moveSelectedId||selected.assign[moveSelectedId]===c?'disabled':''}>${moveSelectedId&&selected.assign[moveSelectedId]!==c?'선택한 학생 여기로 이동':'여기로 이동'}</button></div></div>`;
   }).join('');
-  renderSharedResults(selected);
   renderResultPrint(selected);
   renderTraitRemote();
 }
@@ -2149,14 +2145,6 @@ function resultPrintTables(students,candidate,classCount,grade,layout,escape){
 function selectedResultMatrix(){
  const c=state.candidates[state.activeCandidate];
  return c?resultExportMatrix(state.students,c,state.classCount,state.grade,state.resultLayout):[];
-}
-function renderSharedResults(candidate){
- const host=$('sharedResultGrid');
- const rooms=resultRoomPupils(state.students,candidate,state.classCount);
- host.dataset.layout=state.resultLayout;
- host.style.setProperty('--shared-classes',String(state.classCount));
- host.innerHTML=rooms.map((room,i)=>'<section class="class-card"><div class="class-top"><h3>'+escapeHtml(displayClass(i+1))+'<small>'+room.length+'명</small></h3></div><ol>'+
-  room.map(student=>'<li>'+escapeHtml(student.name)+'</li>').join('')+'</ol></section>').join('');
 }
 function renderResultPrint(candidate){
  $('resultPrintSheet').innerHTML=resultPrintTables(state.students,candidate,state.classCount,state.grade,state.resultLayout,escapeHtml);
