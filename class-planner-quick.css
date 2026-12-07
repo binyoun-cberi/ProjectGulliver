@@ -97,3 +97,12 @@ footer p+p{margin-top:.3rem}
 
 .result-actions{display:flex;align-items:flex-start;justify-content:flex-end;gap:.4rem;flex-wrap:wrap}
 @media(max-width:520px){.results .panel-head{flex-wrap:wrap}.result-actions{justify-content:flex-start;width:100%}}
+
+#result-review{margin:12px 0}
+#result-review summary{cursor:pointer;font-weight:700}
+#results:not(:has(#result-review[open])) .result-review-metric{display:none}
+@media print{
+ .planner:has(#results:not([hidden])) > :not(#results),
+ #results .result-actions,#results #plans,#results #result-review,#results .result-review-metric{display:none!important}
+ #results .room{break-inside:avoid}
+}

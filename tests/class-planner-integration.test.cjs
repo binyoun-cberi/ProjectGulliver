@@ -584,20 +584,13 @@ test('가로 비교형은 여러 반을 동일한 행의 독립된 엑셀 열로
   {id:'d',name:'최태민',oldGrade:'5',oldClass:'3반',number:'2',gender:'남',level:null,traits:['특수'],note:''}
  ];
  const candidate={assign:{a:1,b:2,c:1,d:4}};
- const table=Array.from(api.resultExportMatrix(pupils,candidate,4,'6',{1:'교사 A'},false,'compare'));
+ const table=Array.from(api.resultExportMatrix(pupils,candidate,4,'6','compare'));
  assert.equal(table.length,4,'반 제목, 항목 제목, 최대 2명까지 2줄');
- assert.equal(table[0].length,24,'4반 × 6열');
- assert.equal(table[0][0],'6학년 1반 · 교사 A');
- assert.equal(table[0][6],'6학년 2반');
- assert.equal(table[1][0],'새 번호');
- assert.equal(table[1][6],'새 번호');
- assert.equal(table[2][1],'김하늘');
- assert.equal(table[2][4],'0.00');
- assert.equal(table[2][7],'박서준');
- assert.equal(table[2][19],'최태민');
- assert.equal(table[3][1],'이지안');
- assert.equal(table[3][7],'','인원이 적은 반은 같은 행의 빈 칸');
- assert.equal(table[3][13],'');
+ assert.equal(table[0].length,8,'4반 × 2열');
+ assert.deepEqual(Array.from(table[0]),['6학년 1반','','6학년 2반','','6학년 3반','','6학년 4반','']);
+ assert.deepEqual(Array.from(table[1]),['번호','이름','번호','이름','번호','이름','번호','이름']);
+ assert.deepEqual(Array.from(table[2]),[1,'김하늘',1,'박서준','','',1,'최태민']);
+ assert.deepEqual(Array.from(table[3]),[2,'이지안','','','','','','']);
  const tsv=api.resultMatrixToTsv(table);
  assert.match(tsv,/김하늘/);assert.match(tsv,/\t박서준/);
  assert.equal(tsv.split('\r\n').length,4);
@@ -610,12 +603,11 @@ test('세로형은 반별 순서와 전체 학생을 보존하고 CSV/TSV에서 
   level:i%10===0?0:85,traits:i%5===0?['다문화']:[],note:'',fixed:0
  }));
  const assign=Object.fromEntries(ppl.map((st,i)=>[st.id,(i%4)+1]));
- const rows=api.resultExportMatrix(ppl,{assign},4,'6',{},false,'vertical');
+ const rows=api.resultExportMatrix(ppl,{assign},4,'6','vertical');
  assert.equal(rows.length,97,'제목행 포함 모든 96명');
  assert.equal(rows[0][0],'새 학급');
  assert.equal(rows[1][0],'6학년 1반');
- assert.equal(rows[1][6],'=1+1');
- assert.equal(rows[1][8],'0.00');
+ assert.deepEqual(Array.from(rows[1]),['6학년 1반',1,'=1+1']);
  assert.match(api.resultMatrixToTsv(rows),/\'=1\+1/,'엑셀 수식 실행 예방');
 });
 test('인쇄는 세로 한 반 한 장, 가로 한 장 최대 4반으로 나눠 학생 누락 없이 렌더링',()=>{
@@ -624,18 +616,16 @@ test('인쇄는 세로 한 반 한 장, 가로 한 장 최대 4반으로 나눠 
   level:i%3===0?0:91.25,traits:i%7===0?['다문화']:[],note:i===0?'<script>':''
  }));
  const assign=Object.fromEntries(ppl.map((s,i)=>[s.id,i%6+1]));
- const counts=Array.from({length:6},(_,i)=>({
-  total:10,boys:5,girls:5,levelN:10,levelSum:900,traitCounts:{다문화:1,특수:0}
- }));
  const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
- const tall=api.resultPrintTables(ppl,{assign},counts,6,'6',{},false,'vertical',escape);
- const wide=api.resultPrintTables(ppl,{assign},counts,6,'6',{},false,'compare',escape);
+ const tall=api.resultPrintTables(ppl,{assign},6,'6','vertical',escape);
+ const wide=api.resultPrintTables(ppl,{assign},6,'6','compare',escape);
  assert.equal((tall.match(/class="print-page print-vertical"/g)||[]).length,6);
  assert.equal((wide.match(/class="print-page print-compare"/g)||[]).length,2);
- assert.equal((wide.match(/class="print-student"/g)||[]).length,60);
- assert.match(wide,/1~4반/);assert.match(wide,/5~6반/);
- assert.ok(!wide.includes('<script>'));
- assert.ok(wide.includes('&lt;script&gt;'));
+ for(const student of ppl){
+  assert.ok(tall.includes('<td>'+student.name+'</td>'));
+  assert.ok(wide.includes('<td>'+student.name+'</td>'));
+ }
+ for(const output of [tall,wide])assert.doesNotMatch(output,/다문화|학습지표|메모|script/);
 });
 test('가로/세로 전환과 엑셀 복사·인쇄 버튼은 결과 화면에 있고 선택이 저장됨',()=>{
  for(const key of ['resultVertical','resultCompare','copyResultExcel','exportCsv','print','resultPrintSheet'])assert.ok(html.includes('id="'+key+'"'),key);

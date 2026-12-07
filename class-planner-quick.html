@@ -8,14 +8,14 @@
   <link rel="icon" href="./clasheet-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./gulliver-design.css?v=1.2.0">
   <link rel="stylesheet" href="./gulliver-teacher-ui.css?v=20261019-dual1">
-  <link rel="stylesheet" href="./class-planner-quick.css?v=3">
+  <link rel="stylesheet" href="./class-planner-quick.css?v=privacy-3">
   <script src="./gulliver-app-shell.js?v=1.2.0" defer></script>
   <script src="./gulliver-teacher-components.js?v=20261018-v60" defer></script>
   <script src="./gulliver-teacher-shell.js?v=20261205-planner" defer></script>
   <script src="./class-planner-quick-engine.js?v=3" defer></script>
   <script src="./class-planner-xlsx.min.js" defer></script>
   <script src="./class-planner-quick-xlsx.js?v=2" defer></script>
-  <script src="./class-planner-quick.js?v=4" defer></script>
+  <script src="./class-planner-quick.js?v=5" defer></script>
 </head>
 <body>
   <main class="planner">
@@ -65,13 +65,14 @@
     <p id="status" class="status" role="status" aria-live="polite"></p>
     <section id="results" class="panel results" aria-labelledby="result-heading" hidden>
       <div class="panel-head">
-        <div><h2 id="result-heading" tabindex="-1">편성안 비교</h2><p>확정하기 전에 반별 명단과 배정 조건을 확인하세요.</p></div>
+        <div><h2 id="result-heading" tabindex="-1">편성안 비교</h2><p>반별 배정 명단을 확인하세요.</p></div>
         <div class="result-actions">
           <button id="copy-result" type="button">명단 복사</button>
           <button id="download-xlsx" class="primary" type="button">엑셀 다운로드</button>
         </div>
       </div>
       <div id="plans" class="plans" aria-label="편성안 선택"></div>
+      <details id="result-review"><summary>교사용 상세 보기</summary>
       <section id="source-distribution" class="source-distribution" aria-labelledby="source-heading" hidden>
         <h3 id="source-heading">기존 반별 배정 인원</h3>
         <p id="source-summary"></p>
@@ -80,6 +81,7 @@
         </div>
       </section>
       <div id="conflicts"></div>
+      </details>
       <div id="rooms" class="rooms"></div>
     </section>
     <footer>

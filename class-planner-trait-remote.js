@@ -51,7 +51,7 @@ function positionTraitRemote(){
 function renderTraitRemote(){
  const panel=$('traitRemote');if(!panel)return;
  const results=view==='results';
- panel.hidden=!['roster','results'].includes(view)||!traitRemoteUI.open;
+ panel.hidden=!['roster','results'].includes(view)||!traitRemoteUI.open||(results&&!$('view-results').classList.contains('show-review'));
  for(const id of ['toggleTraitRemote','toggleResultRemote'])$(id).setAttribute('aria-expanded',String(!panel.hidden));
  $('view-results').classList.toggle('results-remote-space',results&&!panel.hidden&&!traitRemoteUI.collapsed);
  $('view-roster').classList.toggle('trait-remote-space',!panel.hidden&&!traitRemoteUI.collapsed);
