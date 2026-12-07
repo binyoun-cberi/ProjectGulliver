@@ -790,9 +790,8 @@ function renderStudents(){
   $('studentCount').textContent=state.students.length+'명';
   $('studentList').innerHTML=state.students.length?state.students.map((s,index)=>{
     const id=escapeHTML(s.id), name=escapeHTML(s.name);
-    const count=Number(state.frontIds.includes(s.id)||state.backIds.includes(s.id))+Number(Boolean(s.note))+state.rules.filter(pair=>pair.includes(s.id)).length;
     const gender=s.gender==='M'?'남':s.gender==='F'?'여':'성별 미입력';
-    return `<article class="student-chip student-card" data-student-card="${id}"><span class="student-number" aria-hidden="true">${index+1}</span><div><strong>${name}</strong><small>${gender}${count?' · 조건 '+count+'개':''}</small></div><button type="button" aria-label="${name} 교사용 설정" aria-haspopup="dialog">⋯</button></article>`;
+    return `<article class="student-chip student-card" data-student-card="${id}"><span class="student-number" aria-hidden="true">${index+1}</span><div><strong>${name}</strong><small>${gender}</small></div><button type="button" aria-label="${name} 교사용 설정" aria-haspopup="dialog">⋯</button></article>`;
   }).join(''):'<span class="help">우리 반 명단을 불러오거나 학생을 추가하세요.</span>';
   for(const card of $('studentList').querySelectorAll('[data-student-card]')){
     const control=card.querySelector('button');
