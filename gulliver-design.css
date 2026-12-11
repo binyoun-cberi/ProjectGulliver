@@ -1,8 +1,9 @@
 /* Shared application chrome and teacher controls. Student content is not themed here. */
 :root {
   --gx-brand:#247b6b; --gx-brand-hover:#176a5b; --gx-soft:#e8f5ef;
-  --gx-ink:#28354e; --gx-muted:#627086; --gx-line:#e2e6ef;
-  --gx-background:#f5f9f6; --gx-surface:#fff; --gx-danger:#b4233c;
+  --gx-ink:#28354e; --gx-muted:#627086; --gx-line:#dedfd7;
+  --gx-background:#f7f5ee; --gx-surface:#fff; --gx-danger:#b4233c;
+  --gx-board:#345d4a; --gx-wood:#d9b88d; --gx-paper:#fffdf5; --gx-furniture:#9db6a0;
   --gx-radius:12px; --gx-header-height:72px; --gx-content:1560px;
 }
 body.gx-app {
@@ -59,7 +60,7 @@ body.gx-app.gt-teacher-tool:not(.student-view):not(.presentation){padding-top:va
 .gx-header .gx-skip{position:absolute;left:16px;top:-100px;padding:12px 18px;background:var(--gx-brand);color:white;border-radius:10px;text-decoration:none}
 .gx-header .gx-skip:focus{top:8px}
 .gx-work-target{scroll-margin-top:calc(var(--gx-header-height) + 16px)}
-.gx-app :is(.gx-button,.gx-input,.gx-header a,.gx-header summary):focus-visible{outline:3px solid #ac96e8;outline-offset:3px}
+.gx-app :is(.gx-button,.gx-input,.gx-header a,.gx-header summary):focus-visible{outline:3px solid #83b4a0;outline-offset:3px}
 
 /* All opted-in teacher controls use the same size and action semantics. */
 .gx-app .gx-button {
@@ -68,13 +69,13 @@ body.gx-app.gt-teacher-tool:not(.student-view):not(.presentation){padding-top:va
   font-family:inherit;font-size:13px;font-weight:750;line-height:1.4;letter-spacing:0;cursor:pointer;
   text-decoration:none;transition:background .12s ease,border-color .12s ease;
 }
-.gx-app .gx-button:hover{background:#f4f2fa;border-color:#c6b8e7;filter:none}
+.gx-app .gx-button:hover{background:#f1f6ef;border-color:#b8d2c1;filter:none}
 .gx-app .gx-button.gx-primary{background:var(--gx-brand);border-color:var(--gx-brand);color:white}
 .gx-app .gx-button.gx-primary:hover{background:var(--gx-brand-hover);border-color:var(--gx-brand-hover)}
 .gx-app .gx-button.gx-danger{background:#fff;color:var(--gx-danger);border-color:#efcbd3}
 .gx-app .gx-button.gx-danger:hover{background:#fff1f3;border-color:#dba4b0}
 .gx-app .gx-button:disabled{opacity:.5;cursor:not-allowed}
-.gx-app .gx-button[aria-pressed=true],.gx-app .gx-button[aria-selected=true]{background:var(--gx-soft);color:var(--gx-brand-hover);border-color:#cbbbeb}
+.gx-app .gx-button[aria-pressed=true],.gx-app .gx-button[aria-selected=true]{background:var(--gx-soft);color:var(--gx-brand-hover);border-color:#b8d2c1}
 .gx-app .gx-input {
   box-sizing:border-box;min-height:42px;max-width:100%;padding:9px 12px;
   border:1px solid #ccd3e1;border-radius:10px;background:var(--gx-surface);color:var(--gx-ink);
@@ -181,3 +182,13 @@ body.gx-app:is(.student-view,.presentation,.running){padding-top:0!important}
  background:#e3eee3;border-color:transparent;color:#224b3a;box-shadow:inset 0 -2px 0 #759880;
 }
 .gx-header .gx-subject-menu,.gx-header .gx-release-panel{background:#fffdf7;border-color:#e1d4c2}
+
+/* Warm classroom identity. Decoration belongs to teacher navigation, not student surfaces. */
+.gx-motif{display:inline-block;width:28px;height:28px;vertical-align:middle;flex:none;pointer-events:none}
+.gx-app:not(.student-view):not(.presentation):not(.running) .gx-title-motif{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin-inline-end:10px;vertical-align:middle;background:#f2eee2;border:1px solid #e3dbca;border-radius:10px;flex:none}
+.gx-title-motif .gx-motif{width:32px;height:32px}
+.gx-app:not(.student-view):not(.presentation):not(.running)>.gx-header{border-bottom-color:#dedfd7;box-shadow:inset 0 -2px 0 #d9b88d55}
+.gx-app:not(.student-view):not(.presentation):not(.running) .gx-page-heading{color:var(--gx-ink)}
+.gx-app:is(.student-view,.presentation,.running) .gx-title-motif,.gx-embedded .gx-title-motif{display:none!important}
+@media(max-width:600px){.gx-app:not(.student-view):not(.presentation):not(.running) .gx-title-motif{width:32px;height:32px;margin-inline-end:7px;border-radius:8px}.gx-title-motif .gx-motif{width:25px;height:25px}}
+@media print{.gx-title-motif{display:none!important}}
