@@ -896,14 +896,14 @@ function rosterPaintSelection(){
  $('rosterFillDown').disabled=count<2||rosterExtraCells.size>0;
 }
 function rosterSaveUndo(){
- rosterUndoStack.push({pairs:JSON.parse(JSON.stringify(state.pairs||[])),baskets:JSON.parse(JSON.stringify(state.baskets||[])),students:state.students.map(s=>({...s,traits:[...s.traits]})),traits:[...state.traits],grade:state.grade,sourceGrade:state.sourceGrade,sourceClassCount:state.sourceClassCount,sourceClasses:(state.sourceClasses||[]).map(r=>({...r})),setupCompleted:state.setupCompleted,twinGroups:JSON.parse(JSON.stringify(state.twinGroups||[]))});
+ rosterUndoStack.push({pairs:JSON.parse(JSON.stringify(state.pairs||[])),baskets:JSON.parse(JSON.stringify(state.baskets||[])),students:state.students.map(s=>({...s,traits:[...s.traits]})),traits:[...state.traits],grade:state.grade,sourceGrade:state.sourceGrade,sourceClassCount:state.sourceClassCount,sourceClasses:(state.sourceClasses||[]).map(r=>({...r})),setupCompleted:state.setupCompleted,stressBalance:{...state.stressBalance},twinGroups:JSON.parse(JSON.stringify(state.twinGroups||[]))});
  if(rosterUndoStack.length>20)rosterUndoStack.shift();
  $('rosterUndo').disabled=false;
 }
 function rosterUndo(){
  const old=rosterUndoStack.pop();
  if(!old){toast('되돌릴 입력 내역이 없습니다.');return}
- state.students=old.students;state.traits=old.traits;if(old.pairs)state.pairs=old.pairs;if(old.baskets)state.baskets=old.baskets;if(old.twinGroups)state.twinGroups=old.twinGroups;if(old.sourceClasses){if(old.grade)state.grade=old.grade;state.sourceClasses=old.sourceClasses;state.sourceClassCount=old.sourceClassCount;state.sourceGrade=old.sourceGrade;state.setupCompleted=old.setupCompleted;}
+ state.students=old.students;state.traits=old.traits;if(old.stressBalance)state.stressBalance=normalizeStressBalance(old.stressBalance);if(old.pairs)state.pairs=old.pairs;if(old.baskets)state.baskets=old.baskets;if(old.twinGroups)state.twinGroups=old.twinGroups;if(old.sourceClasses){if(old.grade)state.grade=old.grade;state.sourceClasses=old.sourceClasses;state.sourceClassCount=old.sourceClassCount;state.sourceGrade=old.sourceGrade;state.setupCompleted=old.setupCompleted;}
  invalidate();changeState();$('rosterUndo').disabled=!rosterUndoStack.length;toast('마지막 명단 수정을 되돌렸습니다.');
 }
 function rosterColumnValue(student,col){
@@ -1001,7 +1001,7 @@ function setupPastePlan(text,startRow,startColumn,rows){
 /* ROSTER_SHEET_END */
 function renderRoster(){
 
-  $('rosterHead').innerHTML='<tr>'+ROSTER_COLUMNS.map((key,i)=>'<th data-roster-header="'+key+'" tabindex="0" title="'+['기존 학년','기존 반','기존 번호','이름','성별','학습지표','유의 사항'][i]+' 열 선택">'+['기존 학년','기존 반','기존 번호','이름','성별','학습지표','유의 사항'][i]+'</th>').join('')+'</tr>';
+  $('rosterHead').innerHTML='<tr>'+ROSTER_COLUMNS.map((key,i)=>'<th data-roster-header="'+key+'" tabindex="0" title="'+['기존 학년','기존 반','기존 번호','이름','성별',state.stressBalance.enabled?'지원 참고 점수':'학습지표','유의 사항'][i]+' 열 선택">'+['기존 학년','기존 반','기존 번호','이름','성별',state.stressBalance.enabled?'지원 참고 점수':'학습지표','유의 사항'][i]+'</th>').join('')+'</tr>';
   $('rosterGenderSummary').innerHTML=rosterGenderCheck();
   const visible=state.students.filter(st=>!searchQuery||[st.oldGrade,st.oldClass,st.name,st.number].join(' ').toLowerCase().includes(searchQuery));
   if(!state.students.length)visible.push(newRosterStudent([],state.sourceGrade,'roster-new-row'));
@@ -1011,7 +1011,7 @@ function renderRoster(){
     <td data-roster-cell="number"><input data-key="number" inputmode="numeric" value="${escapeHtml(st.number)}" aria-label="${escapeHtml(st.name||'학생')} 기존 번호" placeholder="1"></td>
     <td data-roster-cell="name" style="${studentNameStyle(st.color)}"><div class="inline"><input data-key="name" value="${escapeHtml(st.name)}" aria-label="학생 이름" placeholder="이름" style="min-width:78px;max-width:150px">${st.id==='roster-new-row'?'':`<button class="btn ghost danger small student-delete" data-remove="${escapeHtml(st.id)}" aria-label="${escapeHtml(st.name)} 삭제">×</button>`}</div></td>
     <td data-roster-cell="gender"><input data-key="gender" list="rosterGenderOptions" value="${escapeHtml(st.gender)}" placeholder="남 / 여" aria-label="${escapeHtml(st.name)} 성별" autocomplete="off"></td>
-    <td data-roster-cell="level"><input class="score-input" data-key="level" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${hasStudyScore(st)?studyText(st.level):''}" aria-label="${escapeHtml(st.name)} 학습지표, 소수점 둘째 자리"></td>
+    <td data-roster-cell="level"><input class="score-input" data-key="level" type="number" min="0" ${state.stressBalance.enabled?'max="10"':''} step="0.01" inputmode="decimal" placeholder="0.00" value="${hasStudyScore(st)?studyText(st.level):''}" aria-label="${escapeHtml(st.name)} ${state.stressBalance.enabled?'지원 참고 점수':'학습지표'}, 소수점 둘째 자리"></td>
     <td class="notice-cell" data-roster-cell="traits" tabindex="0" aria-label="${escapeHtml(st.name||'학생')} 유의 사항 · 항목 놓기">${renderStudentTraits(st)}</td></tr>`).join(''):`<tr><td colspan="7" class="empty"><b>${state.students.length?'검색 결과가 없습니다.':'등록된 학생이 없습니다.'}</b>${state.students.length?'검색어를 바꿔 주세요.' : '「+ 학생 추가」로 시작하세요.'}</td></tr>`;
   rosterPaintFormats();rosterPaintSelection();renderTraitRemote();$('rosterUndo').disabled=!rosterUndoStack.length;
 }
@@ -1628,7 +1628,7 @@ function polishGenderGap(students,pairs,k,traits,caps,softPairs,candidate,weight
 }
 function polishExtraBalance(students,pairs,k,traits,caps,softPairs,candidate,random,weights){
  const assign={...candidate.assign},free=students.filter(s=>!s.fixed),neighbors=makeNeighborMap(students,pairs);
- const baseline=preferencePenalty(students,assign,k,caps,softPairs,weights);
+ let baseline=preferencePenalty(students,assign,k,caps,softPairs,weights);
  let score=calcScore(students,assign,k,traits,candidate.target,weights);
  const budget=students.length>350?1200:students.length>180?2500:6500;
  if(free.length<2)return candidate;
@@ -1640,7 +1640,7 @@ function polishExtraBalance(students,pairs,k,traits,caps,softPairs,candidate,ran
    const p=preferencePenalty(students,assign,k,caps,softPairs,weights);
    if(p.total<=baseline.total&&p.square<=baseline.square){
     const next=calcScore(students,assign,k,traits,candidate.target,weights);
-    if(next+1e-8<score){score=next;continue}
+    if(next+1e-8<score){score=next;baseline=p;continue}
    }
   }
   assign[a.id]=ca;assign[b.id]=cb;
@@ -1802,10 +1802,10 @@ function renderResults(){
   const diff=Math.max(...totals)-Math.min(...totals);
   const over=diff>2?`반별 인원 차이가 ${diff}명입니다. 편성 결과를 직접 검토하세요.`: `반별 인원 차이 ${diff}명 · 지정한 배정 조건 충족`;
   $('validation').innerHTML=violations.length?`<div class="alert"><b>분리 조건 위반 ${violations.length}건</b><div>${violations.map(escapeHtml).join('<br>')}</div></div>`:`<div class="success">${escapeHtml(over)}${duplicateNames().length?' · 동명이인이 있어 기존 반과 번호를 함께 확인하세요.':''}</div>`;
-  $('report').innerHTML=`<div class="report"><table><thead><tr><th>반</th><th>전체</th><th>남</th><th>여</th><th>성별 미입력</th><th>다문화</th><th>특수</th><th>학습지표 평균</th></tr></thead><tbody>${counts.map((d,i)=>`<tr><td>${escapeHtml(displayClass(i+1))}</td><td>${d.total}명</td><td>${d.boys}명</td><td>${d.girls}명</td><td>${d.total-d.boys-d.girls}명</td><td>${d.traitCounts['다문화']||0}명</td><td>${d.traitCounts['특수']||0}명</td><td>${d.levelN?(d.levelSum/d.levelN).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div><div class="legend">${state.traits.filter(t=>counts.some(d=>d.traitCounts[t]>0)||Number.isInteger(state.capRules[t])).map(t=>`<span>${escapeHtml(t)}${Number.isInteger(state.capRules[t])?' (반당 최대 '+state.capRules[t]+'명)':''}: ${counts.map((d,i)=>`${i+1}반 ${d.traitCounts[t]}`).join(' / ')}</span>`).join('')}</div>`;
+  $('report').innerHTML=`<div class="report"><table><thead><tr><th>반</th><th>전체</th><th>남</th><th>여</th><th>성별 미입력</th><th>다문화</th><th>특수</th><th>${state.stressBalance.enabled?'지원 점수 평균':'학습지표 평균'}</th></tr></thead><tbody>${counts.map((d,i)=>`<tr><td>${escapeHtml(displayClass(i+1))}</td><td>${d.total}명</td><td>${d.boys}명</td><td>${d.girls}명</td><td>${d.total-d.boys-d.girls}명</td><td>${d.traitCounts['다문화']||0}명</td><td>${d.traitCounts['특수']||0}명</td><td>${d.levelN?(d.levelSum/d.levelN).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div><div class="legend">${state.traits.filter(t=>counts.some(d=>d.traitCounts[t]>0)||Number.isInteger(state.capRules[t])).map(t=>`<span>${escapeHtml(t)}${Number.isInteger(state.capRules[t])?' (반당 최대 '+state.capRules[t]+'명)':''}: ${counts.map((d,i)=>`${i+1}반 ${d.traitCounts[t]}`).join(' / ')}</span>`).join('')}</div>`;
   $('resultGrid').innerHTML=counts.map((d,index)=>{
     const c=index+1;const pupils=state.students.filter(s=>selected.assign[s.id]===c).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-    return `<div class="class-card" data-drop-class="${c}" aria-label="${escapeHtml(displayClass(c))} 학생 이동 대상"><div class="class-top"><h3>${escapeHtml(displayClass(c))}<small>${d.total}명</small></h3><div class="class-metrics">${state.teacherNames[c]?'담당 '+escapeHtml(state.teacherNames[c])+' · ':''}교사 우선 배치 ${state.teacherPriorityOn?pupils.filter(st=>st.fixed).length:0}명 · 남 ${d.boys} · 여 ${d.girls} · 학습지표 ${d.levelN?(d.levelSum/d.levelN).toFixed(2):'미입력'}</div>${renderReviewCardChips(d)}</div><div class="class-body">${pupils.map((s,i)=>renderResultStudent(s,i+1,c)).join('')||'<div class="empty">학생 없음</div>'}</div><div class="class-drop no-print"><button type="button" class="btn" data-drop-button="${c}" ${!moveSelectedId||selected.assign[moveSelectedId]===c?'disabled':''}>${moveSelectedId&&selected.assign[moveSelectedId]!==c?'선택한 학생 여기로 이동':'여기로 이동'}</button></div></div>`;
+    return `<div class="class-card" data-drop-class="${c}" aria-label="${escapeHtml(displayClass(c))} 학생 이동 대상"><div class="class-top"><h3>${escapeHtml(displayClass(c))}<small>${d.total}명</small></h3><div class="class-metrics">${state.teacherNames[c]?'담당 '+escapeHtml(state.teacherNames[c])+' · ':''}교사 우선 배치 ${state.teacherPriorityOn?pupils.filter(st=>st.fixed).length:0}명 · 남 ${d.boys} · 여 ${d.girls} · ${state.stressBalance.enabled?'지원 점수':'학습지표'} ${d.levelN?(d.levelSum/d.levelN).toFixed(2):'미입력'}</div>${renderReviewCardChips(d)}</div><div class="class-body">${pupils.map((s,i)=>renderResultStudent(s,i+1,c)).join('')||'<div class="empty">학생 없음</div>'}</div><div class="class-drop no-print"><button type="button" class="btn" data-drop-button="${c}" ${!moveSelectedId||selected.assign[moveSelectedId]===c?'disabled':''}>${moveSelectedId&&selected.assign[moveSelectedId]!==c?'선택한 학생 여기로 이동':'여기로 이동'}</button></div></div>`;
   }).join('');
   renderResultPrint(selected,counts);
   renderTraitRemote();
