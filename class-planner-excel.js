@@ -95,6 +95,8 @@ function rosterExcelImportPlan(book,students,traits,grade,idFactory){
   const plan=rosterExcelImportPlan(converted,compatible,traits,horizontal.grade,idFactory);
   if(plan.errors.length)return plan;
   plan.horizontal=true;plan.removed=students.length-compatible.filter(st=>plan.students.some(s=>s.id===st.id)).length;
+  const oldById=new Map(compatible.map(st=>[st.id,st]));
+  for(const st of plan.students){const old=oldById.get(st.id);if(old){st.gender=old.gender;st.traits=[...new Set([...(old.traits||[]),...st.traits])];if(!st.transferTiming&&old.traits?.includes('전학 예정'))st.transferTiming=old.transferTiming||'after';}}
   for(const note of horizontal.notes){const st=plan.students.find(s=>s.oldClass===note.room+'반'&&s.number===note.num);if(st)st.note=[st.note,'원본 점수 칸: '+note.raw].filter(Boolean).join('\n').slice(0,1000)}
   const names=new Map();
   for(const st of plan.students){const list=names.get(st.name)||[];list.push(st.id);names.set(st.name,list)}
@@ -141,7 +143,7 @@ function installRosterExcel(){
    const plan=rosterExcelImportPlan(book,state.students,state.traits,state.sourceGrade,makeId);
    if(plan.errors.length){toast(plan.errors.slice(0,3).join(' / '));return}
    pendingRosterExcel={book,signature:JSON.stringify(state.students)};
-   $('rosterExcelPreview').textContent=plan.students.length+'명 적용 · 기존 명단에서 제외 '+plan.removed+'명 · 새 유의 사항 '+plan.newTraits.length+'개'+(plan.newTraits.length?' ('+plan.newTraits.join(', ')+')':'')+(plan.horizontal?' · 가로형 명단: 기존 점수 열을 지원 참고 점수로 사용 · 전학 표시 '+plan.transferCount+'명은 편성 전 제외로 표시 · 숫자가 아닌 점수 '+plan.noteCount+'건은 메모로 보존 · 인식한 분리 '+plan.importedPairs.length+'쌍 / 분산 그룹 '+plan.importedGroups.length+'개. 원본의 나머지 규칙은 직접 확인하세요.'+(plan.warnings.length?' 확인 필요: '+plan.warnings.join(', '):''):'');
+   $('rosterExcelPreview').textContent=plan.students.length+'명 적용 · 기존 명단에서 제외 '+plan.removed+'명 · 새 유의 사항 '+plan.newTraits.length+'개'+(plan.newTraits.length?' ('+plan.newTraits.join(', ')+')':'')+(plan.horizontal?' · 가로형 명단: 기존 점수 열을 지원 참고 점수로 사용 · 전학 표시 '+plan.transferCount+'명은 편성 전 제외로 표시 · 숫자가 아닌 점수 '+plan.noteCount+'건은 메모로 보존 · 인식한 분리 '+plan.importedPairs.length+'쌍 / 분산 그룹 '+plan.importedGroups.length+'개. 새 반 수는 현재 설정을 유지합니다. 원본의 나머지 규칙과 전학 시기는 직접 확인하세요.'+(plan.warnings.length?' 확인 필요: '+plan.warnings.join(', '):''):'');
    $('rosterExcelDialog').showModal();
   }catch{toast('엑셀 파일을 읽지 못했습니다. 양식의 명단 시트와 파일 형식을 확인해 주세요.')}
  });
