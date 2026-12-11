@@ -95,7 +95,7 @@ test('학습지표의 0.00, 소수점, 미입력과 옛 데이터 변환',()=>{
  assert.equal(scope.parseStudyScore(3,true),3);
  for(const item of ['다문화','특수','쌍생아','분리조치','운동부','교권침해','성 사안','범법','연애관계','사회성'])assert.ok(html.includes(item));
  assert.match(html,/id="rosterHead"/);
- assert.match(html,/학습지표, 소수점 둘째 자리/);
+ assert.match(html,/지원 참고 점수.*학습지표.*소수점 둘째 자리/);
 });
 test('실제 점수 0.00과 90.75가 포함된 편성 점수는 유한하며 분리조건 위반 없음',()=>{
  const api=engine(),people=students(36);
