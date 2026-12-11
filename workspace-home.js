@@ -17,7 +17,7 @@ function materialLinks(){return [
 
 function homePracticePanel(title, id, page, materials){
  const links=materials.filter(material=>material.href.startsWith(page)).map(material=>
-   '<a class="home-dictation-link" href="'+esc(material.href)+'"><span class="home-dictation-symbol" aria-hidden="true">'+esc(material.icon)+'</span><span><strong>'+esc(material.name)+'</strong><small>'+esc(material.description)+'</small></span><span aria-hidden="true">→</span></a>'
+   '<a class="home-dictation-link" href="'+esc(material.href)+'"><span class="home-dictation-symbol" aria-hidden="true">'+toolIcon(material)+'</span><span><strong>'+esc(material.name)+'</strong><small>'+esc(material.description)+'</small></span><span aria-hidden="true">→</span></a>'
  ).join('');
  return '<section class="home-dictation-panel'+(id==='homeSpeakingTitle'?' home-speaking-panel':'')+'" aria-labelledby="'+id+'"><h3 id="'+id+'">'+title+'</h3>'+links+'</section>';
 }
@@ -46,13 +46,8 @@ function preview(kind,data){
 function summary(a){const p=a.payload;return a.kind==='timer'?((p.events||[]).length+'개 활동'):a.kind==='quiz'?((p.cards||[]).length+'장 카드'):((p.students||[]).length+'명 · '+p.cols+'열 × '+p.rows+'줄')}
 function activityCard(a,trash=false){const f=W.read().folders.find(f=>f.id===a.folderId);return '<article class="activity-card">'+(trash?preview(a.kind,a.payload):'<a href="'+esc(W.openUrl(a))+'" aria-label="'+esc(a.title)+' 열기">'+preview(a.kind,a.payload)+'</a>')+'<div class="card-info"><h3>'+esc(a.title)+'</h3><p>'+esc(summary(a))+' · '+esc(f?.name||'미분류')+' · '+new Date(a.updatedAt).toLocaleDateString('ko-KR')+'</p></div><div class="card-actions">'+(trash?'<button class="open" data-restore="'+esc(a.id)+'">복원하기</button>':'<a href="'+esc(W.openUrl(a))+'">열기 →</a><button data-rename="'+esc(a.id)+'">이름</button><button data-move="'+esc(a.id)+'">폴더</button><button data-duplicate="'+esc(a.id)+'">복제</button><button data-archive="'+esc(a.id)+'">보관</button>')+'</div></article>'}
 function toolIcon(t){
- const shapes={
- '시간 도구.html':'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
- '이번 수업 알리미.html':'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21l4-5 4 5M7 8h7M7 12h10"/>',
- '플래시퀴즈메이커.html':'<rect x="5" y="6" width="15" height="15" rx="2"/><path d="M16 3H5a3 3 0 0 0-3 3v11M9 11h7M9 15h4"/>',
- '자리 배정 프로그램.html':'<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/>'
- };
- return shapes[t.href]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+shapes[t.href]+'</svg>':esc(t.icon);
+ const design=window.ClasheetClassroomDesign;
+ return design?design.motifSvg(design.motifFor(t.href)):esc(t.icon||'▤');
 }
 function toolCard(t){const on=Gulliver.isFavorite(t.href);return '<article class="tool-row"><a class="tool-row-link" data-tool="'+esc(t.href)+'" href="'+esc(t.href)+'"><span class="tool-row-icon" aria-hidden="true">'+toolIcon(t)+'</span><span class="tool-row-copy"><strong>'+esc(t.name)+'</strong><span>'+esc(t.subtitle||t.situation)+'</span></span><span class="tool-row-arrow" aria-hidden="true">↗</span></a><button class="star" data-star="'+esc(t.href)+'" aria-label="'+esc(t.name)+(on?' 즐겨찾기 해제':' 즐겨찾기 추가')+'" aria-pressed="'+on+'">'+(on?'★':'☆')+'</button></article>'}
 
@@ -72,7 +67,7 @@ function classroomBoard(recentActivity){
  for(const item of classroomDefaults)if(!chosen.has(item.href))chosen.set(item.href,item);
  const links=[...chosen.values()].slice(0,3).map(item=>{
    const tool=tools.find(t=>t.href===item.href);
-   return '<a href="'+esc(item.href)+'"'+(tool?' data-tool="'+esc(item.href)+'"':'')+'><span aria-hidden="true">'+(tool?toolIcon(tool):esc(item.icon))+'</span><b>'+esc(item.name)+'</b></a>';
+   return '<a href="'+esc(item.href)+'"'+(tool?' data-tool="'+esc(item.href)+'"':'')+'><span aria-hidden="true">'+toolIcon(tool||item)+'</span><b>'+esc(item.name)+'</b></a>';
  }).join('');
  const resume=recentActivity?'<a class="classroom-resume" href="'+esc(W.openUrl(recentActivity))+'"><span>이어서 열기</span><strong>'+esc(recentActivity.title)+'</strong><span aria-hidden="true">→</span></a>':'';
  return '<nav class="classroom-board-links" aria-label="자주 쓰는 도구">'+links+'</nav>'+resume;
@@ -84,7 +79,7 @@ function homeClassroom(){
    {name:'반 편성 도우미',href:'반 편성 도우미.html',icon:'◫',hint:'다음 학년 반을 나누고 결과를 비교해요'}
  ];
  return '<section class="section classroom-notice" aria-labelledby="classroomNoticeTitle"><div class="section-head"><h2 id="classroomNoticeTitle">우리 반 관리</h2></div><div class="classroom-note-grid">'+cards.map(card=>
-   '<a href="'+esc(card.href)+'"'+(tools.some(t=>t.href===card.href)?' data-tool="'+esc(card.href)+'"':'')+'><span class="classroom-note-icon" aria-hidden="true">'+esc(card.icon)+'</span><span><strong>'+esc(card.name)+'</strong><small>'+esc(card.hint)+'</small></span><span class="classroom-note-arrow" aria-hidden="true">→</span></a>'
+   '<a href="'+esc(card.href)+'"'+(tools.some(t=>t.href===card.href)?' data-tool="'+esc(card.href)+'"':'')+'><span class="classroom-note-icon" aria-hidden="true">'+toolIcon(card)+'</span><span><strong>'+esc(card.name)+'</strong><small>'+esc(card.hint)+'</small></span><span class="classroom-note-arrow" aria-hidden="true">→</span></a>'
  ).join('')+'</div></section>';
 }
 const homeExpanded=new Set();
