@@ -39,3 +39,25 @@ test('기존 학습지표 설정에서는 추가 지원 점수 점수화 비활�
  const stats=api.stressRoomStats([{id:'a',level:0},{id:'b',level:null}],{a:1,b:2},2,{});
  assert.equal(stats[0].zero,1);assert.equal(stats[1].missing,1);
 });
+
+test('지원 점수·그룹 분산 모드에서는 성비 개선 후에도 정원 차이를 1명 이내로 유지',()=>{
+ const profiles=[[5,5,4,4,4],[5,5,5,2,2],[2,3,2,5,5]];
+ const roster=(n,fn)=>Array.from({length:n},(_,i)=>({id:'s'+i,name:'가상'+i,oldGrade:'5',oldClass:1+i%5+'반',gender:i%3===0?'남':i%3===1?'여':'',level:fn(i),traits:i%13===0?['지원']:[],fixed:0}));
+ const group=(a,b)=>({members:Array.from({length:b-a},(_,i)=>'s'+(a+i))});
+ for(const [n,k] of [[102,5],[360,12]]){
+  const students=roster(n,i=>n===102?(i<17?9+i%2:i<43?0:i===101?null:1+i%8):i%11);
+  const pairs=n===102?[1,2,3].map(i=>({a:'s0',b:'s'+i})):[];
+  for(const p of (n===102?profiles:[profiles[0]])){
+   let seed=1234;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+   const opts={stressBalance:{enabled:true,sum:p[0],high:p[1],zero:p[2]},oldClass:p[3],basket:p[4],balanceGroups:n===102?[group(0,15),group(10,26),group(22,32)]:[group(0,80),group(50,130)]};
+   const out=api.generateCandidates(students,pairs,k,['지원'],random,{},[],opts);
+   assert.ok(out.candidates?.length,out.error);
+   for(const c of out.candidates){
+    assert.equal(Object.keys(c.assign).length,n);
+    assert.equal(api.validateAssignment(students,pairs,c.assign,{}).length,0);
+    const rooms=api.stressRoomStats(students,c.assign,k,opts.stressBalance);
+    assert.ok(rooms.every(r=>r.total>=Math.floor(n/k)&&r.total<=Math.ceil(n/k)));
+   }
+  }
+ }
+});
