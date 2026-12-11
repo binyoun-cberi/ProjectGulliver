@@ -1778,7 +1778,7 @@ function renderResultOverview(){
  host.innerHTML='<div class="result-overview-heading"><div><span>RESULT OVERVIEW</span><h3>우리 반 구성 한눈에</h3></div><span>편성안 '+String.fromCharCode(65+state.activeCandidate)+' · '+rows.reduce((n,r)=>n+r.total,0)+'명</span></div>'+renderDonutPanel(overviewDonutData(state,mode,'result'),mode,true)+
  '<div class="result-room-stats">'+rows.map((r,i)=>{
  const unknown=r.total-r.boys-r.girls,pct=r.total?r.boys/r.total*100:0,gpct=r.total?r.girls/r.total*100:0;
- return '<article><div class="result-room-title"><h4>'+escapeHtml(displayClass(i+1))+'</h4><strong>'+r.total+'<small>명</small></strong></div><div class="overview-sexbar" role="img" aria-label="남 '+r.boys+'명, 여 '+r.girls+'명, 성별 미입력 '+unknown+'명"><span class="boys" style="width:'+pct+'%"></span><span class="girls" style="width:'+gpct+'%"></span></div><p><span>남 '+r.boys+' · 여 '+r.girls+(unknown?' · 미입력 '+unknown:'')+' · 여−남 '+(r.girls-r.boys>0?'+':'')+(r.girls-r.boys)+'</span><span>학습 평균 <b>'+(r.levelN?(r.levelSum/r.levelN).toFixed(2):'—')+'</b></span></p></article>';
+ return '<article><div class="result-room-title"><h4>'+escapeHtml(displayClass(i+1))+'</h4><strong>'+r.total+'<small>명</small></strong></div><div class="overview-sexbar" role="img" aria-label="남 '+r.boys+'명, 여 '+r.girls+'명, 성별 미입력 '+unknown+'명"><span class="boys" style="width:'+pct+'%"></span><span class="girls" style="width:'+gpct+'%"></span></div><p><span>남 '+r.boys+' · 여 '+r.girls+(unknown?' · 미입력 '+unknown:'')+' · 여−남 '+(r.girls-r.boys>0?'+':'')+(r.girls-r.boys)+'</span><span>'+(state.stressBalance.enabled?'지원 점수 평균':'학습 평균')+' <b>'+(r.levelN?(r.levelSum/r.levelN).toFixed(2):'—')+'</b></span></p></article>';
  }).join('')+'</div>';
 }
 function renderResults(){
@@ -1795,7 +1795,7 @@ function renderResults(){
   $('resultMessage').classList.add('hidden');
   renderReviewMoveTools();
   const keepComparisonOpen=$('alternatives').querySelector('.candidate-compare')?.open??true;
-  $('alternatives').innerHTML=state.candidates.map((c,i)=>`<button class="alt ${state.activeCandidate===i?'active':''}" data-candidate="${i}" aria-pressed="${state.activeCandidate===i}"><strong>편성안 ${String.fromCharCode(65+i)}</strong><small>${i===0?'추천안 · ':''}${escapeHtml(plannerCandidateMiniLabel(c))}</small></button>`).join('')+candidateComparisonTable(activeStudents(),state.candidates,state.classCount,state.activeCandidate,keepComparisonOpen);
+  $('alternatives').innerHTML=state.candidates.map((c,i)=>`<button class="alt ${state.activeCandidate===i?'active':''}" data-candidate="${i}" aria-pressed="${state.activeCandidate===i}"><strong>편성안 ${String.fromCharCode(65+i)}</strong><small>${i===0?'추천안 · ':''}${escapeHtml(plannerCandidateMiniLabel(c))}</small></button>`).join('')+candidateComparisonTable(activeStudents(),state.candidates,state.classCount,state.activeCandidate,keepComparisonOpen,state.stressBalance.enabled);
   const selected=state.candidates[state.activeCandidate];if(!selected)return;
   const violations=validateAssignment(activeStudents(),effectivePairs(),selected.assign,state.capRules);
   const counts=reportData(selected);const totals=counts.map(d=>d.total);
