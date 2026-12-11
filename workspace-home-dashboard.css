@@ -190,3 +190,16 @@ body.home-view.gx-app .welcome p{font-size:14px;color:#e2ede4;line-height:1.65;w
  body.home-view.gx-app .section-head:has(.home-tool-actions){flex-direction:column;align-items:flex-start}
  .home-tool-actions{justify-content:flex-start}
 }
+
+/* Catalog artwork uses the same vocabulary as the corresponding tool title. */
+.gx-app[data-gx-page=home] :is(.tool-row-icon,.classroom-note-icon,.home-dictation-symbol){background:#f3eee2;border:1px solid #e4ddcd;border-radius:9px}
+.gx-app[data-gx-page=home] :is(.tool-row-icon,.classroom-note-icon,.home-dictation-symbol) .gx-motif{width:28px;height:28px}
+.gx-app[data-gx-page=home] .classroom-board-links .gx-motif{width:23px;height:23px}
+.gx-app[data-gx-page=home] .tool-row:hover{background:#fafbf6;border-color:#9db6a0}
+.gx-app[data-gx-page=home]:not(.home-view){background:var(--gx-background)}
+.gx-app[data-gx-page=home]:not(.home-view) .tool-row{border-color:var(--gx-line);background:#fff}
+.gx-app[data-gx-page=home]:not(.home-view) .tool-row:hover{border-color:#9db6a0;background:#f9fbf6}
+body.home-view.gx-app .classroom-chalk-art{width:clamp(180px,28vw,390px);opacity:.85;right:2.5%;bottom:4%}
+@media(max-width:1200px){body.home-view.gx-app .classroom-chalk-art{width:24%;opacity:.35}}
+@media(max-width:800px){body.home-view.gx-app .classroom-chalk-art{display:none}}
+@media print{.classroom-chalk-art{display:none!important}}
