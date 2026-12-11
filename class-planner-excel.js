@@ -20,6 +20,62 @@ function rosterExcelWorkbook(students,grade){
  return book;
 }
 function rosterExcelIdentity(st){return [st.oldGrade,st.oldClass,st.number].join(':')}
+/* Recognize the common horizontal layout: grade above, adjacent class/name-score
+   columns, and a shared number column immediately before the first class. */
+function horizontalRosterMatrix(matrix){
+ const clean=v=>String(v??'').trim();
+ for(let h=0;h<Math.min(10,matrix.length);h++){
+  const row=matrix[h],cols=[];
+  for(let i=1;i<row.length;i++){
+   const m=clean(row[i]).match(/^([1-9]|1[0-2])\s*반$/);
+   if(m)cols.push({i,n:Number(m[1])});
+  }
+  for(let start=0;start<cols.length;start++){
+   const block=[cols[start]];
+   for(let j=start+1;j<cols.length;j++){const last=block[block.length-1];if(cols[j].i!==last.i+2||cols[j].n!==last.n+1)break;block.push(cols[j])}
+   if(block.length<2||block[0].n!==1)continue;
+   const grade=matrix.slice(0,h).flat().map(clean).find(v=>/^([1-9]|1[0-2])\s*학년$/.test(v));
+   if(!grade)continue;
+   const numCol=block[0].i-1,out=[],notes=[],warnings=[];
+   const seen=new Set();let invalid=0;
+   for(let y=h+1;y<matrix.length;y++){
+    const line=matrix[y],num=clean(line[numCol]);if(!/^[1-9]\d{0,2}$/.test(num))continue;
+    for(const b of block){
+     const name=clean(line[b.i]),raw=clean(line[b.i+1]);if(!name)continue;
+     const key=b.n+':'+num;if(seen.has(key))return {errors:['가로형 명단에 기존 반·번호가 중복되어 있습니다.']};seen.add(key);
+     let score='',tags='',timing='';
+     if(raw!==''&&/^\d+(?:\.\d+)?$/.test(raw)&&Number(raw)<=10)score=Number(raw);
+     else if(/^(?:전학|전학 예정)$/.test(raw)){tags='전학 예정';timing='편성 전'}
+     else if(raw!==''){notes.push({room:b.n,num,raw});invalid++}
+     out.push([grade.replace(/\s*학년$/,''),b.n,num,name,'',score,tags,timing]);
+    }
+   }
+   if(!out.length)continue;
+   if(out.length>1000)return {errors:['학생은 1000명까지 입력해 주세요.']};
+   const edge=block[block.length-1].i+2;
+   const pairHeader=matrix.findIndex((line,y)=>y>h&&line.slice(edge).some(v=>clean(v)==='분리조치'));
+   const groupHeader=matrix.findIndex((line,y)=>y>h&&line.slice(edge).some(v=>clean(v)==='피해의식')&&line.slice(edge).some(v=>clean(v)==='수다쟁이'));
+   const pairs=[],groups=[];
+   if(pairHeader>=0){
+    const col=matrix[pairHeader].findIndex((v,i)=>i>=edge&&clean(v)==='분리조치');
+    for(let y=pairHeader+1;y<matrix.length;y++){
+     const raw=clean(matrix[y][col]);if(!raw||raw.includes('그룹')||!raw.includes(','))break;
+     const names=raw.split(',').map(clean).filter(Boolean);if(names.length===2)pairs.push(names);else warnings.push('확인할 분리 관계: '+raw);
+    }
+   }
+   if(groupHeader>=0){
+    const labels={'피해의식':'정서 지원 그룹','수다쟁이':'수업 참여 지원 그룹','괴롭힘 피해':'또래관계 보호 그룹'};
+    for(let i=edge;i<matrix[groupHeader].length;i++){
+     const label=clean(matrix[groupHeader][i]);if(!Object.hasOwn(labels,label))continue;
+     const names=[];for(let y=groupHeader+1;y<matrix.length;y++){const raw=clean(matrix[y][i]);if(raw)names.push(raw)}
+     if(names.length)groups.push({name:labels[label],names});
+    }
+   }
+   return {errors:[],rows:out,notes,pairs,groups,warnings,invalid,grade:grade.replace(/\s*학년$/,'')};
+  }
+ }
+ return null;
+}
 function rosterExcelImportPlan(book,students,traits,grade,idFactory){
  const sheet=book.Sheets['명단']||book.Sheets[book.SheetNames[0]];
  if(!sheet||!sheet['!ref'])return {errors:['명단 시트가 비어 있습니다.']};
@@ -27,7 +83,29 @@ function rosterExcelImportPlan(book,students,traits,grade,idFactory){
  if(range.e.r>1000||range.e.c>50)return {errors:['학생은 1000명, 열은 51개 이내로 입력해 주세요.']};
  const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false,blankrows:false});
  const header=matrix[0]||[],keys=header.map(bulkHeaderColumn),nameCol=keys.indexOf(3);
- if(nameCol<0||![0,1,2].every(key=>keys.includes(key)))return {errors:['기존 학년·반·번호·이름 제목이 있는 명단을 업로드해 주세요.']};
+ if(nameCol<0||![0,1,2].every(key=>keys.includes(key))){
+  const horizontal=horizontalRosterMatrix(matrix);
+  if(!horizontal)return {errors:['기존 학년·반·번호·이름 제목 또는 학년과 가로형 반 제목이 있는 명단을 업로드해 주세요.']};
+  if(horizontal.errors.length)return horizontal;
+  const converted=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(converted,XLSX.utils.aoa_to_sheet([ROSTER_EXCEL_HEADERS,...horizontal.rows]),'명단');
+  // Only preserve old per-student metadata when the name AND source identity match.
+  const incoming=new Map(horizontal.rows.map(row=>[row[0]+':'+row[1]+'반:'+row[2],row[3]]));
+  const compatible=students.filter(st=>incoming.get(rosterExcelIdentity(st))===st.name);
+  const plan=rosterExcelImportPlan(converted,compatible,traits,horizontal.grade,idFactory);
+  if(plan.errors.length)return plan;
+  plan.horizontal=true;plan.removed=students.length-compatible.filter(st=>plan.students.some(s=>s.id===st.id)).length;
+  for(const note of horizontal.notes){const st=plan.students.find(s=>s.oldClass===note.room+'반'&&s.number===note.num);if(st)st.note=[st.note,'원본 점수 칸: '+note.raw].filter(Boolean).join('\n').slice(0,1000)}
+  const names=new Map();
+  for(const st of plan.students){const list=names.get(st.name)||[];list.push(st.id);names.set(st.name,list)}
+  const unresolved=[...horizontal.warnings];
+  const resolve=name=>{const list=names.get(name)||[];if(list.length===1)return list[0];unresolved.push(name+' (동명이인 또는 미확인)');return null};
+  plan.importedPairs=horizontal.pairs.map(([a,b])=>({a:resolve(a),b:resolve(b)})).filter(p=>p.a&&p.b&&p.a!==p.b);
+  plan.importedGroups=horizontal.groups.map(g=>({id:idFactory(),name:g.name,mode:'spread',members:[...new Set(g.names.map(resolve).filter(Boolean))]})).filter(g=>g.members.length);
+  plan.warnings=unresolved;plan.noteCount=horizontal.invalid;
+  plan.transferCount=plan.students.filter(s=>s.transferTiming==='before').length;
+  return plan;
+ }
  const rows=matrix.slice(1).filter(row=>String(row[nameCol]||'').trim());
  if(!rows.length)return {errors:['이름을 입력한 학생이 없습니다.']};
  if(rows.some(row=>[0,1,2].some(key=>!String(row[keys.indexOf(key)]??'').trim())))return {errors:['이름이 있는 행의 기존 학년·반·번호를 모두 입력해 주세요.']};
@@ -63,7 +141,7 @@ function installRosterExcel(){
    const plan=rosterExcelImportPlan(book,state.students,state.traits,state.sourceGrade,makeId);
    if(plan.errors.length){toast(plan.errors.slice(0,3).join(' / '));return}
    pendingRosterExcel={book,signature:JSON.stringify(state.students)};
-   $('rosterExcelPreview').textContent=plan.students.length+'명 적용 · 기존 명단에서 제외 '+plan.removed+'명 · 새 유의 사항 '+plan.newTraits.length+'개'+(plan.newTraits.length?' ('+plan.newTraits.join(', ')+')':'');
+   $('rosterExcelPreview').textContent=plan.students.length+'명 적용 · 기존 명단에서 제외 '+plan.removed+'명 · 새 유의 사항 '+plan.newTraits.length+'개'+(plan.newTraits.length?' ('+plan.newTraits.join(', ')+')':'')+(plan.horizontal?' · 가로형 명단: 기존 점수 열을 지원 참고 점수로 사용 · 전학 표시 '+plan.transferCount+'명은 편성 전 제외로 표시 · 숫자가 아닌 점수 '+plan.noteCount+'건은 메모로 보존 · 인식한 분리 '+plan.importedPairs.length+'쌍 / 분산 그룹 '+plan.importedGroups.length+'개. 원본의 나머지 규칙은 직접 확인하세요.'+(plan.warnings.length?' 확인 필요: '+plan.warnings.join(', '):''):'');
    $('rosterExcelDialog').showModal();
   }catch{toast('엑셀 파일을 읽지 못했습니다. 양식의 명단 시트와 파일 형식을 확인해 주세요.')}
  });
@@ -79,6 +157,7 @@ function installRosterExcel(){
   state.pairs=state.pairs.filter(p=>ids.has(p.a)&&ids.has(p.b));
   state.baskets.forEach(b=>b.members=b.members.filter(id=>ids.has(id)));
   state.twinGroups=normalizeTwinGroups(state.twinGroups,ids);
+  if(plan.horizontal){state.stressBalance=normalizeStressBalance({...state.stressBalance,enabled:true});state.pairs=uniquePairs([...state.pairs,...plan.importedPairs]);for(const group of plan.importedGroups){if(state.baskets.length>=40){toast('바구니 40개 제한으로 일부 그룹은 직접 확인해 주세요.');break}if(!state.baskets.some(b=>b.name===group.name&&b.members.length===group.members.length&&b.members.every(id=>group.members.includes(id))))state.baskets.push(group)}}
   searchQuery='';$('searchStudent').value='';rosterSelection=null;rosterExtraCells.clear();
   syncSourceFromRoster();invalidate();changeState();$('rosterExcelDialog').close();toast(plan.students.length+'명과 유의 사항을 적용했습니다.');
  });
