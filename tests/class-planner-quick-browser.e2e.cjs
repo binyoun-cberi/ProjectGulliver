@@ -54,3 +54,50 @@ test('통합 반편성: 기본 진입과 이전 주소, 저장 자료 보존', {
     await new Promise(resolve=>server.close(resolve));
   }
 });
+
+test('통합 작업 공간: 프리셋·큰 바구니·결과 요약을 데스크톱과 모바일에서 검토', {timeout:45000}, async()=>{
+ const {server,home}=await start();let browser;
+ try{
+  browser=await chromium.launch({args:['--no-sandbox'],...(process.env.CLASHEET_CHROME_CHANNEL?{channel:process.env.CLASHEET_CHROME_CHANNEL}:{})});
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(home+'/'+encodeURIComponent('반 편성 도우미.html'));
+  await page.locator('#openRosterCriteria').waitFor();
+  await page.evaluate(()=>{
+   state=defaultState();state.classCount=3;state.students=Array.from({length:12},(_,i)=>({id:'design'+i,name:'가상학생'+i,oldGrade:'5',oldClass:(i%3+1)+'반',number:String(i+1),gender:'',level:i===0?null:i%11,traits:[],fixed:0,note:''}));
+   state.stressBalance=normalizeStressBalance({enabled:true});
+   state.baskets=[{id:'large-group',name:'가상 그룹',mode:'spread',members:state.students.slice(0,9).map(s=>s.id)}];showTab('roster');
+  });
+  await page.locator('#openRosterCriteria').click();
+  assert.equal(await page.locator('#rosterAdvanced').evaluate(el=>el.open),true);
+  await page.locator('[data-balance-profile="score"]').click();
+  assert.equal(await page.locator('[data-balance-profile="score"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#plannerScoreWeights').evaluate(el=>el.open),false);
+  await page.locator('#plannerScoreWeights summary').click();
+  assert.equal(await page.locator('#plannerScoreWeights [data-stress-key="sum"]').isVisible(),true);
+  await page.locator('[data-tab="rules"]').click();
+  const basket=page.locator('[data-basket-drop="large-group"]');
+  assert.equal(await basket.locator('.basket-chip:visible').count(),6);
+  await basket.locator('[data-basket-toggle]').click();
+  assert.equal(await basket.locator('.basket-chip:visible').count(),9);
+  await basket.locator('[data-basket-toggle]').click();
+  assert.equal(await basket.locator('.basket-chip:visible').count(),6);
+  await page.evaluate(()=>{
+   state.candidates=[{assign:Object.fromEntries(state.students.map((s,i)=>[s.id,i%3+1])),target:[4,4,4],score:0}];
+   state.activeCandidate=0;showTab('results');
+  });
+  await page.locator('#plannerResultSummary').waitFor({state:'visible'});
+  assert.equal(await page.locator('#plannerResultSummary .planner-kpi').count(),6);
+  assert.equal(await page.locator('#plannerResultSummary .planner-room').count(),3);
+  assert.match(await page.locator('#plannerResultSummary').textContent(),/12명/);
+  assert.match(await page.locator('#plannerResultSummary').textContent(),/미입력 1명/);
+  assert.equal(await page.locator('#plannerAnalysisPanel').evaluate(el=>el.open),false);
+  await page.locator('#plannerAnalysisPanel summary').click();
+  assert.equal(await page.locator('#exportBalanceWorkbook').isVisible(),true);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#resultCompare').click();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
+  assert.equal(await page.locator('#resultGrid .assigned').count(),12);
+  assert.deepEqual(errors,[]);
+ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+});
