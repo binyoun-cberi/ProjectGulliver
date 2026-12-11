@@ -11,7 +11,7 @@ test('상한 합계를 1~2명 넘겨도 중단하지 않고 초과를 균등하�
 test('5인 바구니: 2·3·4·5개 반에 가장 적은 겹침으로 배정, 6번째 추가는 UI에서 차단',()=>{
  const list=pupils(10),soft=api.buildBasketPairs([],[{members:list.slice(0,5).map(s=>s.id)}]);
  for(const [k,min] of [[2,4],[3,2],[4,1],[5,0]]){const out=api.generateCandidates(list,[],k,[],seed(k),{},soft);assert.ok(out.candidates?.length,out.error);for(const c of out.candidates){checkHard(list,[],c,k);assert.equal(objective(list,c.assign,k,{},soft).total,min)}}
- assert.equal(api.basketMemberLimit({},3),5);assert.equal(api.basketMemberLimit({mode:'hard'},3),3);assert.equal(api.basketMemberLimit({mode:'spread'},3),100);
+ const memberLimit=vm.runInContext(html.slice(html.indexOf('function basketMemberLimit('),html.indexOf('function basketProblems('))+'\n basketMemberLimit',api);assert.equal(memberLimit({},3),5);assert.equal(memberLimit({mode:'hard'},3),3);assert.equal(memberLimit({mode:'spread'},3),100);
  assert.match(html,/if\(basket.members.length>=limit\)/);assert.match(html,/b.members.length>=limit\?'disabled'/);assert.ok(html.includes('${b.members.length} / ${limit}명'));
 });
 test('교사 고정으로 상한을 넘겨도 고정을 보존하고 추가 초과는 만들지 않는다',()=>{
