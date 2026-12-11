@@ -1,0 +1,29 @@
+name: Clasheet classroom design QA
+on:
+  pull_request:
+    paths:
+      - 'gulliver-app-shell.js'
+      - 'gulliver-design.css'
+      - 'workspace-home*'
+      - 'index.html'
+      - 'tools-catalog.js'
+      - 'tests/clasheet-classroom-design.test.cjs'
+      - '.github/workflows/clasheet-classroom-design.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright-core@1.55.1
+      - run: node --test tests/clasheet-classroom-design.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clasheet-classroom-design-preview
+          path: test-artifacts/classroom-*.png
+          if-no-files-found: ignore
+          retention-days: 7
