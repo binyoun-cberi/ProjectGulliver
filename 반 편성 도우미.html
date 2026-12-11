@@ -390,13 +390,13 @@
  <div class="merged-roster-hint no-print">기존 학년·반·번호·이름·성별·학습지표·유의 사항 제목을 포함한 엑셀 명단도 붙여넣을 수 있습니다.</div>
  <div class="roster-sheet-tools no-print"><div><strong>엑셀처럼 바로 입력</strong><span id="rosterRangeStatus">셀을 선택하거나 엑셀에서 여러 행을 붙여넣으세요.</span></div><button id="toggleTraitRemote" class="btn small" type="button" aria-controls="traitRemote" aria-expanded="true">편집 리모컨</button><div class="actions"><button id="rosterFillDown" class="btn small" type="button" disabled>아래로 채우기 (Ctrl+D)</button><button id="rosterUndo" class="btn small" type="button" disabled>되돌리기 (Ctrl+Z)</button></div></div><div class="table-wrap roster-sheet-wrap"><datalist id="rosterGenderOptions"><option value="남"><option value="여"></datalist><table class="student-table roster-sheet" aria-label="엑셀형 학생 명단 입력표"><thead id="rosterHead"></thead><tbody id="rosterBody"></tbody></table></div><div class="helper privacy-note">같은 반에 배정하면 안 되는 학생은 3단계에서 지정해 주세요.</div>
  <details id="rosterAdvanced" class="merged-details no-print"><summary>편성 조건 · 최대 인원·남녀 균형·중요도</summary><div class="merged-details-body">  <div class="setup-limit-box"><div class="section-head setup-subhead"><div><h3>유의 사항별 편성 조건</h3><p>반당 최대 인원을 정하고, 남녀를 고르게 나눌 항목을 선택하세요.</p></div></div><div id="capRules" class="table-wrap"></div></div>
-  <section class="allocation-preferences" aria-label="반 편성 중요도"><h3>반 편성 중요도</h3><p>0은 사용 안 함, 1은 기본, 5는 가장 중요하게 반영합니다. 개별 분리·쌍생아 관계와 교사 고정은 유지합니다.</p><div id="allocationWeightsSetup" class="allocation-weight-grid"></div></section>
+  <section class="allocation-preferences" aria-label="반 편성 중요도"><h3>반 편성 중요도</h3><p>0은 사용 안 함, 1은 기본, 5는 가장 중요하게 반영합니다. 개별 분리·쌍생아 관계와 교사 고정은 유지합니다.</p><div id="allocationWeightsSetup" class="allocation-weight-grid"></div><div id="stressBalanceSettings"></div></section>
   <div id="prioritySetupHint" class="setup-setting-hint">교사 우선 배치는 우측 상단 <button type="button" id="setupOpenSettings">설정</button>에서 선택할 수 있습니다.</div>
 </div></details>
 
  </section>
  <section id="view-preset" class="card hidden" aria-label="교사가 먼저 배치할 학생"><div class="section-head"><div><h2>교사가 먼저 학생 배치하기 <span id="presetCount" class="count-pill">0명 확정</span></h2><p>고정할 학생을 선택하세요.</p></div><div class="actions"><button id="undoPreset" class="btn" disabled>최근 배치 되돌리기</button><button id="clearPresets" class="btn danger">우선 배치 전체 해제</button><button id="fillRemaining" class="btn primary">남은 학생 자동 채우기</button></div></div><div id="presetStatus" class="helper"></div><div class="preset-workspace"><div class="preset-list"><div class="section-head"><h3>학생 찾아 배치하기</h3><span id="presetRemaining" class="count-pill">0명</span></div><input id="presetSearch" class="wide" aria-label="우선 배치 학생 검색" placeholder="이름 · 유의 사항 · 기존 반 검색"><div class="preset-filters"><label>배치 상태<select id="presetFilterStatus"><option value="free">미배치 학생</option><option value="all">모든 학생</option><option value="fixed">배치한 학생</option></select></label><label>기존 반<select id="presetFilterClass"></select></label><label>유의 사항<select id="presetFilterTrait"></select></label><label>정렬<select id="presetSort"><option value="name">이름순</option><option value="score">학습지표 높은순</option><option value="oldClass">기존 반·번호순</option></select></label></div><div class="preset-selection"><label><input type="checkbox" id="presetSelectAll"> 표시된 학생 선택</label><span id="presetVisibleCount" class="muted"></span></div><div id="presetUnassigned" class="preset-people"></div></div><div id="presetClassGrid" class="preset-classes"></div></div><div class="preset-batch"><strong id="presetSelectedCount" aria-live="polite">0명 선택</strong><label for="presetTarget">배치할 반</label><select id="presetTarget"></select><button id="assignSelected" class="btn primary" disabled>선택 학생 배치</button><button id="clearSelection" class="btn">선택 취소</button><button id="fillRemainingBottom" class="btn">남은 학생 자동 채우기</button></div><div id="presetFeedback" class="preset-feedback" role="status" aria-live="polite"></div></section>
- <section id="view-rules" class="card hidden" aria-label="반 편성 조건"><div class="section-head"><div><h2>같은 반 금지 바구니 <span id="basketCount" class="count-pill">0개</span></h2><p>바구니에 함께 넣은 학생은 서로 다른 반으로 배정됩니다.</p></div><div class="actions"><button id="addBasket" class="btn primary">+ 바구니 만들기</button></div></div>
+ <section id="view-rules" class="card hidden" aria-label="반 편성 조건"><div class="section-head"><div><h2>관계 · 분산 바구니 <span id="basketCount" class="count-pill">0개</span></h2><p>학생을 여러 바구니에 담고 필수 분리, 최대한 분리, 균등 분산을 지정하세요.</p></div><div class="actions"><button id="addBasket" class="btn primary">+ 바구니 만들기</button></div></div>
  <div id="basketNotice" class="helper">바구니에 학생을 넣거나 검색 목록에서 학생을 끌어다 놓으세요. 한 바구니의 학생 수는 편성할 반 수를 넘을 수 없습니다.</div>
  <div class="basket-zone"><div class="basket-source"><div class="basket-source-head"><strong>학생 찾기</strong><span>선택 또는 드래그</span></div><label class="field"><input id="basketSearch" type="search" placeholder="이름 · 기존 반 · 번호" aria-label="분리 학생 검색"></label><div id="basketSelected" class="basket-selected-label" aria-live="polite">학생을 선택해 바구니에 담으세요.</div><div id="basketPool" class="basket-pool"></div></div><div id="basketGrid" class="basket-grid"></div></div>
  <section class="twin-section" aria-label="쌍생아 배정 관계"><div class="section-head"><div><h2>쌍생아 관계 <span id="twinCount" class="count-pill">0묶음</span></h2><p>함께 태어난 학생을 연결하세요. 세쌍둥이는 세 쌍의 관계를 각각 정할 수 있습니다.</p></div><button id="addTwinGroup" class="btn soft" type="button">+ 쌍생아 묶음</button></div><div id="twinGroups" class="twin-grid"></div></section>
@@ -406,7 +406,7 @@
  <div class="result-layout-bar no-print"><div class="result-layout-picker" role="group" aria-label="반 편성표 배치 방식"><span>반 배치</span><button id="resultVertical" type="button" data-result-layout="vertical" aria-pressed="true">세로형</button><button id="resultCompare" type="button" data-result-layout="compare" aria-pressed="false">가로 비교형</button></div><label class="source-color-toggle"><input id="showSourceColors" type="checkbox" checked>기존 반 색상 표시</label><button id="toggleResultRemote" class="btn small" type="button" aria-controls="traitRemote" aria-expanded="true">색상 · 편집 리모컨</button><span id="resultLayoutHint" class="result-layout-hint">반을 세로로 펼쳐 봅니다.</span></div>
  <div id="sourceColorLegend" class="source-color-legend no-print" aria-label="기존 반별 색상 범례" hidden></div>
  <div class="move-guide no-print"><span>번호·손잡이를 잡아 다른 반으로 옮기세요. 번호를 누른 뒤 대상 반의 「여기로 이동」이나 리모컨으로도 이동할 수 있습니다.</span><button id="undoMove" class="btn small" disabled>마지막 이동 되돌리기</button></div><div id="moveSelection" class="move-selection no-print" aria-live="polite"></div><div id="movePreview" class="move-preview no-print" aria-live="polite"></div><div id="moveHistoryResult" class="move-history" aria-live="polite"></div>
- <section id="plannerDiagnosticReport" class="planner-diagnostics no-print" aria-label="반 편성 조건 충돌 점검" aria-live="polite" hidden></section><div id="resultMessage" class="helper result-help">먼저 학생 명단을 작성한 다음 자동 편성하기를 눌러 주세요. 결과에서 학생의 반을 직접 바꾸거나 다른 편성안을 선택할 수도 있습니다.</div><div id="alternatives" class="alternatives"></div><details id="savedPlanPanel" class="saved-plan-panel no-print"><summary>편성안 보관함 · 저장하고 비교하기</summary><div class="saved-plan-content"><p class="saved-plan-intro">협의 중인 반 편성안을 별도로 보관하고 이전 배정과 비교·복원할 수 있습니다. 이름과 배정 정보만 기존 브라우저/JSON 백업에 보관됩니다.</p><div class="saved-plan-savebar"><input id="savedPlanName" type="text" maxlength="48" placeholder="예: 1차 협의안" aria-label="보관할 편성안 이름"><button id="saveCurrentPlan" type="button" class="btn primary">현재 편성안 보관</button><span id="savedPlanCounter" class="saved-plan-counter"></span></div><div id="savedPlansList" aria-live="polite"></div><div id="savedPlanComparison" class="saved-plan-comparison" aria-live="polite" hidden></div></div></details><div id="validation"></div><div id="report"></div><div id="resultGrid" class="result-grid" data-layout="vertical" aria-label="반별 편성 학생 목록"></div><section id="resultPrintSheet" aria-label="인쇄용 반 편성표"></section><div class="helper result-help">최종 확정 전에 반별 구성을 확인하세요.</div></section>
+ <section id="plannerDiagnosticReport" class="planner-diagnostics no-print" aria-label="반 편성 조건 충돌 점검" aria-live="polite" hidden></section><div id="resultMessage" class="helper result-help">먼저 학생 명단을 작성한 다음 자동 편성하기를 눌러 주세요. 결과에서 학생의 반을 직접 바꾸거나 다른 편성안을 선택할 수도 있습니다.</div><div id="alternatives" class="alternatives"></div><details id="savedPlanPanel" class="saved-plan-panel no-print"><summary>편성안 보관함 · 저장하고 비교하기</summary><div class="saved-plan-content"><p class="saved-plan-intro">협의 중인 반 편성안을 별도로 보관하고 이전 배정과 비교·복원할 수 있습니다. 이름과 배정 정보만 기존 브라우저/JSON 백업에 보관됩니다.</p><div class="saved-plan-savebar"><input id="savedPlanName" type="text" maxlength="48" placeholder="예: 1차 협의안" aria-label="보관할 편성안 이름"><button id="saveCurrentPlan" type="button" class="btn primary">현재 편성안 보관</button><span id="savedPlanCounter" class="saved-plan-counter"></span></div><div id="savedPlansList" aria-live="polite"></div><div id="savedPlanComparison" class="saved-plan-comparison" aria-live="polite" hidden></div></div></details><div id="validation"></div><div id="report"></div><div id="balanceReport" class="no-print"></div><div id="resultGrid" class="result-grid" data-layout="vertical" aria-label="반별 편성 학생 목록"></div><section id="resultPrintSheet" aria-label="인쇄용 반 편성표"></section><div class="helper result-help">최종 확정 전에 반별 구성을 확인하세요.</div></section>
  
  <div class="foot">학생 정보는 이 기기에 저장됩니다. 공동 PC에서는 사용 후 자료를 정리해 주세요. 자세한 내용은 상단 도움말에서 확인할 수 있습니다.</div>
 </main>
@@ -499,7 +499,7 @@ function normalizeBaskets(value,validIds){
    if(seen.has(id))id='basket-'+(index+1)+'-'+id;
    seen.add(id);
    const members=[...new Set((Array.isArray(x.members)?x.members:[]).map(String).filter(v=>validIds.has(v)))].slice(0,1000);
-   return {id,name:String(x.name||'분리 바구니 '+(index+1)).trim().slice(0,40),members};
+   return {id,name:String(x.name||'분리 바구니 '+(index+1)).trim().slice(0,40),members,...(['hard','spread'].includes(x.mode)?{mode:x.mode}:{})};
  });
 }
 function buildBasketPairs(pairs,baskets){
@@ -512,6 +512,7 @@ function buildBasketPairs(pairs,baskets){
  }
  for(const p of pairs||[])if(p)add(p.a,p.b);
  for(const basket of baskets||[]){
+   if(basket.mode==='spread'||basket.mode==='hard')continue;
    const ids=[...new Set(basket.members||[])];
    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)add(ids[i],ids[j]);
  }
@@ -519,10 +520,11 @@ function buildBasketPairs(pairs,baskets){
 }
 /* SEPARATION_BASKETS_END */
 function activeStudents(){return allocationStudents(state.students,state.teacherPriorityOn)}
-function hardSeparationPairs(){return [...state.pairs,...twinRelations(state.twinGroups).apart]}
+function hardBasketPairs(baskets){return buildBasketPairs([],baskets.filter(b=>b.mode==='hard').map(b=>({...b,mode:undefined})))}
+function hardSeparationPairs(){return [...state.pairs,...hardBasketPairs(state.baskets),...twinRelations(state.twinGroups).apart]}
 function effectivePairs(){return [...allocationPairs(state.students,hardSeparationPairs()),...allocationSoftPairs(state.students,buildBasketPairs([],state.baskets))]}
 function basketProblems(baskets=state.baskets,k=state.classCount){
- return baskets.filter(b=>b.members.length>5).map(b=>'「'+b.name+'」에는 최대 5명까지 담을 수 있습니다.');
+ return baskets.filter(b=>b.members.length>(b.mode==='spread'?100:b.mode==='hard'?k:5)).map(b=>'「'+b.name+'」에는 최대 '+(b.mode==='spread'?100:b.mode==='hard'?k:5)+'명까지 담을 수 있습니다.');
 }
 /* STAGE_ZERO_START: automatic slots, non-destructive roster reconciliation, gender targets. */
 function stageZeroRoom(v){
@@ -631,7 +633,7 @@ function studentNameStyle(value){
  return color?'--student-name-bg:'+color+';background-color:'+color+';color:'+nameColorTextColor(color)+';':'';
 }
 /* STUDENT_NAME_COLORS_END */
-function defaultState(){return {version:6,overviewMode:'class',overviewScope:'source',grade:'6',classCount:3,resultLayout:'vertical',sourceGrade:'5',sourceClassCount:3,sourceClasses:stageZeroRows([],3),setupCompleted:false,teacherPriorityOn:false,traits:[...DEFAULT_TRAITS],allocationWeights:normalizeAllocationWeights(),traitGenderBalance:[],showSourceColors:true,capRules:{},teacherNames:{},baskets:[],twinGroups:[],students:[],pairs:[],candidates:[],savedPlans:[],activeCandidate:0}}
+function defaultState(){return {version:6,overviewMode:'class',overviewScope:'source',grade:'6',classCount:3,resultLayout:'vertical',sourceGrade:'5',sourceClassCount:3,sourceClasses:stageZeroRows([],3),setupCompleted:false,teacherPriorityOn:false,traits:[...DEFAULT_TRAITS],allocationWeights:normalizeAllocationWeights(),stressBalance:normalizeStressBalance(),traitGenderBalance:[],showSourceColors:true,capRules:{},teacherNames:{},baskets:[],twinGroups:[],students:[],pairs:[],candidates:[],savedPlans:[],activeCandidate:0}}
 function parseStudyScore(v,legacy=false){if(v===null||v===undefined||String(v).trim()==='')return null;const n=Number(v);return !Number.isFinite(n)||n<0||n>1e9||(legacy&&n===0)?null:Math.round((n+Number.EPSILON)*100)/100}
 function hasStudyScore(s){return Number.isFinite(s.level)&&s.level>=0}
 function studyText(v){return Number.isFinite(v)?v.toFixed(2):'미입력'}
@@ -663,7 +665,7 @@ function normalize(raw){
  const candidates=(Number(raw.version||1)>=5&&Array.isArray(raw.candidates)?raw.candidates:[]).slice(0,3)
   .filter(c=>c&&c.assign&&typeof c.assign==='object'&&uniqueStudents.filter(st=>studentTransferTiming(st)!=='before').every(st=>Number.isInteger(Number(c.assign[st.id]))&&Number(c.assign[st.id])>=1&&Number(c.assign[st.id])<=count))
   .map(c=>({assign:Object.fromEntries(uniqueStudents.filter(st=>studentTransferTiming(st)!=='before').map(st=>[st.id,Number(c.assign[st.id])])),target:Array.from({length:count},(_,i)=>Number(c.target?.[i])||Math.floor(uniqueStudents.filter(st=>studentTransferTiming(st)!=='before').length/count)),score:Number(c.score)||0})).filter(c=>!twinAssignmentProblems(twinGroups,c.assign).length);
- return {...base,traitGenderBalance:[...new Set((Array.isArray(raw.traitGenderBalance)?raw.traitGenderBalance:[]).filter(tag=>traits.includes(tag)))],allocationWeights:normalizeAllocationWeights(raw.allocationWeights),showSourceColors:raw.showSourceColors!==false,overviewMode:raw.overviewMode==='trait'?'trait':'class',overviewScope:raw.overviewScope==='result'?'result':'source',grade:String(raw.grade??'6').slice(0,12),classCount:count,resultLayout:raw.resultLayout==='compare'?'compare':'vertical',sourceGrade,sourceClassCount:countSource,sourceClasses,setupCompleted,teacherPriorityOn,traits,capRules,teacherNames,baskets,twinGroups,students:uniqueStudents,pairs:uniquePairs(pairs),candidates,savedPlans:normalizePlannerSavedPlans(raw.savedPlans),activeCandidate:Math.max(0,Math.min(candidates.length-1,Number(raw.activeCandidate)||0))};
+ return {...base,traitGenderBalance:[...new Set((Array.isArray(raw.traitGenderBalance)?raw.traitGenderBalance:[]).filter(tag=>traits.includes(tag)))],allocationWeights:normalizeAllocationWeights(raw.allocationWeights),stressBalance:normalizeStressBalance(raw.stressBalance),showSourceColors:raw.showSourceColors!==false,overviewMode:raw.overviewMode==='trait'?'trait':'class',overviewScope:raw.overviewScope==='result'?'result':'source',grade:String(raw.grade??'6').slice(0,12),classCount:count,resultLayout:raw.resultLayout==='compare'?'compare':'vertical',sourceGrade,sourceClassCount:countSource,sourceClasses,setupCompleted,teacherPriorityOn,traits,capRules,teacherNames,baskets,twinGroups,students:uniqueStudents,pairs:uniquePairs(pairs),candidates,savedPlans:normalizePlannerSavedPlans(raw.savedPlans),activeCandidate:Math.max(0,Math.min(candidates.length-1,Number(raw.activeCandidate)||0))};
 }
 function loadState(){try{return normalize(JSON.parse(localStorage.getItem(STORAGE_KEY)))}catch(e){return defaultState()}}
 function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}}
@@ -894,14 +896,14 @@ function rosterPaintSelection(){
  $('rosterFillDown').disabled=count<2||rosterExtraCells.size>0;
 }
 function rosterSaveUndo(){
- rosterUndoStack.push({pairs:JSON.parse(JSON.stringify(state.pairs||[])),baskets:JSON.parse(JSON.stringify(state.baskets||[])),students:state.students.map(s=>({...s,traits:[...s.traits]})),traits:[...state.traits],grade:state.grade,sourceGrade:state.sourceGrade,sourceClassCount:state.sourceClassCount,sourceClasses:(state.sourceClasses||[]).map(r=>({...r})),setupCompleted:state.setupCompleted,twinGroups:JSON.parse(JSON.stringify(state.twinGroups||[]))});
+ rosterUndoStack.push({pairs:JSON.parse(JSON.stringify(state.pairs||[])),baskets:JSON.parse(JSON.stringify(state.baskets||[])),students:state.students.map(s=>({...s,traits:[...s.traits]})),traits:[...state.traits],grade:state.grade,sourceGrade:state.sourceGrade,sourceClassCount:state.sourceClassCount,sourceClasses:(state.sourceClasses||[]).map(r=>({...r})),setupCompleted:state.setupCompleted,stressBalance:{...state.stressBalance},twinGroups:JSON.parse(JSON.stringify(state.twinGroups||[]))});
  if(rosterUndoStack.length>20)rosterUndoStack.shift();
  $('rosterUndo').disabled=false;
 }
 function rosterUndo(){
  const old=rosterUndoStack.pop();
  if(!old){toast('되돌릴 입력 내역이 없습니다.');return}
- state.students=old.students;state.traits=old.traits;if(old.pairs)state.pairs=old.pairs;if(old.baskets)state.baskets=old.baskets;if(old.twinGroups)state.twinGroups=old.twinGroups;if(old.sourceClasses){if(old.grade)state.grade=old.grade;state.sourceClasses=old.sourceClasses;state.sourceClassCount=old.sourceClassCount;state.sourceGrade=old.sourceGrade;state.setupCompleted=old.setupCompleted;}
+ state.students=old.students;state.traits=old.traits;if(old.stressBalance)state.stressBalance=normalizeStressBalance(old.stressBalance);if(old.pairs)state.pairs=old.pairs;if(old.baskets)state.baskets=old.baskets;if(old.twinGroups)state.twinGroups=old.twinGroups;if(old.sourceClasses){if(old.grade)state.grade=old.grade;state.sourceClasses=old.sourceClasses;state.sourceClassCount=old.sourceClassCount;state.sourceGrade=old.sourceGrade;state.setupCompleted=old.setupCompleted;}
  invalidate();changeState();$('rosterUndo').disabled=!rosterUndoStack.length;toast('마지막 명단 수정을 되돌렸습니다.');
 }
 function rosterColumnValue(student,col){
@@ -999,7 +1001,7 @@ function setupPastePlan(text,startRow,startColumn,rows){
 /* ROSTER_SHEET_END */
 function renderRoster(){
 
-  $('rosterHead').innerHTML='<tr>'+ROSTER_COLUMNS.map((key,i)=>'<th data-roster-header="'+key+'" tabindex="0" title="'+['기존 학년','기존 반','기존 번호','이름','성별','학습지표','유의 사항'][i]+' 열 선택">'+['기존 학년','기존 반','기존 번호','이름','성별','학습지표','유의 사항'][i]+'</th>').join('')+'</tr>';
+  $('rosterHead').innerHTML='<tr>'+ROSTER_COLUMNS.map((key,i)=>'<th data-roster-header="'+key+'" tabindex="0" title="'+['기존 학년','기존 반','기존 번호','이름','성별',state.stressBalance.enabled?'지원 참고 점수':'학습지표','유의 사항'][i]+' 열 선택">'+['기존 학년','기존 반','기존 번호','이름','성별',state.stressBalance.enabled?'지원 참고 점수':'학습지표','유의 사항'][i]+'</th>').join('')+'</tr>';
   $('rosterGenderSummary').innerHTML=rosterGenderCheck();
   const visible=state.students.filter(st=>!searchQuery||[st.oldGrade,st.oldClass,st.name,st.number].join(' ').toLowerCase().includes(searchQuery));
   if(!state.students.length)visible.push(newRosterStudent([],state.sourceGrade,'roster-new-row'));
@@ -1009,7 +1011,7 @@ function renderRoster(){
     <td data-roster-cell="number"><input data-key="number" inputmode="numeric" value="${escapeHtml(st.number)}" aria-label="${escapeHtml(st.name||'학생')} 기존 번호" placeholder="1"></td>
     <td data-roster-cell="name" style="${studentNameStyle(st.color)}"><div class="inline"><input data-key="name" value="${escapeHtml(st.name)}" aria-label="학생 이름" placeholder="이름" style="min-width:78px;max-width:150px">${st.id==='roster-new-row'?'':`<button class="btn ghost danger small student-delete" data-remove="${escapeHtml(st.id)}" aria-label="${escapeHtml(st.name)} 삭제">×</button>`}</div></td>
     <td data-roster-cell="gender"><input data-key="gender" list="rosterGenderOptions" value="${escapeHtml(st.gender)}" placeholder="남 / 여" aria-label="${escapeHtml(st.name)} 성별" autocomplete="off"></td>
-    <td data-roster-cell="level"><input class="score-input" data-key="level" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="${hasStudyScore(st)?studyText(st.level):''}" aria-label="${escapeHtml(st.name)} 학습지표, 소수점 둘째 자리"></td>
+    <td data-roster-cell="level"><input class="score-input" data-key="level" type="number" min="0" ${state.stressBalance.enabled?'max="10"':''} step="0.01" inputmode="decimal" placeholder="0.00" value="${hasStudyScore(st)?studyText(st.level):''}" aria-label="${escapeHtml(st.name)} ${state.stressBalance.enabled?'지원 참고 점수':'학습지표'}, 소수점 둘째 자리"></td>
     <td class="notice-cell" data-roster-cell="traits" tabindex="0" aria-label="${escapeHtml(st.name||'학생')} 유의 사항 · 항목 놓기">${renderStudentTraits(st)}</td></tr>`).join(''):`<tr><td colspan="7" class="empty"><b>${state.students.length?'검색 결과가 없습니다.':'등록된 학생이 없습니다.'}</b>${state.students.length?'검색어를 바꿔 주세요.' : '「+ 학생 추가」로 시작하세요.'}</td></tr>`;
   rosterPaintFormats();rosterPaintSelection();renderTraitRemote();$('rosterUndo').disabled=!rosterUndoStack.length;
 }
@@ -1101,7 +1103,8 @@ function addBasketMember(basketId,studentId){
   const basket=state.baskets.find(b=>b.id===basketId),student=findStudent(studentId);
   if(!basket||!student)return false;
   if(basket.members.includes(studentId)){toast('이미 이 바구니에 들어 있는 학생입니다.');return false}
-  if(basket.members.length>=5){toast('한 바구니에 최대 5명까지 담을 수 있습니다.');return false}
+  const limit=basket.mode==='spread'?100:basket.mode==='hard'?state.classCount:5;
+  if(basket.members.length>=limit){toast('한 바구니에 최대 '+limit+'명까지 담을 수 있습니다.');return false}
   basket.members.push(studentId);invalidate();changeState();
   toast('「'+basket.name+'」에 '+student.name+' 학생을 추가했습니다.');return true;
 }
@@ -1111,7 +1114,7 @@ function renderBaskets(){
   const errors=basketProblems();
   $('basketNotice').className=errors.length?'alert':'helper';
   $('basketNotice').textContent=errors.length?errors.join(' / '):
-    state.baskets.length+'개 바구니 · '+'같은 바구니에는 최대 5명까지 담을 수 있습니다. 여러 바구니에 같은 학생을 넣을 수도 있습니다.';
+    state.baskets.length+'개 바구니 · '+'필수 분리 · 최대한 분리 · 균등 분산 중 선택하세요. 같은 학생을 여러 바구니에 담을 수 있습니다.';
   const q=($('basketSearch').value||'').trim().toLowerCase();
   const pupils=state.students.filter(st=>[st.name,st.oldGrade,st.oldClass,st.number].join(' ').toLowerCase().includes(q));
   const shown=pupils.slice(0,100);
@@ -1120,11 +1123,12 @@ function renderBaskets(){
   const chosen=findStudent(selectedBasketStudentId);$('basketSelected').textContent=chosen?'선택됨: '+studentTitle(chosen)+' · 연결할 관계의 버튼을 누르세요.':'학생을 선택하거나 바구니·쌍생아·개별 분리로 끌어 놓으세요.';
   if(pupils.length>shown.length)$('basketPool').insertAdjacentHTML('beforeend','<div class="helper">100명만 표시했습니다. 검색하여 학생을 찾으세요.</div>');
   $('basketGrid').innerHTML=state.baskets.map((b,i)=>{
-    return `<div class="basket-card ${b.members.length>5?'basket-over':''}" data-basket-drop="${escapeHtml(b.id)}" aria-label="${escapeHtml(b.name)}">
+    const limit=b.mode==='spread'?100:b.mode==='hard'?state.classCount:5;
+    return `<div class="basket-card ${b.members.length>limit?'basket-over':''}" data-basket-drop="${escapeHtml(b.id)}" aria-label="${escapeHtml(b.name)}">
       <div class="basket-head"><input data-basket-name="${escapeHtml(b.id)}" aria-label="${i+1}번 바구니 이름" maxlength="40" value="${escapeHtml(b.name)}"><button type="button" class="btn ghost danger small" data-basket-remove="${escapeHtml(b.id)}" title="바구니 삭제">삭제</button></div>
-      <div class="basket-info"><span class="basket-count-pill">${b.members.length} / 5명</span><span>서로 다른 반으로 편성</span></div>
+      <div class="basket-info"><span class="basket-count-pill">${b.members.length} / ${limit}명</span><select data-basket-mode="${escapeHtml(b.id)}" aria-label="${i+1}번 바구니 규칙"><option value="prefer" ${!b.mode?'selected':''}>최대한 분리</option><option value="hard" ${b.mode==='hard'?'selected':''}>필수 분리</option><option value="spread" ${b.mode==='spread'?'selected':''}>균등 분산</option></select></div>
       <div class="basket-members">${b.members.map(id=>{const st=findStudent(id);if(!st)return '';return `<div class="basket-chip" draggable="true" data-drag-student="${escapeHtml(st.id)}"><div><b>${escapeHtml(st.name)}</b><small>${escapeHtml(st.oldClass||'기존 반 미입력')}${st.number?' · '+escapeHtml(st.number)+'번':''}</small></div><button type="button" data-basket-unpin="${escapeHtml(b.id)}" data-student-id="${escapeHtml(st.id)}" aria-label="${escapeHtml(st.name)} 바구니에서 빼기">×</button></div>`}).join('')||'<div class="basket-empty">학생 카드를 여기로 끌어 놓으세요</div>'}</div>
-      <button type="button" class="btn basket-place-btn" data-basket-add-selected="${escapeHtml(b.id)}" ${!selectedBasketStudentId||b.members.includes(selectedBasketStudentId)||b.members.length>=5?'disabled':''}>+ 선택한 학생 담기</button>
+      <button type="button" class="btn basket-place-btn" data-basket-add-selected="${escapeHtml(b.id)}" ${!selectedBasketStudentId||b.members.includes(selectedBasketStudentId)||b.members.length>=limit?'disabled':''}>+ 선택한 학생 담기</button>
     </div>`;
   }).join('')||'<div class="basket-empty">아직 바구니가 없습니다. 「+ 바구니 만들기」를 누르세요.</div>';
   renderRulesRemoteControls();
@@ -1157,6 +1161,37 @@ function normalizeAllocationWeights(value={}){
  const raw=value&&typeof value==='object'?value:{};
  return Object.fromEntries(['oldClass','basket','learning','gender'].map(key=>[key,typeof raw[key]==='number'&&Number.isFinite(raw[key])?Math.max(0,Math.min(5,Math.round(raw[key]))):1]));
 }
+function normalizeStressBalance(value={}){
+ const v=value&&typeof value==='object'?value:{};
+ const weight=(n,d)=>typeof n==='number'&&Number.isFinite(n)?Math.max(0,Math.min(5,Math.round(n))):d;
+ const bound=(n,d)=>typeof n==='number'&&Number.isFinite(n)?Math.max(0,Math.min(10,Math.round(n))):d;
+ const min=bound(v.min,9),max=bound(v.max,10);
+ return {enabled:v.enabled===true,sum:weight(v.sum,5),high:weight(v.high,5),zero:weight(v.zero,4),custom:weight(v.custom,0),min:Math.min(min,max),max:Math.max(min,max)};
+}
+function stressRoomStats(students,assign,k,settings={}){
+ const w=normalizeStressBalance(settings),rows=Array.from({length:k},()=>({total:0,sum:0,high:0,zero:0,custom:0,missing:0}));
+ for(const s of students){const row=rows[assign[s.id]-1];if(!row)continue;row.total++;
+  const n=s.level;if(!Number.isFinite(n)||n<0||n>10){row.missing++;continue}
+  row.sum+=n;if(n>=9)row.high++;if(n===0)row.zero++;if(n>=w.min&&n<=w.max)row.custom++;
+ }
+ return rows;
+}
+function extraBalanceLoss(students,assign,k,weights={}){
+ let loss=0;const w=normalizeStressBalance(weights.stressBalance);
+ if(w.enabled){
+  const rows=stressRoomStats(students,assign,k,w);
+  for(const [key,mult] of [['sum',w.sum],['high',w.high],['zero',w.zero],['custom',w.custom],['missing',1]]){
+   const avg=rows.reduce((n,r)=>n+r[key],0)/k;
+   for(const row of rows)loss+=(key==='sum'?0.35:18)*mult*(row[key]-avg)**2;
+  }
+ }
+ const groups=Array.isArray(weights.balanceGroups)?weights.balanceGroups:[];
+ const groupWeight=normalizeAllocationWeights(weights).basket;
+ for(const group of groups){const counts=Array(k).fill(0);for(const id of new Set(group.members||[])){const i=assign[id]-1;if(i>=0&&i<k)counts[i]++}
+  const avg=counts.reduce((a,b)=>a+b,0)/k;for(const n of counts)loss+=18*groupWeight*(n-avg)**2;
+ }
+ return loss;
+}
 function traitGenderBalanceLoss(students,assign,k,tags,target){
  const selected=[...new Set(Array.isArray(tags)?tags:[])];if(!selected.length)return 0;
  const counts=Array.from({length:k},()=>Object.fromEntries(selected.map(t=>[t,{남:0,여:0}]))),totals=Object.fromEntries(selected.map(t=>[t,{남:0,여:0}]));
@@ -1184,14 +1219,14 @@ function calcScore(students,assign,k,traits,target,weights={}){
   for(let j=0;j<k;j++){
     const t=target[j]||N/k;loss+=85*Math.pow((count[j]-t),2)/Math.max(1,t);
     loss+=18*w.gender*Math.pow((girls[j]-boys[j])-(totals.girls-totals.boys)/k,2);
-    if(totals.levelN){
+    if(totals.levelN&&!weights.stressBalance?.enabled){
       loss+=12*w.learning*Math.pow((scoreSum[j]-avg*scoreN[j])/(deviation*Math.sqrt(Math.max(1,scoreN[j]))),2);
       loss+=4*w.learning*Math.pow(scoreN[j]-totals.levelN*t/N,2)/Math.max(1,totals.levelN/k);
     }
     for(const trait of traits){const total=totals.traits[trait];if(total)loss+=12*Math.pow(traitCounts[j][trait]-total*t/N,2)/Math.max(1,total/k)}
     for(const old of Object.keys(totals.old)){const total=totals.old[old];if(total)loss+=8*w.oldClass*Math.pow((oldCounts[j][old]||0)-total*t/N,2)/Math.max(1,total/k)}
   }
-  return loss+traitGenderBalanceLoss(students,assign,k,(weights.traitGenderBalance||[]).filter(t=>traits.includes(t)),target);
+  return loss+extraBalanceLoss(students,assign,k,weights)+traitGenderBalanceLoss(students,assign,k,(weights.traitGenderBalance||[]).filter(t=>traits.includes(t)),target);
 }
 /* Highest first, then class 1…k, k…1, preserving equal scores' roster order. */
 function snakeOrder(students){
@@ -1591,6 +1626,27 @@ function polishGenderGap(students,pairs,k,traits,caps,softPairs,candidate,weight
  }
  return changed?{...candidate,assign,score:quality}:candidate;
 }
+function polishExtraBalance(students,pairs,k,traits,caps,softPairs,candidate,random,weights){
+ const assign={...candidate.assign},free=students.filter(s=>!s.fixed),neighbors=makeNeighborMap(students,pairs);
+ let baseline=preferencePenalty(students,assign,k,caps,softPairs,weights);
+ let score=calcScore(students,assign,k,traits,candidate.target,weights);
+ const budget=students.length>350?1200:students.length>180?2500:6500;
+ if(free.length<2)return candidate;
+ for(let t=0;t<budget;t++){
+  const a=free[Math.floor(random()*free.length)],b=free[Math.floor(random()*free.length)];
+  const ca=assign[a.id],cb=assign[b.id];if(ca===cb)continue;
+  assign[a.id]=cb;assign[b.id]=ca;
+  if(canEnter(a.id,cb,assign,neighbors)&&canEnter(b.id,ca,assign,neighbors)){
+   const p=preferencePenalty(students,assign,k,caps,softPairs,weights);
+   if(p.total<=baseline.total&&p.square<=baseline.square){
+    const next=calcScore(students,assign,k,traits,candidate.target,weights);
+    if(next+1e-8<score){score=next;baseline=p;continue}
+   }
+  }
+  assign[a.id]=ca;assign[b.id]=cb;
+ }
+ return {...candidate,assign,score,preference:preferencePenalty(students,assign,k,caps,softPairs,weights)};
+}
 function generateCandidates(students,pairs,k,traits,random=Math.random,capRules={},softPairs=[],weights={}){
   if(!students.length)return {error:'학생 명단을 먼저 입력해 주세요.'};
   if(students.some(s=>!s.name.trim()))return {error:'이름이 비어 있는 학생이 있습니다. 이름을 모두 입력해 주세요.'};
@@ -1620,7 +1676,8 @@ function generateCandidates(students,pairs,k,traits,random=Math.random,capRules=
   if((weights.traitGenderBalance||[]).length)for(let i=0;i<solutions.length;i++)solutions[i]=polishTraitGenderBalance(students,pairs,k,traits,capRules,softPairs,solutions[i],weights);
   let genderImproved=false;
   for(let i=0;i<solutions.length;i++){const next=polishGenderGap(students,pairs,k,traits,capRules,softPairs,solutions[i],weights);genderImproved=genderImproved||next!==solutions[i];solutions[i]=next;}
-  if(genderImproved||Object.values(normalizeAllocationWeights(weights)).some(n=>n!==1)||(weights.traitGenderBalance||[]).length)solutions.sort((a,b)=>a.score-b.score);
+  if(weights.stressBalance?.enabled||weights.balanceGroups?.length){for(let i=0;i<solutions.length;i++)solutions[i]=polishExtraBalance(students,pairs,k,traits,capRules,softPairs,solutions[i],random,weights);solutions.sort((a,b)=>a.preference.total-b.preference.total||a.preference.square-b.preference.square||a.score-b.score);}
+  else if(genderImproved||Object.values(normalizeAllocationWeights(weights)).some(n=>n!==1)||(weights.traitGenderBalance||[]).length)solutions.sort((a,b)=>a.score-b.score);
   return {candidates:solutions,successes:solutions.length};
 }
 /* ENGINE_END */
@@ -1724,7 +1781,7 @@ function renderResultOverview(){
  }).join('')+'</div>';
 }
 function renderResults(){
-  renderSavedPlanPanel();renderPlannerDiagnostics();placeStageOverview();renderResultOverview();
+  renderSavedPlanPanel();renderPlannerDiagnostics();placeStageOverview();renderResultOverview();renderBalanceReport();
   const has=state.candidates.length>0;renderSourceColorLegend();
   $('exportCsv').disabled=!has;$('print').disabled=!has;$('copyResultExcel').disabled=!has;
   $('resultVertical').setAttribute('aria-pressed',String(state.resultLayout!=='compare'));
@@ -1745,10 +1802,10 @@ function renderResults(){
   const diff=Math.max(...totals)-Math.min(...totals);
   const over=diff>2?`반별 인원 차이가 ${diff}명입니다. 편성 결과를 직접 검토하세요.`: `반별 인원 차이 ${diff}명 · 지정한 배정 조건 충족`;
   $('validation').innerHTML=violations.length?`<div class="alert"><b>분리 조건 위반 ${violations.length}건</b><div>${violations.map(escapeHtml).join('<br>')}</div></div>`:`<div class="success">${escapeHtml(over)}${duplicateNames().length?' · 동명이인이 있어 기존 반과 번호를 함께 확인하세요.':''}</div>`;
-  $('report').innerHTML=`<div class="report"><table><thead><tr><th>반</th><th>전체</th><th>남</th><th>여</th><th>성별 미입력</th><th>다문화</th><th>특수</th><th>학습지표 평균</th></tr></thead><tbody>${counts.map((d,i)=>`<tr><td>${escapeHtml(displayClass(i+1))}</td><td>${d.total}명</td><td>${d.boys}명</td><td>${d.girls}명</td><td>${d.total-d.boys-d.girls}명</td><td>${d.traitCounts['다문화']||0}명</td><td>${d.traitCounts['특수']||0}명</td><td>${d.levelN?(d.levelSum/d.levelN).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div><div class="legend">${state.traits.filter(t=>counts.some(d=>d.traitCounts[t]>0)||Number.isInteger(state.capRules[t])).map(t=>`<span>${escapeHtml(t)}${Number.isInteger(state.capRules[t])?' (반당 최대 '+state.capRules[t]+'명)':''}: ${counts.map((d,i)=>`${i+1}반 ${d.traitCounts[t]}`).join(' / ')}</span>`).join('')}</div>`;
+  $('report').innerHTML=`<div class="report"><table><thead><tr><th>반</th><th>전체</th><th>남</th><th>여</th><th>성별 미입력</th><th>다문화</th><th>특수</th><th>${state.stressBalance.enabled?'지원 점수 평균':'학습지표 평균'}</th></tr></thead><tbody>${counts.map((d,i)=>`<tr><td>${escapeHtml(displayClass(i+1))}</td><td>${d.total}명</td><td>${d.boys}명</td><td>${d.girls}명</td><td>${d.total-d.boys-d.girls}명</td><td>${d.traitCounts['다문화']||0}명</td><td>${d.traitCounts['특수']||0}명</td><td>${d.levelN?(d.levelSum/d.levelN).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div><div class="legend">${state.traits.filter(t=>counts.some(d=>d.traitCounts[t]>0)||Number.isInteger(state.capRules[t])).map(t=>`<span>${escapeHtml(t)}${Number.isInteger(state.capRules[t])?' (반당 최대 '+state.capRules[t]+'명)':''}: ${counts.map((d,i)=>`${i+1}반 ${d.traitCounts[t]}`).join(' / ')}</span>`).join('')}</div>`;
   $('resultGrid').innerHTML=counts.map((d,index)=>{
     const c=index+1;const pupils=state.students.filter(s=>selected.assign[s.id]===c).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-    return `<div class="class-card" data-drop-class="${c}" aria-label="${escapeHtml(displayClass(c))} 학생 이동 대상"><div class="class-top"><h3>${escapeHtml(displayClass(c))}<small>${d.total}명</small></h3><div class="class-metrics">${state.teacherNames[c]?'담당 '+escapeHtml(state.teacherNames[c])+' · ':''}교사 우선 배치 ${state.teacherPriorityOn?pupils.filter(st=>st.fixed).length:0}명 · 남 ${d.boys} · 여 ${d.girls} · 학습지표 ${d.levelN?(d.levelSum/d.levelN).toFixed(2):'미입력'}</div>${renderReviewCardChips(d)}</div><div class="class-body">${pupils.map((s,i)=>renderResultStudent(s,i+1,c)).join('')||'<div class="empty">학생 없음</div>'}</div><div class="class-drop no-print"><button type="button" class="btn" data-drop-button="${c}" ${!moveSelectedId||selected.assign[moveSelectedId]===c?'disabled':''}>${moveSelectedId&&selected.assign[moveSelectedId]!==c?'선택한 학생 여기로 이동':'여기로 이동'}</button></div></div>`;
+    return `<div class="class-card" data-drop-class="${c}" aria-label="${escapeHtml(displayClass(c))} 학생 이동 대상"><div class="class-top"><h3>${escapeHtml(displayClass(c))}<small>${d.total}명</small></h3><div class="class-metrics">${state.teacherNames[c]?'담당 '+escapeHtml(state.teacherNames[c])+' · ':''}교사 우선 배치 ${state.teacherPriorityOn?pupils.filter(st=>st.fixed).length:0}명 · 남 ${d.boys} · 여 ${d.girls} · ${state.stressBalance.enabled?'지원 점수':'학습지표'} ${d.levelN?(d.levelSum/d.levelN).toFixed(2):'미입력'}</div>${renderReviewCardChips(d)}</div><div class="class-body">${pupils.map((s,i)=>renderResultStudent(s,i+1,c)).join('')||'<div class="empty">학생 없음</div>'}</div><div class="class-drop no-print"><button type="button" class="btn" data-drop-button="${c}" ${!moveSelectedId||selected.assign[moveSelectedId]===c?'disabled':''}>${moveSelectedId&&selected.assign[moveSelectedId]!==c?'선택한 학생 여기로 이동':'여기로 이동'}</button></div></div>`;
   }).join('');
   renderResultPrint(selected,counts);
   renderTraitRemote();
@@ -1793,7 +1850,7 @@ function bulkHeaderColumn(value){
   if(['성별','성'].includes(name))return 4;
   if(['전학시기','전학예정시기'].includes(name))return 7;
   if(['유의사항','특징','특이사항','비고'].includes(name))return 5;
-  if(name.startsWith('학습지표')||['학습점수','성적','점수'].includes(name))return 6;
+  if(name.startsWith('학습지표')||['학습점수','성적','점수','스트레스지수','지원참고점수'].includes(name))return 6;
   return -1;
 }
 function bulkRowIsStudent(row){
@@ -2561,6 +2618,8 @@ function installEvents(){
   $('basketSearch').addEventListener('input',renderBaskets);
   $('basketPool').addEventListener('click',e=>{const b=e.target.closest('[data-basket-pick]');if(!b)return;selectedBasketStudentId=selectedBasketStudentId===b.dataset.basketPick?null:b.dataset.basketPick;renderBaskets()});
   $('basketGrid').addEventListener('change',e=>{
+    const mode=e.target.closest('[data-basket-mode]');
+    if(mode){const b=state.baskets.find(x=>x.id===mode.dataset.basketMode);if(b){const limit=mode.value==='spread'?100:mode.value==='hard'?state.classCount:5;if(b.members.length>limit){toast('이 규칙의 최대 인원은 '+limit+'명입니다.');renderBaskets();return}if(mode.value==='prefer')delete b.mode;else b.mode=mode.value;invalidate();changeState()}return}
     const rename=e.target.closest('[data-basket-name]');
     if(rename){
       const b=state.baskets.find(b=>b.id===rename.dataset.basketName);
@@ -2614,8 +2673,9 @@ function installEvents(){
     const blank=state.students.filter(st=>studentTransferTiming(st)!=='before'&&!st.name.trim());
     if(blank.length){showTab('roster');toast('이름을 입력하지 않은 학생 '+blank.length+'명의 이름을 먼저 입력해 주세요.');return}
     const problems=basketProblems();
+    if(state.stressBalance.enabled&&activeStudents().some(s=>Number.isFinite(s.level)&&(s.level<0||s.level>10)))problems.push('지원 참고 점수는 0~10 범위로 입력해 주세요. 기존 학습지표를 자동 변환하지 않습니다.');
     if(problems.length){invalidate();showPlannerDiagnostics(problems.join(' / '));saveState();showTab('results');$('resultMessage').textContent=problems.join(' / ');toast(problems[0]);return}
-    const outcome=generateTransferCandidates(state.students,state.pairs,state.classCount,state.traits,Math.random,state.capRules,buildBasketPairs([],state.baskets),state.twinGroups,allocationOptions(),state.teacherPriorityOn);if(outcome.error){invalidate();showPlannerDiagnostics(outcome.error);saveState();showTab('results');toast(outcome.error);$('resultMessage').textContent=outcome.error;$('resultMessage').classList.remove('hidden');return}clearPlannerDiagnostics();state.candidates=outcome.candidates;state.activeCandidate=0;moveUndoStack.length=0;moveSelectedId=null;moveDraggingId=null;moveLastResult=null;saveState();showTab('results');toast(`${outcome.candidates.length}개의 편성안을 만들었습니다. 분리 조건을 검증했습니다.`)});
+    const outcome=generateTransferCandidates(state.students,[...state.pairs,...hardBasketPairs(state.baskets)],state.classCount,state.traits,Math.random,state.capRules,buildBasketPairs([],state.baskets),state.twinGroups,allocationOptions(),state.teacherPriorityOn);if(outcome.error){invalidate();showPlannerDiagnostics(outcome.error);saveState();showTab('results');toast(outcome.error);$('resultMessage').textContent=outcome.error;$('resultMessage').classList.remove('hidden');return}clearPlannerDiagnostics();state.candidates=outcome.candidates;state.activeCandidate=0;moveUndoStack.length=0;moveSelectedId=null;moveDraggingId=null;moveLastResult=null;saveState();showTab('results');toast(`${outcome.candidates.length}개의 편성안을 만들었습니다. 분리 조건을 검증했습니다.`)});
   $('generateQuick').addEventListener('click',()=>$('generate').click());
   $('alternatives').addEventListener('click',e=>{const b=e.target.closest('[data-candidate], [data-candidate-compare]');if(!b)return;state.activeCandidate=Number(b.dataset.candidate??b.dataset.candidateCompare);moveSelectedId=null;moveDraggingId=null;saveState();renderResults();clearReviewPreview()});
   $('undoMove').addEventListener('click',undoResultMove);
