@@ -36,10 +36,23 @@ function installFeedbackSettings(){
 /* Optional support-score balance: the existing score column is deliberately reused only after opt-in. */
 function renderStressBalanceSettings(){
  const host=$('stressBalanceSettings');if(!host)return;
- const w=normalizeStressBalance(state.stressBalance);
- host.innerHTML='<div class="setup-limit-box"><h3>지원 참고 점수 (스트레스 지수) 분산</h3><label><input type="checkbox" data-stress-key="enabled" '+(w.enabled?'checked':'')+'> 0~10 지원 참고 점수로 사용</label>'+
- '<p class="helper">기존 학습지표 열의 의미를 교사가 직접 전환합니다. 점수는 자동 추정하거나 변환하지 않으며, 미입력은 0점과 구분합니다.</p>'+
- (w.enabled?'<div class="actions"><button type="button" class="btn small" data-balance-profile="balanced">종합 균형</button><button type="button" class="btn small" data-balance-profile="score">점수 균형 우선</button><button type="button" class="btn small" data-balance-profile="relations">관계 분산 우선</button></div><p class="helper">각 우선순위로 편성한 뒤 편성안 보관함에 저장하면 협의 중 비교할 수 있어요.</p><div class="allocation-weight-grid">'+[['sum','점수 합계 균형'],['high','9~10점 학생 분산'],['zero','0점 학생 분산'],['custom','사용자 지정 구간 분산']].map(([key,label])=>'<label class="allocation-weight"><span><strong>'+label+'</strong><output>'+w[key]+'배</output></span><input type="range" min="0" max="5" step="1" data-stress-key="'+key+'" value="'+w[key]+'" aria-label="'+label+' 중요도"></label>').join('')+'</div><div class="actions"><label>구간 시작 <input type="number" min="0" max="10" step="1" data-stress-key="min" value="'+w.min+'"></label><label>구간 끝 <input type="number" min="0" max="10" step="1" data-stress-key="max" value="'+w.max+'"></label></div><div class="actions"><label>기존 반별 그룹 기준 점수 <input id="sourceScoreThreshold" type="number" min="0" max="10" value="9"></label><label>배정 방식 <select id="sourceScoreGroupMode"><option value="spread">균등 분산</option><option value="hard">필수 분리</option></select></label><button type="button" id="createSourceScoreGroups" class="btn small">기존 반별 바구니 만들기</button></div><p class="helper">교사가 정한 점수 이상의 학생만 기존 반별로 묶습니다. 학생 점수나 관계를 자동 판단하지 않아요.</p>':'')+'</div>';
+ const w=normalizeStressBalance(state.stressBalance),oldWeights=normalizeAllocationWeights(state.allocationWeights);
+ const detailOpen=host.querySelector('#plannerScoreWeights')?.open??false;
+ const groupsOpen=host.querySelector('#plannerSourceGroups')?.open??false;
+ const previousThreshold=host.querySelector('#sourceScoreThreshold')?.value??'9';
+ const previousMode=host.querySelector('#sourceScoreGroupMode')?.value??'spread';
+ const profiles=[['balanced','종합 균형','점수와 기존 관계를 함께 고려',5,5,4,4,4],['score','점수 균형 우선','총점과 점수 구간 분산 중심',5,5,5,2,2],['relations','관계 분산 우선','기존 반과 바구니 분산 중심',2,3,2,5,5]];
+ const active=profiles.find(p=>w.sum===p[3]&&w.high===p[4]&&w.zero===p[5]&&oldWeights.oldClass===p[6]&&oldWeights.basket===p[7]&&w.custom===0);
+ const base=$('plannerBaseWeights');
+ if(base&&base.dataset.scoreMode!==String(w.enabled)){base.open=!w.enabled;base.dataset.scoreMode=String(w.enabled)}
+ const cards=profiles.map(([key,label,hint])=>'<button type="button" class="planner-profile" data-balance-profile="'+key+'" aria-pressed="'+(active?.[0]===key)+'"><strong>'+label+'</strong><small>'+hint+'</small></button>').join('');
+ const sliders=[['sum','점수 합계 균형'],['high','9~10점 학생 분산'],['zero','0점 학생 분산'],['custom','사용자 지정 구간 분산']].map(([key,label])=>'<label class="allocation-weight"><span><strong>'+label+'</strong><output>'+(w[key]?w[key]+'배':'사용 안 함')+'</output></span><input type="range" min="0" max="5" step="1" data-stress-key="'+key+'" value="'+w[key]+'" aria-label="'+label+' 중요도"></label>').join('');
+ host.innerHTML='<section class="planner-score-settings"><div class="planner-score-heading"><h3>지원 참고 점수 분산</h3><label class="planner-score-switch"><input type="checkbox" data-stress-key="enabled" '+(w.enabled?'checked':'')+'> 0~10점 사용</label></div>'+
+ '<p class="planner-score-note">기존 학습지표 열을 지원 참고 점수로 사용하는 설정입니다. 미입력은 0점과 구분되며 점수를 자동 변환하지 않습니다.</p>'+
+ (w.enabled?'<div class="planner-summary-heading"><strong>편성 우선순위</strong><small>현재: '+(active?active[1]:'직접 설정')+'</small></div><div class="planner-profile-grid">'+cards+'</div>'+
+ '<p class="planner-score-note">필수 분리는 어떤 우선순위에서도 유지됩니다. 편성안을 보관한 뒤 다른 우선순위로 다시 편성할 수 있어요.</p>'+
+ '<details id="plannerScoreWeights" class="planner-subdetails" '+(detailOpen?'open':'')+'><summary>세부 중요도 · 점수 구간 직접 설정</summary><div class="planner-subdetails-body"><div class="allocation-weight-grid">'+sliders+'</div><div class="planner-inline-fields"><label>구간 시작<input type="number" min="0" max="10" step="1" data-stress-key="min" value="'+w.min+'"></label><label>구간 끝<input type="number" min="0" max="10" step="1" data-stress-key="max" value="'+w.max+'"></label></div></div></details>'+
+ '<details id="plannerSourceGroups" class="planner-subdetails" '+(groupsOpen?'open':'')+'><summary>기존 반별 바구니 자동 생성</summary><div class="planner-subdetails-body"><p class="planner-score-note">교사가 정한 점수 이상의 학생을 기존 반별로 묶습니다. 생성 전 그룹 수와 인원을 확인합니다.</p><div class="planner-inline-fields"><label>기준 점수<input id="sourceScoreThreshold" type="number" min="0" max="10" value="'+escapeHtml(previousThreshold)+'"></label><label>배정 방식<select id="sourceScoreGroupMode"><option value="spread" '+(previousMode==='spread'?'selected':'')+'>균등 분산</option><option value="hard" '+(previousMode==='hard'?'selected':'')+'>필수 분리</option></select></label><button type="button" id="createSourceScoreGroups" class="btn soft">바구니 만들기</button></div></div></details>':'')+'</section>';
 }
 function installStressBalanceSettings(){
  document.addEventListener('click',e=>{
@@ -59,7 +72,7 @@ function installStressBalanceSettings(){
   state.baskets.push(...fresh);invalidate();saveState();showTab('rules');toast('기존 반별 바구니를 만들었습니다. 학생과 배정 조건을 확인해 주세요.');
  });
  document.addEventListener('click',e=>{const profile=e.target.closest('[data-balance-profile]')?.dataset.balanceProfile;if(!profile)return;const options={balanced:{sum:5,high:5,zero:4,oldClass:4,basket:4},score:{sum:5,high:5,zero:5,oldClass:2,basket:2},relations:{sum:2,high:3,zero:2,oldClass:5,basket:5}}[profile];if(!options)return;state.stressBalance=normalizeStressBalance({...state.stressBalance,sum:options.sum,high:options.high,zero:options.zero});state.allocationWeights=normalizeAllocationWeights({...state.allocationWeights,oldClass:options.oldClass,basket:options.basket});invalidate();changeState();toast('우선순위를 적용했습니다. 다시 자동 편성해 주세요.')});
- document.addEventListener('input',e=>{if(e.target.matches('input[type="range"][data-stress-key]'))e.target.closest('label').querySelector('output').textContent=e.target.value+'배'});
+ document.addEventListener('input',e=>{if(e.target.matches('input[type="range"][data-stress-key]'))e.target.closest('label').querySelector('output').textContent=Number(e.target.value)?e.target.value+'배':'사용 안 함'});
 document.addEventListener('change',e=>{
  const key=e.target.dataset.stressKey;if(!key)return;
  const previous=normalizeStressBalance(state.stressBalance);
