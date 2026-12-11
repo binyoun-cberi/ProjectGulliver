@@ -36,7 +36,7 @@ function candidateComparisonStats(students,assign,classCount){
   traitSpread:distribution(traits)
  };
 }
-function candidateComparisonTable(students,candidates,classCount,activeIndex,expanded=true){
+function candidateComparisonTable(students,candidates,classCount,activeIndex,expanded=true,supportMode=false){
  if(!Array.isArray(candidates)||candidates.length<2)return '';
  const base=candidates[0].assign||{},list=students||[];
  const valid=n=>Number.isInteger(n)&&n>=1&&n<=classCount;
@@ -66,8 +66,8 @@ function candidateComparisonTable(students,candidates,classCount,activeIndex,exp
  return '<details class="candidate-compare"'+(expanded?' open':'')+'>'+
   '<summary>편성안 균형 비교 <span>A·B·C안을 수치로 비교하기</span></summary>'+
   '<div class="candidate-compare-scroll"><table><caption>편성안별 균형 비교 (수치가 작을수록 분산이 고른 참고 지표)</caption>'+
-  '<thead><tr><th scope="col">편성안</th><th scope="col">인원 차</th><th scope="col">성별 구성 편차</th><th scope="col">학습 평균 차</th><th scope="col">기존 반 쏠림</th><th scope="col">유의사항 쏠림</th><th scope="col">A안과 다른 학생</th></tr></thead>'+
+  '<thead><tr><th scope="col">편성안</th><th scope="col">인원 차</th><th scope="col">성별 구성 편차</th><th scope="col">'+(supportMode?'지원 점수 평균 차':'학습 평균 차')+'</th><th scope="col">기존 반 쏠림</th><th scope="col">유의사항 쏠림</th><th scope="col">A안과 다른 학생</th></tr></thead>'+
   '<tbody>'+tableRows+'</tbody></table></div>'+
-  '<p class="candidate-compare-note">인원 차는 가장 많은 반과 적은 반의 인원 차, 성별 구성 편차는 반별 (여−남) 차이의 범위입니다. 기존 반·유의사항 쏠림은 각 항목의 반별 최대−최소 인원을 합산한 비교 지표입니다. 학습 평균은 점수 입력 학생만 사용하며, 점수가 없는 반이 있으면 —로 표시합니다. '+
-  '성별 입력 '+coverage.coveredGender+'/'+coverage.assigned+'명 · 학습지표 입력 '+coverage.coveredScores+'/'+coverage.assigned+'명. 지표만으로 최적안을 단정하지 말고 분리 조건과 유의사항을 함께 확인하세요.</p></details>';
+  '<p class="candidate-compare-note">인원 차는 가장 많은 반과 적은 반의 인원 차, 성별 구성 편차는 반별 (여−남) 차이의 범위입니다. 기존 반·유의사항 쏠림은 각 항목의 반별 최대−최소 인원을 합산한 비교 지표입니다. 평균은 점수 입력 학생만 사용하며, 점수가 없는 반이 있으면 —로 표시합니다. '+
+  '성별 입력 '+coverage.coveredGender+'/'+coverage.assigned+'명 · '+(supportMode?'지원 점수':'학습지표')+' 입력 '+coverage.coveredScores+'/'+coverage.assigned+'명. 지표만으로 최적안을 단정하지 말고 분리 조건과 유의사항을 함께 확인하세요.</p></details>';
 }
