@@ -27,7 +27,16 @@ function renderPlannerResultSummary(){
  host.innerHTML='<div class="planner-summary-heading"><h3>편성 균형 한눈에</h3><small>편성안 '+String.fromCharCode(65+state.activeCandidate)+' · 현재 배정 기준</small></div>'+
  '<div class="planner-kpis">'+cards.map(([label,value,desc,status])=>'<article class="planner-kpi" data-state="'+status+'"><span>'+escapeHtml(label)+'</span><strong>'+escapeHtml(value)+'</strong><small>'+escapeHtml(desc)+'</small></article>').join('')+'</div>'+roomMarkup;
 }
+function plannerCandidateMiniLabel(candidate){
+ const students=activeStudents(),k=state.classCount;
+ const hard=validateAssignment(students,allocationPairs(state.students,hardSeparationPairs()),candidate.assign,{}).length+twinAssignmentProblems(state.twinGroups,candidate.assign).filter(s=>s.includes('같은 반')).length;
+ const soft=validateAssignment(students,allocationSoftPairs(state.students,buildBasketPairs([],state.baskets)),candidate.assign,state.capRules).length;
+ const stats=plannerRoomComposition(stressRoomStats(students,candidate.assign,k,state.stressBalance));
+ return '필수 '+hard+'건 · 권장 '+soft+'건'+(state.stressBalance.enabled?' · 총점 차 '+Number(stats.sumGap.toFixed(2))+'점':' · 인원 차 '+stats.countGap+'명');
+}
 function installPlannerWorkspaceDesign(){
+ const notice=$('basketNotice');
+ if(notice)notice.insertAdjacentHTML('afterend','<div class="planner-basket-guide" aria-label="바구니 유형"><span><i aria-hidden="true"></i>필수 분리</span><span><i aria-hidden="true"></i>최대한 분리</span><span><i aria-hidden="true"></i>균등 분산</span></div>');
  const criteria=$('openRosterCriteria');
  if(criteria)criteria.addEventListener('click',()=>{
   const details=$('rosterAdvanced');details.open=true;details.querySelector('summary')?.focus({preventScroll:true});details.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
