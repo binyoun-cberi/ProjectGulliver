@@ -524,8 +524,9 @@ function activeStudents(){return allocationStudents(state.students,state.teacher
 function hardBasketPairs(baskets){return buildBasketPairs([],baskets.filter(b=>b.mode==='hard').map(b=>({...b,mode:undefined})))}
 function hardSeparationPairs(){return [...state.pairs,...hardBasketPairs(state.baskets),...twinRelations(state.twinGroups).apart]}
 function effectivePairs(){return [...allocationPairs(state.students,hardSeparationPairs()),...allocationSoftPairs(state.students,buildBasketPairs([],state.baskets))]}
+function basketMemberLimit(b,k){return b.mode==='spread'?100:b.mode==='hard'?k:5}
 function basketProblems(baskets=state.baskets,k=state.classCount){
- return baskets.filter(b=>b.members.length>(b.mode==='spread'?100:b.mode==='hard'?k:5)).map(b=>'「'+b.name+'」에는 최대 '+(b.mode==='spread'?100:b.mode==='hard'?k:5)+'명까지 담을 수 있습니다.');
+ return baskets.filter(b=>b.members.length>basketMemberLimit(b,k)).map(b=>'「'+b.name+'」에는 최대 '+basketMemberLimit(b,k)+'명까지 담을 수 있습니다.');
 }
 /* STAGE_ZERO_START: automatic slots, non-destructive roster reconciliation, gender targets. */
 function stageZeroRoom(v){
@@ -897,14 +898,14 @@ function rosterPaintSelection(){
  $('rosterFillDown').disabled=count<2||rosterExtraCells.size>0;
 }
 function rosterSaveUndo(){
- rosterUndoStack.push({pairs:JSON.parse(JSON.stringify(state.pairs||[])),baskets:JSON.parse(JSON.stringify(state.baskets||[])),students:state.students.map(s=>({...s,traits:[...s.traits]})),traits:[...state.traits],grade:state.grade,sourceGrade:state.sourceGrade,sourceClassCount:state.sourceClassCount,sourceClasses:(state.sourceClasses||[]).map(r=>({...r})),setupCompleted:state.setupCompleted,stressBalance:{...state.stressBalance},twinGroups:JSON.parse(JSON.stringify(state.twinGroups||[]))});
+ rosterUndoStack.push({pairs:JSON.parse(JSON.stringify(state.pairs||[])),baskets:JSON.parse(JSON.stringify(state.baskets||[])),students:state.students.map(s=>({...s,traits:[...s.traits]})),traits:[...state.traits],grade:state.grade,sourceGrade:state.sourceGrade,sourceClassCount:state.sourceClassCount,sourceClasses:(state.sourceClasses||[]).map(r=>({...r})),setupCompleted:state.setupCompleted,stressBalance:state.stressBalance?{...state.stressBalance}:null,twinGroups:JSON.parse(JSON.stringify(state.twinGroups||[]))});
  if(rosterUndoStack.length>20)rosterUndoStack.shift();
  $('rosterUndo').disabled=false;
 }
 function rosterUndo(){
  const old=rosterUndoStack.pop();
  if(!old){toast('되돌릴 입력 내역이 없습니다.');return}
- state.students=old.students;state.traits=old.traits;if(old.stressBalance)state.stressBalance=normalizeStressBalance(old.stressBalance);if(old.pairs)state.pairs=old.pairs;if(old.baskets)state.baskets=old.baskets;if(old.twinGroups)state.twinGroups=old.twinGroups;if(old.sourceClasses){if(old.grade)state.grade=old.grade;state.sourceClasses=old.sourceClasses;state.sourceClassCount=old.sourceClassCount;state.sourceGrade=old.sourceGrade;state.setupCompleted=old.setupCompleted;}
+ state.students=old.students;state.traits=old.traits;if(old.stressBalance)state.stressBalance={...old.stressBalance};if(old.pairs)state.pairs=old.pairs;if(old.baskets)state.baskets=old.baskets;if(old.twinGroups)state.twinGroups=old.twinGroups;if(old.sourceClasses){if(old.grade)state.grade=old.grade;state.sourceClasses=old.sourceClasses;state.sourceClassCount=old.sourceClassCount;state.sourceGrade=old.sourceGrade;state.setupCompleted=old.setupCompleted;}
  invalidate();changeState();$('rosterUndo').disabled=!rosterUndoStack.length;toast('마지막 명단 수정을 되돌렸습니다.');
 }
 function rosterColumnValue(student,col){
@@ -1104,7 +1105,7 @@ function addBasketMember(basketId,studentId){
   const basket=state.baskets.find(b=>b.id===basketId),student=findStudent(studentId);
   if(!basket||!student)return false;
   if(basket.members.includes(studentId)){toast('이미 이 바구니에 들어 있는 학생입니다.');return false}
-  const limit=basket.mode==='spread'?100:basket.mode==='hard'?state.classCount:5;
+  const limit=basketMemberLimit(basket,state.classCount);
   if(basket.members.length>=limit){toast('한 바구니에 최대 '+limit+'명까지 담을 수 있습니다.');return false}
   basket.members.push(studentId);invalidate();changeState();
   toast('「'+basket.name+'」에 '+student.name+' 학생을 추가했습니다.');return true;
@@ -1124,7 +1125,7 @@ function renderBaskets(){
   const chosen=findStudent(selectedBasketStudentId);$('basketSelected').textContent=chosen?'선택됨: '+studentTitle(chosen)+' · 연결할 관계의 버튼을 누르세요.':'학생을 선택하거나 바구니·쌍생아·개별 분리로 끌어 놓으세요.';
   if(pupils.length>shown.length)$('basketPool').insertAdjacentHTML('beforeend','<div class="helper">100명만 표시했습니다. 검색하여 학생을 찾으세요.</div>');
   $('basketGrid').innerHTML=state.baskets.map((b,i)=>{
-    const limit=b.mode==='spread'?100:b.mode==='hard'?state.classCount:5;
+    const limit=basketMemberLimit(b,state.classCount);
     return `<div class="basket-card ${b.members.length>limit?'basket-over':''} ${plannerExpandedBaskets.has(b.id)?'is-expanded':''}" data-basket-kind="${b.mode||'prefer'}" data-basket-drop="${escapeHtml(b.id)}" aria-label="${escapeHtml(b.name)}">
       <div class="basket-head"><input data-basket-name="${escapeHtml(b.id)}" aria-label="${i+1}번 바구니 이름" maxlength="40" value="${escapeHtml(b.name)}"><button type="button" class="btn ghost danger small" data-basket-remove="${escapeHtml(b.id)}" title="바구니 삭제">삭제</button></div>
       <div class="basket-info"><span class="basket-count-pill">${b.members.length} / ${limit}명</span><select data-basket-mode="${escapeHtml(b.id)}" aria-label="${i+1}번 바구니 규칙"><option value="prefer" ${!b.mode?'selected':''}>최대한 분리</option><option value="hard" ${b.mode==='hard'?'selected':''}>필수 분리</option><option value="spread" ${b.mode==='spread'?'selected':''}>균등 분산</option></select></div>
@@ -1590,6 +1591,8 @@ function polishGenderGap(students,pairs,k,traits,caps,softPairs,candidate,weight
  const sign=st=>st.gender==='여'?1:st.gender==='남'?-1:0;
  for(const st of students){const c=assign[st.id]-1;counts[c]++;gaps[c]+=sign(st)}
  const free=students.filter(st=>!st.fixed&&sign(st)),baseline=preferencePenalty(students,assign,k,caps,softPairs,weights);
+ const strictHeadcount=!!weights.stressBalance?.enabled||!!weights.balanceGroups?.length;
+ const minSize=Math.floor(students.length/k),maxSize=Math.ceil(students.length/k);
  let quality=calcScore(students,assign,k,traits,candidate.target,weights),changed=false,checks=0;
  const budget=students.length<=150?3500:students.length<=350?1400:700;
  function attempt(pupils,destinations){
@@ -1597,7 +1600,7 @@ function polishGenderGap(students,pairs,k,traits,caps,softPairs,candidate,weight
   const previous=pupils.map(st=>assign[st.id]);
   for(let i=0;i<pupils.length;i++){const st=pupils[i],from=previous[i]-1,to=destinations[i]-1;assign[st.id]=to+1;counts[from]--;counts[to]++;gaps[from]-=sign(st);gaps[to]+=sign(st)}
   let accepted=false;
-  if(Math.min(...counts)>=(students.length>=k?1:0)&&Math.max(...counts)-Math.min(...counts)<=2&&pupils.every(st=>canEnter(st.id,assign[st.id],assign,neighbors))){
+  if((strictHeadcount?counts.every(n=>n>=minSize&&n<=maxSize):Math.min(...counts)>=(students.length>=k?1:0)&&Math.max(...counts)-Math.min(...counts)<=2)&&pupils.every(st=>canEnter(st.id,assign[st.id],assign,neighbors))){
    const penalty=preferencePenalty(students,assign,k,caps,softPairs,weights);
    if(penalty.total===baseline.total&&penalty.square===baseline.square){
     const score=calcScore(students,assign,k,traits,candidate.target,weights);
@@ -2620,7 +2623,7 @@ function installEvents(){
   $('basketPool').addEventListener('click',e=>{const b=e.target.closest('[data-basket-pick]');if(!b)return;selectedBasketStudentId=selectedBasketStudentId===b.dataset.basketPick?null:b.dataset.basketPick;renderBaskets()});
   $('basketGrid').addEventListener('change',e=>{
     const mode=e.target.closest('[data-basket-mode]');
-    if(mode){const b=state.baskets.find(x=>x.id===mode.dataset.basketMode);if(b){const limit=mode.value==='spread'?100:mode.value==='hard'?state.classCount:5;if(b.members.length>limit){toast('이 규칙의 최대 인원은 '+limit+'명입니다.');renderBaskets();return}if(mode.value==='prefer')delete b.mode;else b.mode=mode.value;invalidate();changeState()}return}
+    if(mode){const b=state.baskets.find(x=>x.id===mode.dataset.basketMode);if(b){const limit=basketMemberLimit({mode:mode.value},state.classCount);if(b.members.length>limit){toast('이 규칙의 최대 인원은 '+limit+'명입니다.');renderBaskets();return}if(mode.value==='prefer')delete b.mode;else b.mode=mode.value;invalidate();changeState()}return}
     const rename=e.target.closest('[data-basket-name]');
     if(rename){
       const b=state.baskets.find(b=>b.id===rename.dataset.basketName);
