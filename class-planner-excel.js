@@ -46,7 +46,7 @@ function horizontalRosterMatrix(matrix){
      let score='',tags='',timing='';
      if(raw!==''&&/^\d+(?:\.\d+)?$/.test(raw)&&Number(raw)<=10)score=Number(raw);
      else if(/^(?:전학|전학 예정)$/.test(raw)){tags='전학 예정';timing='편성 전'}
-     else if(raw!==''){notes.push({room:b.n,num,raw});invalid++}
+     else if(raw!==''){notes.push({room:b.n,num,raw});if(raw.split(/[,;，]/).map(clean).includes('특수'))tags='특수';invalid++}
      out.push([grade.replace(/\s*학년$/,''),b.n,num,name,'',score,tags,timing]);
     }
    }
@@ -64,7 +64,7 @@ function horizontalRosterMatrix(matrix){
     }
    }
    if(groupHeader>=0){
-    const labels={'피해의식':'정서 지원 그룹','수다쟁이':'수업 참여 지원 그룹','괴롭힘 피해':'또래관계 보호 그룹'};
+    const labels={'피해의식':'정서 지원 그룹','수다쟁이':'수업 참여 지원 그룹','괴롭힘 피해':'또래관계 보호 그룹','괴롭힘피해':'또래관계 보호 그룹'};
     for(let i=edge;i<matrix[groupHeader].length;i++){
      const label=clean(matrix[groupHeader][i]);if(!Object.hasOwn(labels,label))continue;
      const names=[];for(let y=groupHeader+1;y<matrix.length;y++){const raw=clean(matrix[y][i]);if(raw)names.push(raw)}
