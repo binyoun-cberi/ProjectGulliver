@@ -8,7 +8,7 @@ const catalog={window:{}};vm.runInNewContext(fs.readFileSync('tools-catalog.js',
 test('all 24 catalog tools map to shared safe classroom SVG motifs',()=>{
  const tools=catalog.window.ClassroomTools;
  assert.equal(tools.length,24);
- for(const tool of tools){const key=design.motifFor(tool.href);assert.match(source,new RegExp("'"+tool.href.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')+"':'"+key+"'"));const svg=design.motifSvg(key);assert.match(svg,/viewBox="0 0 32 32"/);assert.match(svg,/aria-hidden="true"/);assert.doesNotMatch(svg,/<script|onload=|https?:\/\//)}
+ for(const tool of tools){const key=design.motifFor(tool.href);assert.ok(source.includes("'"+tool.href+"':'"+key+"'"),tool.href);const svg=design.motifSvg(key);assert.match(svg,/viewBox="0 0 32 32"/);assert.match(svg,/aria-hidden="true"/);assert.doesNotMatch(svg,/<script|onload=|https?:\/\//)}
  for(const [href,key] of [['자리 배정 프로그램.html','desk'],['반 편성 도우미.html','rooms'],['내 미디어.html','monitor'],['뚝딱교육.html','shelf'],['문제지 만들기.html?subject=math','notebook'],['말하기.html','lectern'],['index.html','board']])assert.equal(design.motifFor(href),key);
  assert.equal(design.motifSvg('<script>'),design.motifSvg('notebook'));
 });
