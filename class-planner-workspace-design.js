@@ -13,7 +13,7 @@ function renderPlannerResultSummary(){
  const composition=plannerRoomComposition(stressRoomStats(students,candidate.assign,k,w));
  const hard=validateAssignment(students,allocationPairs(state.students,hardSeparationPairs()),candidate.assign,{}).length+twinAssignmentProblems(state.twinGroups,candidate.assign).filter(s=>s.includes('같은 반')).length;
  const missingAssignment=students.length-composition.total;
- const soft=validateAssignment(students,allocationSoftPairs(state.students,buildBasketPairs([],state.baskets)),candidate.assign,state.capRules).length;
+ const soft=validateAssignment(students.map(s=>s.fixed?{...s,fixed:0}:s),allocationSoftPairs(state.students,buildBasketPairs([],state.baskets)),candidate.assign,state.capRules).length;
  const fmt=n=>String(Number(n.toFixed(2)));
  const cards=[['편성 인원',composition.total+'명',k+'개 반 · 전체 '+students.length+'명',missingAssignment?'warning':''],['반별 인원 차',composition.countGap+'명','가장 많은 반 − 적은 반',composition.countGap>1?'warning':''],['필수 조건 위반',hard+'건',missingAssignment?'미배정 '+missingAssignment+'명 · 확인 필요':hard?'분리·고정 관계 확인':'분리·고정·동반 조건 확인',hard||missingAssignment?'warning':'good'],['권장 조건 위반',soft+'건','최대한 분리·선호 상한',soft?'warning':'']];
  if(w.enabled)cards.push(['지원 점수 총합 차',fmt(composition.sumGap)+'점','미입력 '+composition.missing+'명 제외',''],['9~10점 / 0점 인원 차',composition.highGap+' / '+composition.zeroGap+'명','각 구간의 최대 − 최소','']);
@@ -30,7 +30,7 @@ function renderPlannerResultSummary(){
 function plannerCandidateMiniLabel(candidate){
  const students=activeStudents(),k=state.classCount;
  const hard=validateAssignment(students,allocationPairs(state.students,hardSeparationPairs()),candidate.assign,{}).length+twinAssignmentProblems(state.twinGroups,candidate.assign).filter(s=>s.includes('같은 반')).length;
- const soft=validateAssignment(students,allocationSoftPairs(state.students,buildBasketPairs([],state.baskets)),candidate.assign,state.capRules).length;
+ const soft=validateAssignment(students.map(s=>s.fixed?{...s,fixed:0}:s),allocationSoftPairs(state.students,buildBasketPairs([],state.baskets)),candidate.assign,state.capRules).length;
  const stats=plannerRoomComposition(stressRoomStats(students,candidate.assign,k,state.stressBalance));
  return '필수 '+hard+'건 · 권장 '+soft+'건'+(state.stressBalance.enabled?' · 총점 차 '+Number(stats.sumGap.toFixed(2))+'점':' · 인원 차 '+stats.countGap+'명');
 }
