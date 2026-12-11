@@ -1,4 +1,4 @@
-function allocationOptions(){return {...state.allocationWeights,traitGenderBalance:state.traitGenderBalance||[],stressBalance:state.stressBalance,balanceGroups:state.baskets.filter(b=>b.mode==='spread')}}
+function allocationOptions(){return {...state.allocationWeights,traitGenderBalance:state.traitGenderBalance||[],stressBalance:state.stressBalance,balanceGroups:(state.baskets||[]).filter(b=>b.mode==='spread')}}
 /* Teacher preferences and deterministic source-class colors. */
 const SOURCE_ROOM_COLORS=['#dcecf8','#f7dfcb','#e3e5fa','#d8eee2','#f7dfe9','#f2eccb','#e3def2','#d4eeee','#f2dfd3','#e7edce','#e2e8ee','#f2dfef'];
 function sourceRoomColor(student){
@@ -26,6 +26,7 @@ function renderSourceColorLegend(){
  host.innerHTML='<span>기존 반</span>'+[...originals].sort(([a],[b])=>a.localeCompare(b,'ko',{numeric:true})).map(([label,student])=>'<span class="source-room-key" style="--source-color:'+sourceRoomColor(student)+'"><i aria-hidden="true"></i>'+escapeHtml(label)+'</span>').join('');
 }
 function installFeedbackSettings(){
+ installStressBalanceSettings();
  document.addEventListener('input',e=>{const key=e.target.dataset.allocationWeight;if(!key)return;const n=Number(e.target.value);e.target.closest('.allocation-weight').querySelector('output').textContent=n?n+'배':'사용 안 함'});
  document.addEventListener('change',e=>{const key=e.target.dataset.allocationWeight;if(!key)return;state.allocationWeights=normalizeAllocationWeights({...state.allocationWeights,[key]:Number(e.target.value)});invalidate();saveState();render();toast('중요도를 저장했습니다. 자동 편성에 적용됩니다.')});
  document.addEventListener('click',e=>{if(!e.target.closest('[data-reset-weights]'))return;state.allocationWeights=normalizeAllocationWeights();invalidate();saveState();render()});
@@ -40,7 +41,8 @@ function renderStressBalanceSettings(){
  '<p class="helper">기존 학습지표 열의 의미를 교사가 직접 전환합니다. 점수는 자동 추정하거나 변환하지 않으며, 미입력은 0점과 구분합니다.</p>'+
  (w.enabled?'<div class="allocation-weight-grid">'+[['sum','점수 합계 균형'],['high','9~10점 학생 분산'],['zero','0점 학생 분산'],['custom','사용자 지정 구간 분산']].map(([key,label])=>'<label class="allocation-weight"><span><strong>'+label+'</strong><output>'+w[key]+'배</output></span><input type="range" min="0" max="5" step="1" data-stress-key="'+key+'" value="'+w[key]+'" aria-label="'+label+' 중요도"></label>').join('')+'</div><div class="actions"><label>구간 시작 <input type="number" min="0" max="10" step="1" data-stress-key="min" value="'+w.min+'"></label><label>구간 끝 <input type="number" min="0" max="10" step="1" data-stress-key="max" value="'+w.max+'"></label></div>':'')+'</div>';
 }
-document.addEventListener('input',e=>{if(e.target.matches('input[type="range"][data-stress-key]'))e.target.closest('label').querySelector('output').textContent=e.target.value+'배'});
+function installStressBalanceSettings(){
+ document.addEventListener('input',e=>{if(e.target.matches('input[type="range"][data-stress-key]'))e.target.closest('label').querySelector('output').textContent=e.target.value+'배'});
 document.addEventListener('change',e=>{
  const key=e.target.dataset.stressKey;if(!key)return;
  const previous=normalizeStressBalance(state.stressBalance);
@@ -50,6 +52,7 @@ document.addEventListener('change',e=>{
  state.stressBalance=normalizeStressBalance({...previous,[key]:value});
  invalidate();changeState();
 });
+}
 function renderBalanceReport(){
  const host=$('balanceReport');if(!host)return;
  const w=normalizeStressBalance(state.stressBalance),groups=state.baskets.filter(b=>b.mode==='spread'),candidate=state.candidates[state.activeCandidate];
