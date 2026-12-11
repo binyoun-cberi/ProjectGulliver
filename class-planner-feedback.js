@@ -1,4 +1,4 @@
-function allocationOptions(){return {...state.allocationWeights,traitGenderBalance:state.traitGenderBalance||[]}}
+function allocationOptions(){return {...state.allocationWeights,traitGenderBalance:state.traitGenderBalance||[],stressBalance:state.stressBalance,balanceGroups:state.baskets.filter(b=>b.mode==='spread')}}
 /* Teacher preferences and deterministic source-class colors. */
 const SOURCE_ROOM_COLORS=['#dcecf8','#f7dfcb','#e3e5fa','#d8eee2','#f7dfe9','#f2eccb','#e3def2','#d4eeee','#f2dfd3','#e7edce','#e2e8ee','#f2dfef'];
 function sourceRoomColor(student){
@@ -12,6 +12,7 @@ function renderFeedbackSettings(){
   const host=$(id);if(!host)continue;
   if(!host.firstElementChild)host.innerHTML=definitions.map(([key,label,hint])=>'<label class="allocation-weight"><span><strong>'+label+'</strong><output data-weight-output="'+key+'">1배</output></span><input type="range" min="0" max="5" step="1" value="1" data-allocation-weight="'+key+'" aria-label="'+label+'"><small>'+hint+'</small></label>').join('')+'<button type="button" class="btn small" data-reset-weights>기본 중요도로</button>';
  }
+ renderStressBalanceSettings();
  const weights=normalizeAllocationWeights(state.allocationWeights);
  document.querySelectorAll('[data-allocation-weight]').forEach(input=>{input.value=String(weights[input.dataset.allocationWeight])});
  document.querySelectorAll('[data-weight-output]').forEach(output=>{const n=weights[output.dataset.weightOutput];output.textContent=n?n+'배':'사용 안 함'});
@@ -29,4 +30,47 @@ function installFeedbackSettings(){
  document.addEventListener('change',e=>{const key=e.target.dataset.allocationWeight;if(!key)return;state.allocationWeights=normalizeAllocationWeights({...state.allocationWeights,[key]:Number(e.target.value)});invalidate();saveState();render();toast('중요도를 저장했습니다. 자동 편성에 적용됩니다.')});
  document.addEventListener('click',e=>{if(!e.target.closest('[data-reset-weights]'))return;state.allocationWeights=normalizeAllocationWeights();invalidate();saveState();render()});
  $('showSourceColors').addEventListener('change',e=>{state.showSourceColors=e.target.checked;saveState();renderResults()});
+}
+
+/* Optional support-score balance: the existing score column is deliberately reused only after opt-in. */
+function renderStressBalanceSettings(){
+ const host=$('stressBalanceSettings');if(!host)return;
+ const w=normalizeStressBalance(state.stressBalance);
+ host.innerHTML='<div class="setup-limit-box"><h3>지원 참고 점수 (스트레스 지수) 분산</h3><label><input type="checkbox" data-stress-key="enabled" '+(w.enabled?'checked':'')+'> 0~10 지원 참고 점수로 사용</label>'+
+ '<p class="helper">기존 학습지표 열의 의미를 교사가 직접 전환합니다. 점수는 자동 추정하거나 변환하지 않으며, 미입력은 0점과 구분합니다.</p>'+
+ (w.enabled?'<div class="allocation-weight-grid">'+[['sum','점수 합계 균형'],['high','9~10점 학생 분산'],['zero','0점 학생 분산'],['custom','사용자 지정 구간 분산']].map(([key,label])=>'<label class="allocation-weight"><span><strong>'+label+'</strong><output>'+w[key]+'배</output></span><input type="range" min="0" max="5" step="1" data-stress-key="'+key+'" value="'+w[key]+'" aria-label="'+label+' 중요도"></label>').join('')+'</div><div class="actions"><label>구간 시작 <input type="number" min="0" max="10" step="1" data-stress-key="min" value="'+w.min+'"></label><label>구간 끝 <input type="number" min="0" max="10" step="1" data-stress-key="max" value="'+w.max+'"></label></div>':'')+'</div>';
+}
+document.addEventListener('input',e=>{if(e.target.matches('input[type="range"][data-stress-key]'))e.target.closest('label').querySelector('output').textContent=e.target.value+'배'});
+document.addEventListener('change',e=>{
+ const key=e.target.dataset.stressKey;if(!key)return;
+ const previous=normalizeStressBalance(state.stressBalance);
+ if(key==='enabled'&&e.target.checked&&state.students.some(s=>Number.isFinite(s.level))&&!confirm('현재 학습지표 열을 지원 참고 점수(0~10)로 해석할까요? 기존 숫자는 변경하지 않습니다.')){renderStressBalanceSettings();return}
+ const value=key==='enabled'?e.target.checked:Number(e.target.value);
+ if(key!=='enabled'&&(!Number.isFinite(value)||e.target.value==='')){renderStressBalanceSettings();return}
+ state.stressBalance=normalizeStressBalance({...previous,[key]:value});
+ invalidate();changeState();
+});
+function renderBalanceReport(){
+ const host=$('balanceReport');if(!host)return;
+ const w=normalizeStressBalance(state.stressBalance),groups=state.baskets.filter(b=>b.mode==='spread'),candidate=state.candidates[state.activeCandidate];
+ host.innerHTML='';if(!candidate||(!w.enabled&&!groups.length))return;
+ const students=activeStudents(),k=state.classCount;
+ const gap=values=>Math.max(...values)-Math.min(...values);
+ const rowsFor=c=>stressRoomStats(students,c.assign,k,w);
+ const groupCounts=(g,c)=>Array.from({length:k},(_,i)=>g.members.filter(id=>c.assign[id]===i+1).length);
+ const sheetRows=c=>{
+  const rows=rowsFor(c);
+  return [['반','인원',...(w.enabled?['점수 합계','9~10점','0점','미입력',...(w.custom?['지정 구간 '+w.min+'~'+w.max+'점']:[])]:[]),...groups.map(g=>g.name)],
+  ...rows.map((row,i)=>[i+1+'반',row.total,...(w.enabled?[Number(row.sum.toFixed(2)),row.high,row.zero,row.missing,...(w.custom?[row.custom]:[])]:[]),...groups.map(g=>groupCounts(g,c)[i])])];
+ };
+ const summaryRows=[['편성안',...(w.enabled?['총점 차','9~10점 인원 차','0점 인원 차','미입력 인원 차',...(w.custom?['지정 구간 인원 차']:[])]:[]),...groups.map(g=>g.name+' 인원 차')],
+ ...state.candidates.map((c,i)=>{const rows=rowsFor(c);return ['편성안 '+String.fromCharCode(65+i),...(w.enabled?['sum','high','zero','missing',...(w.custom?['custom']:[])].map(key=>Number(gap(rows.map(r=>r[key])).toFixed(2))):[]),...groups.map(g=>gap(groupCounts(g,c)))]})];
+ const table=rows=>'<div class="report"><table><thead><tr>'+rows[0].map(x=>'<th>'+escapeHtml(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr>'+row.map(x=>'<td>'+escapeHtml(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ host.innerHTML='<details open class="merged-details"><summary>지원 점수 · 그룹별 분산 현황 (교사용)</summary><div class="merged-details-body"><p class="helper">총점과 인원 차이가 작을수록 고른 편성의 참고 지표입니다. 미입력은 점수 합계에서 제외됩니다. 각 그룹은 필수 분리와 별개의 균등 분산 목표입니다.</p>'+table(sheetRows(candidate))+'<h3>편성안별 차이</h3>'+table(summaryRows)+'<button type="button" id="exportBalanceWorkbook" class="btn soft">교사용 분석 엑셀 저장</button></div></details>';
+ $('exportBalanceWorkbook').onclick=()=>{try{
+  const book=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(summaryRows),'편성안 비교');
+  state.candidates.forEach((c,i)=>XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(sheetRows(c)),'편성안 '+String.fromCharCode(65+i)));
+  XLSX.writeFile(book,'반편성_교사용_분산분석.xlsx',{bookType:'xlsx',compression:true});
+ }catch{toast('분석 엑셀을 만들지 못했습니다.')}};
 }
