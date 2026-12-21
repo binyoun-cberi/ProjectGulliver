@@ -5,9 +5,9 @@ const source=fs.readFileSync('gulliver-app-shell.js','utf8'),scope={window:{},lo
 vm.runInNewContext(source,scope);
 const design=scope.window.ClasheetClassroomDesign;
 const catalog={window:{}};vm.runInNewContext(fs.readFileSync('tools-catalog.js','utf8'),catalog);
-test('all 24 catalog tools map to shared safe classroom SVG motifs',()=>{
+test('all 25 catalog tools map to shared safe classroom SVG motifs',()=>{
  const tools=catalog.window.ClassroomTools;
- assert.equal(tools.length,24);
+ assert.equal(tools.length,25);
  for(const tool of tools){const key=design.motifFor(tool.href);assert.ok(source.includes("'"+tool.href+"':'"+key+"'"),tool.href);const svg=design.motifSvg(key);assert.match(svg,/viewBox="0 0 32 32"/);assert.match(svg,/aria-hidden="true"/);assert.doesNotMatch(svg,/<script|onload=|https?:\/\//)}
  for(const [href,key] of [['자리 배정 프로그램.html','desk'],['반 편성 도우미.html','rooms'],['내 미디어.html','monitor'],['뚝딱교육.html','shelf'],['문제지 만들기.html?subject=math','notebook'],['말하기.html','lectern'],['index.html','board']])assert.equal(design.motifFor(href),key);
  assert.equal(design.motifSvg('<script>'),design.motifSvg('notebook'));
@@ -37,7 +37,7 @@ test('desktop/mobile classroom home and representative tool headers, no student/
    assert.equal(await page.locator('.classroom-chalk-art').isVisible(),width>800);
    await page.screenshot({path:'test-artifacts/classroom-home-'+width+'.png',fullPage:true});
    await page.goto(base+'index.html?view=tools');await page.locator('.tool-row .gx-motif').first().waitFor();
-   assert.equal(await page.locator('.tool-row .gx-motif').count(),24);
+   assert.equal(await page.locator('.tool-row .gx-motif').count(),25);
    for(const [i,file] of ['문제지 만들기.html','자리 배정 프로그램.html','반 편성 도우미.html','시간 도구.html','우리반.html'].entries()){
     await page.goto(base+encodeURIComponent(file));await page.locator('.gx-header').waitFor();
     const motif=page.locator('h1 .gx-title-motif');await motif.waitFor({state:'attached'});
