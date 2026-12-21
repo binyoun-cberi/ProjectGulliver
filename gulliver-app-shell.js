@@ -27,7 +27,7 @@
   });
   const motifByFile=Object.freeze({
     'index.html':'board','문제지 만들기.html':'notebook','받아쓰기.html':'notebook','말하기.html':'lectern','우리반.html':'notice',
-    '분수 실험실.html':'cards','시간 도구.html':'clock','토너먼트 메이커.html':'game','자리 배정 프로그램.html':'desk','QR코드.html':'monitor','교실용 마피아 게임.html':'game','학급 배정 도우미.html':'notice','잡아라 오늘의 정답.html':'game','끝말잇기 게임.html':'cards','마니또 배정 도우미.html':'cards','이번 수업 알리미.html':'board','우리반 선관위.html':'ballot','칭찬 온도계.html':'notice','학급췍.html':'notice','폭탄돌리기.html':'game','버스 좌석 배치 프로그램.html':'bus','행운의 모둠 메이커.html':'rooms','범퍼 룰렛.html':'game','핀볼 레이스.html':'game','플래시퀴즈메이커.html':'cards','뚝딱교육.html':'shelf','내 미디어.html':'monitor','뚝딱영상.html':'monitor','반 편성 도우미.html':'rooms'
+    '분수 실험실.html':'cards','시간 도구.html':'clock','토너먼트 메이커.html':'game','자리 배정 프로그램.html':'desk','QR코드.html':'monitor','교실용 마피아 게임.html':'game','학급 배정 도우미.html':'notice','잡아라 오늘의 정답.html':'game','끝말잇기 게임.html':'cards','마니또 배정 도우미.html':'cards','이번 수업 알리미.html':'board','우리반 선관위.html':'ballot','칭찬 온도계.html':'notice','학급췍.html':'notice','폭탄돌리기.html':'game','버스 좌석 배치 프로그램.html':'bus','행운의 모둠 메이커.html':'rooms','로또 시뮬레이터.html':'game','범퍼 룰렛.html':'game','핀볼 레이스.html':'game','플래시퀴즈메이커.html':'cards','뚝딱교육.html':'shelf','내 미디어.html':'monitor','뚝딱영상.html':'monitor','반 편성 도우미.html':'rooms'
   });
   function motifFor(href){return motifByFile[String(href||'').split('?')[0].split('#')[0]]||'notebook'}
   function motifSvg(key){return '<svg class="gx-motif" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" aria-hidden="true" focusable="false">'+(Object.hasOwn(motifs,key)?motifs[key]:motifs.notebook)+'</svg>'}
